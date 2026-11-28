@@ -562,6 +562,62 @@ def mace_rows(hand, ang, length=15, head='flanged'):
     return cells, (cx, cy)
 
 
+
+
+def wand_rows(hand, ang, length=14):
+    """Varinha SEPARADA: haste de madeira com empunhadura, aneis dourados e uma estrela roxa GRANDE brilhando na ponta."""
+    a = math.radians(ang); ux, uy = math.sin(a), math.cos(a); cells = {}
+    def put(x, y, c): cells[(round(x), round(y))] = c
+    for k in range(-4, int(length) - 4):
+        put(hand[0] + ux * k, hand[1] + uy * k, 'N'); put(hand[0] + ux * k + (1 if abs(ux) < abs(uy) else 0), hand[1] + uy * k + (0 if abs(ux) < abs(uy) else 1), 'N')
+        if k in (-3, 3): put(hand[0] + ux * k, hand[1] + uy * k, 'g')
+    tx, ty = hand[0] + ux * (length - 4), hand[1] + uy * (length - 4)
+    STAR = ['...Y...', '..YzY..', '.YzZzY.', 'YzZZZzY', '.YzZzY.', '..YzY..', '...Y...']
+    for r, row in enumerate(STAR):
+        for c, ch in enumerate(row):
+            if ch != '.': put(tx - 3 + c, ty - 3 + r, ch)
+    return cells, (tx, ty)
+
+def flute_rows(hand, ang, length=13):
+    """Flauta SEPARADA: tubo grosso (3px) de madeira clara com luz/sombra, aneis de latao, bocal e furos escuros."""
+    a = math.radians(ang); ux, uy = math.sin(a), math.cos(a); nx, ny = -uy, ux; cells = {}
+    def put(x, y, c): cells[(round(x), round(y))] = c
+    n = int(length) + 1
+    for k in range(-5, n - 4):
+        ring = k in (-5, -4, 0, n - 5)
+        for off, tone in ((-1, 'w'), (0, 'w'), (1, 'a')):
+            c = 'g' if ring else tone
+            put(hand[0] + ux * k + nx * off, hand[1] + uy * k + ny * off, c)
+        if not ring and k in (-2, 2, 3, 5, 6, 8):
+            put(hand[0] + ux * k, hand[1] + uy * k, 'k')                                   # furos
+    for off in (-1, 0, 1): put(hand[0] + ux * (-6) + nx * off, hand[1] + uy * (-6) + ny * off, 'g')   # bocal
+    put(hand[0] + ux * (-4) + nx * 2, hand[1] + uy * (-4) + ny * 2, 'k')                   # embocadura
+    return cells, (hand[0] + ux * (length - 4), hand[1] + uy * (length - 4))
+
+def lute_rows(hand, ang, length=11):
+    """Alaude SEPARADO: corpo de pera (madeira clara com boca escura e aro dourado), braco longo escuro, cabeca dobrada com cravelhas. A mao segura o braco."""
+    a = math.radians(ang); ux, uy = math.sin(a), math.cos(a); nx, ny = -uy, ux
+    cells = {}
+    def put(x, y, c): cells[(round(x), round(y))] = c
+    cx0, cy0 = hand[0] - ux * 6.5, hand[1] - uy * 6.5          # centro do corpo, atras da mao
+    for t in range(-7, 8):
+        for w in range(-6, 7):
+            px, py = cx0 + ux * t * .9 + nx * w * .9, cy0 + uy * t * .9 + ny * w * .9
+            ex = (t + 1.0) / 7.4; ey = w / (6.2 - (t * .28 if t > 0 else -t * .1))
+            if ex * ex + ey * ey <= 1:
+                lit = (-nx * 0 + (px - cx0) * -1 + (py - cy0) * -1) > 0
+                put(px, py, 'w' if (px - cx0 + py - cy0) < -3.2 else ('a' if (px - cx0 + py - cy0) > 3.0 else 'A'))
+    for k in range(-2, 3):                                       # boca + aro
+        for l in range(-2, 3):
+            if k * k + l * l <= 5: put(cx0 + ux * k + nx * l - ux * 1, cy0 + uy * k + ny * l - uy * 1, 'k' if k * k + l * l <= 3 else 'g')
+    for k in range(5, int(length) + 1):                          # braco
+        put(hand[0] + ux * (k - 5), hand[1] + uy * (k - 5), 'N'); put(hand[0] + ux * (k - 5) + nx, hand[1] + uy * (k - 5) + ny, 'N')
+    tx, ty = hand[0] + ux * (length - 5), hand[1] + uy * (length - 5)
+    for k in range(0, 4): put(tx + ux * k + nx * (1 if k > 1 else 0) * 1.6, ty + uy * k + ny * (1 if k > 1 else 0) * 1.6, 'N')    # cabeca dobrada
+    put(tx + nx * 2.6, ty + ny * 2.6 + 0, 'g'); put(tx - nx * 1.2, ty - ny * 1.2, 'g')
+    for k in range(-5, 6): put(cx0 + ux * k * .8 - ux * 1, cy0 + uy * k * .8 - uy * 1, 'w') if abs(k) > 3 else None   # cavalete
+    return cells, (tx + ux * 3, ty + uy * 3)
+
 def weapon_rows(swd, hxy, view, back=False, bow_center=None):
     """Roteador de armas. Retorna (cells, tip, behind, mitts2)."""
     kind = swd.get('kind', 'sword')
@@ -572,6 +628,15 @@ def weapon_rows(swd, hxy, view, back=False, bow_center=None):
         c = bow_center or hxy
         cells, tip, pull = bow_rows(c, swd['dir'], swd.get('draw', 0), swd.get('arrow', True), swd.get('span', 11))
         return cells, tip, (back and swd['dir'][1] < 0), [pull]
+    if kind == 'wand':
+        cells, tip = wand_rows(hxy, swd.get('ang', 150), swd.get('len', 14))
+        return cells, tip, False, []
+    if kind == 'flute':
+        cells, tip = flute_rows(hxy, swd.get('ang', 60), swd.get('len', 13))
+        return cells, tip, False, []
+    if kind == 'lute':
+        cells, tip = lute_rows(hxy, swd.get('ang', 120), swd.get('len', 11))
+        return cells, tip, False, []
     if kind == 'mace':
         cells, tip = mace_rows(hxy, swd['ang'], swd.get('len', 15), swd.get('head', 'flanged'))
         return cells, tip, (185 <= swd['ang'] <= 265), []
@@ -920,6 +985,17 @@ def accessory2(g, hat, view, hx, hy, back=False):
                 for xx in (hx + 9, hx + 10, hx + 11, hx + 12): g.put(xx, hy + 12, 'E')
                 g.put(hx + 9, hy + 13, 'E'); g.put(hx + 12, hy + 13, 'E')
             for k, xx in enumerate(range(hx + 1, hx + 21, 3)): g.stamp(['II', 'IJ'], xx, hy + 19 + (1 if 0 < k < 6 else 0))
+    elif hat == 'reimesas':                                                  # Rei das Mesas: troll coroado — coroa dourada de picos com gemas, chifres curtos de pedra, presas, colar de osso
+        accessory2(g, 'ogre', view, hx, hy, back)
+        xs = (3, 7, 11, 15, 19) if view != 'side' else (4, 7, 10, 13)
+        for k, xx in enumerate(xs):
+            for y_ in range(4 + (k % 2) * 2 + (2 if k == len(xs) // 2 else 0)): g.put(hx + xx, hy - 2 - y_, 'H' if y_ == 0 else 'E'); g.put(hx + xx + 1, hy - 2 - y_, 'E' if y_ > 1 else 'H')
+        for xx in range(hx + (2 if view != 'side' else 3), hx + (22 if view != 'side' else 16)): g.put(xx, hy - 1, 'E'); g.put(xx, hy, 'H')
+        if not back:
+            g.put(hx + (11 if view != 'side' else 9), hy - 1, 'P'); g.put(hx + (12 if view != 'side' else 10), hy - 1, 'P')
+            if view != 'side':
+                g.stamp(['W.', 'WW'], hx + 6, hy + 11); g.stamp(['.W', 'WW'], hx + 15, hy + 11)
+        for k, xx in enumerate(range(hx + 1, hx + 21, 3)): g.stamp(['II', 'IJ'], xx, hy + 19 + (1 if 0 < k < 6 else 0))
     elif hat == 'skrix':                                                     # xama Skrix: coroa de penas altas + nariz de gancho + sorriso de presas
         accessory2(g, 'gob_shaman', view, hx, hy, back)
         if view == 'side': g.stamp(['ss', 'sSs', '.sS', '..s'], hx + 19, hy + 8)
@@ -1017,6 +1093,20 @@ def accessory2(g, hat, view, hx, hy, back=False):
         for i, x in enumerate(range(hx + 5, hx + 17)):
             g.put(x, y + (1 if i % 3 else 0), 'g'); g.put(x, y + 2, 'g')
         g.put(hx + 10, y - 1, 'G'); g.put(hx + 11, y - 1, 'G')
+    elif hat == 'bardcap':                                              # boina de bardo: copa mole caida para o lado + pluma dourada
+        if view == 'side':
+            for r_, row in enumerate(['....uuuuu....', '..uUUUUUUUu..', '.uUUUUUUUUUU.', 'UUUUUUUUUUUUU', 'VVVVVVVVVVVVV']):
+                for c_, ch in enumerate(row):
+                    if ch != '.': g.put(hx + 3 + c_, hy - 4 + r_, ch)
+            for c_ in range(3): g.put(hx + 1 + c_, hy, 'V')
+            pl = [(2, -3), (1, -4), (0, -5), (-1, -5), (-2, -4), (-3, -3), (-4, -1), (-4, 1)]
+        else:
+            for r_, row in enumerate(['.......uuuuuu', '.....uUUUUUUU', '...uUUUUUUUUU', '..UUUUUUUUUUU', '.VUUUUUUUUUUU', '.VVVVVVVVVVVV']):
+                for c_, ch in enumerate(row):
+                    if ch != '.': g.put(hx - 1 + c_, hy - 5 + r_, ch); g.put(hx + 22 - c_, hy - 5 + r_, ch)
+            pl = [(17, -3), (18, -5), (19, -7), (20, -8), (22, -8), (23, -7), (24, -5), (24, -3)]
+        for (px, py) in pl:
+            g.put(hx + px, hy + py, 'X'); g.put(hx + px, hy + py + 1, 'g')
     elif hat == 'bandana':
         for x in range(hx + 1, hx + (20 if view == 'side' else 21)): g.put(x, hy + 6, 'r')
 
@@ -1258,7 +1348,7 @@ def build_front(p, back=False):
     hx, hy = cx - 11 + dx + p.get('hdx', 0), body_top - 17 + p.get('hdy', 0)
     head = list(HEAD_B if back else (HEAD_F_UP if p.get('look') == 'up' else HEAD_F))
     hat = p.get('hat', DEFAULT_HAT[cls]); outfit = p.get('outfit', DEFAULT_OUTFIT[cls])
-    if hat == 'cap': head = cap_head(head, 'front')
+    if hat in ('cap', 'bardcap'): head = cap_head(head, 'front')
     elif hat == 'hood': head = hood_head(head, 'front')
     elif hat in ('helm', 'kinghelm'): head = helm_head(head, 'back' if back else 'front')
     if p.get('face', 'n') != 'n' and not back:
@@ -1332,7 +1422,7 @@ def build_side(p):
     head = make_head_side(*FACES.get(p.get('face', 'n'), ('n', 'open')), p.get('look', 'n'))
     if p.get('face', 'n') in ('n', 'shout', 'blink'): head = apply_face_style(head, _FSTYLE, True)
     hat = p.get('hat', DEFAULT_HAT[cls]); outfit = p.get('outfit', DEFAULT_OUTFIT[cls])
-    if hat == 'cap': head = cap_head_side(head)
+    if hat in ('cap', 'bardcap'): head = cap_head_side(head)
     elif hat == 'hood': head = hood_head_side(head)
     elif hat in ('helm', 'kinghelm'): head = helm_head_side(head)
     g.stamp(head, hx, hy)
@@ -1397,7 +1487,7 @@ HAIRS = {'ruivo': dict(R='#9a3030', r='#e84820', O='#f08018', L='#f8b060'), 'pre
          'rosa': dict(R='#a02860', r='#e8509a', O='#f878b8', L='#ffb8dc'), 'verde': dict(R='#1c5a30', r='#3aa850', O='#58c868', L='#a8f0a8')}
 SKINS.update({'pedra': dict(s='#a8acb8', S='#6a6e80', p='#d0d4e0'), 'goblin': dict(s='#86c050', S='#4e8a30', p='#b0e078'), 'osso': dict(s='#e6deee', S='#8a7aa8', p='#f8f4fc'),
               'javali': dict(s='#c48c62', S='#8a5a38', p='#e8b890'), 'rato': dict(s='#a4a4b2', S='#6c6c7c', p='#ccccd8'),
-              'zumbi': dict(s='#8cac8a', S='#5a7a68', p='#b0ccae'), 'ogro': dict(s='#b0a862', S='#78703a', p='#d0c886'),
+              'zumbi': dict(s='#8cac8a', S='#5a7a68', p='#b0ccae'), 'ogro': dict(s='#b0a862', S='#78703a', p='#d0c886'), 'troll': dict(s='#8a7098', S='#584270', p='#b49ac4'),
               'fantasma': dict(s='#c4ecff', S='#6a9ad0', p='#eefaff')})
 HAIRS.update({'g_pedra': dict(R='#4a4e60', r='#9a9eb0', O='#7a7e90', L='#c0c4d4'), 'g_goblin': dict(R='#4e8a30', r='#86c050', O='#6aa83c', L='#a8dc78'), 'g_osso': dict(R='#8a7aa8', r='#e6deee', O='#c8c0d4', L='#f8f4fc'),
               'g_javali': dict(R='#3a2214', r='#6a4020', O='#4e2e18', L='#8a5a30'), 'g_rato': dict(R='#5a5a6a', r='#9a9aaa', O='#7a7a8a', L='#c4c4d0'),
@@ -1418,6 +1508,10 @@ METAL = {'aco': dict(U='#9aa8c0', u='#d8e4f4', V='#4a5468', Q='#5a6478', q='#9aa
 
 # armas: params (forma) + pal (cores). Troca de arma = trocar o id.
 WEAPONS = {
+    'varinha': dict(kind='wand', len=14, pal=dict(N='#8a5a34', g='#e0b040', Z='#fff4ff', z='#c890ff', Y='#8a50e0')),
+    'flauta': dict(kind='flute', len=13, pal=dict(w='#e8c888', a='#b08848', g='#e8b840', k='#2a1810')),
+    'cetro_sagrado': dict(kind='staff', head='ring', len=17, pal=dict(N='#e8d8a0', g='#e8b840', Z='#fff4b0', z='#ffd24a', Y='#c08820')),
+    'alaude': dict(kind='lute', len=11, ang=120, pal=dict(A='#b5733a', a='#6a3e1c', w='#e0a468', N='#4a2c14', g='#e8b840', k='#1a0e06')),
     # espadas
     'espada_ferro': dict(kind='sword', len=12, guard=2, pal=dict(A='#e6eef6', a='#8190a8', g='#8a6a3a', N='#4a3020')),
     'espada_aco': dict(kind='sword', len=13, guard=3, pal=dict(A='#f6faff', a='#9cb0d2', g='#e8b840', N='#6e4228')),
@@ -1505,6 +1599,9 @@ def apply_appearance(p, app):
         base = {k: v for k, v in w.items() if k != 'pal'}
         if w['kind'] == 'sword' and q['sw'].get('kind') in ('dagger', 'mace', 'staff', 'bow'): base = {}
         q['sw'] = {**q['sw'], **base, **keep} if base else q['sw']
+        if w['kind'] == 'wand': q['sw']['ang'] = 135 if q.get('view') == 'right' else 150
+        if w['kind'] == 'flute': q['sw']['ang'] = 70 if q.get('view') == 'right' else 62
+        if w['kind'] == 'lute': q['sw']['ang'] = q['sw'].get('lute_ang', 96 if q.get('view') == 'right' else 112)
         if 'len' in keep and 'len' in base: pass
     w2 = app.get('weapon2')
     if w2 and q.get('sw2'):

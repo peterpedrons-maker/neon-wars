@@ -864,6 +864,10 @@ def shape_pass(g, view, back, cx, body_top, boot_top, hx, hy, dx):
     if S.get('skull') and back and not side:
         for r in range(2, 13): put(hx + 10, hy + r, 'S') if r % 2 == 0 else put(hx + 11, hy + r, 'S')
         for r in (14, 15, 16): put(hx + 10, hy + r, 'S'); put(hx + 11, hy + r, 's')
+    if S.get('wraps'):                                   # mumia: ataduras em diagonal no corpo
+        for y in range(body_top, boot_top + 1):
+            for x in range(cx - 8 + dx, cx + 9 + dx):
+                if g.get(x, y) in 'Ttsp' and (x + 2 * y) % 5 == 0: g.put(x, y, 'M')
     if S.get('slim') and not side:
         for y in range(body_top + 1, boot_top):
             for c in (cx - 6, cx + 5): clear(c + dx, y)
@@ -917,10 +921,275 @@ def shape_pass(g, view, back, cx, body_top, boot_top, hx, hy, dx):
             for k, row in enumerate(['..YXXXX.....', '.YXXXXXX....', 'YXXYXXXXY...', 'YXYXXXXY....', '.YXXXY......']):
                 g.stamp([row], hx + 2, hy - 5 + k)
 
+# ================================================================ CHAPEUS/ACESSORIOS DA REGIAO 2 (inimigos do deserto no motor chibi)
+# letras livres usadas aqui (cores definidas por unidade em appearance['pal'], padrao em EXTRA_PAL2):
+#   e/h/l = pano claro/medio/escuro (turbante, veu, capuz)   n/x = brilho (lava, lamparina, olhos)   i/v = cristal claro/escuro (sal, joias)
+R2HATS = ('turban', 'turbanveil', 'ogreturban', 'nemes', 'sunhood', 'kobold', 'dwarf', 'golem', 'golem_sal', 'golem_magma',
+          'blackhelm', 'hauntedhelm', 'imp', 'magehood', 'tita')
+
+
+def _empty_put(g, x, y, ch):
+    if g.get(x, y) == '.': g.put(x, y, ch)
+
+
+def _disc_behind(g, cx, cy, r, ring='E', fill='H', rays=12):
+    """disco/halo ATRAS da cabeca: so pinta celulas vazias (fica por tras do que ja foi desenhado)."""
+    for yy in range(-r - 4, r + 5):
+        for xx in range(-r - 4, r + 5):
+            d = math.hypot(xx, yy * 1.05)
+            a = math.atan2(yy, xx)
+            ray = (math.cos(a * rays) > .55) and r < d <= r + 3.5
+            if d <= r - 1.2: _empty_put(g, cx + xx, cy + yy, fill)
+            elif d <= r or ray: _empty_put(g, cx + xx, cy + yy, ring)
+
+
+def _wrap_band(g, x0, x1, y0, y1, view):
+    """faixa de pano enrolado: listras diagonais claras sobre o medio, sombra embaixo e a direita."""
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            k = (x - y) % 5
+            ch = 'e' if k == 0 else ('l' if (y == y1 or x == x1 or k == 3) else 'h')
+            g.put(x, y, ch)
+
+
+def accessory_r2(g, hat, view, hx, hy, back=False):
+    side = view == 'side'
+    if hat in ('turban', 'turbanveil', 'ogreturban'):
+        for y in range(hy, hy + 19):                           # o cabelo vira pano caido (lenco do deserto) por baixo do turbante
+            for x in range(hx - 2, hx + 24):
+                if g.get(x, y) in 'RrOL': g.put(x, y, 'l' if (x + y) % 4 == 0 or g.get(x, y) == 'R' else 'h')
+        if not side:
+            rows = {-4: (6, 15), -3: (3, 18), -2: (1, 20), -1: (0, 21)}
+            for r, (a, b) in rows.items(): _wrap_band(g, hx + a, hx + b, hy + r, hy + r, view)
+            _wrap_band(g, hx - 1, hx + 22, hy, hy + 6, view)
+            for x in range(hx + 1, hx + 21): g.put(x, hy + 7, 'l')
+            if not back:
+                g.stamp(['.nn.', 'nxxn', 'nxxn', '.nn.'], hx + 9, hy + 1)          # broche/joia do turbante
+            else:
+                for y in range(hy + 7, hy + 15): g.put(hx + 10, y, 'h'); g.put(hx + 11, y, 'l' if y % 2 else 'h')   # rabo do pano
+            if hat == 'turbanveil' and not back:
+                for y in range(hy + 14, hy + 19):
+                    for x in range(hx + 2 + (y - hy - 14) // 2, hx + 20 - (y - hy - 14) // 2):
+                        g.put(x, y, 'l' if y == hy + 14 or (x + y) % 6 == 0 else 'h')
+        else:
+            rows = {-4: (4, 12), -3: (2, 14), -2: (1, 16), -1: (0, 17)}
+            for r, (a, b) in rows.items(): _wrap_band(g, hx + a, hx + b, hy + r, hy + r, view)
+            _wrap_band(g, hx - 1, hx + 17, hy, hy + 6, view)
+            for x in range(hx, hx + 16): g.put(x, hy + 7, 'l')
+            for y in range(hy + 6, hy + 15): g.put(hx - 2, y, 'h'); g.put(hx - 1, y, 'l')      # ponta solta atras
+            g.stamp(['nn', 'xn'], hx + 15, hy + 2)
+            if hat == 'turbanveil':
+                for y in range(hy + 13, hy + 18):
+                    for x in range(hx + 12, hx + 21): g.put(x, y, 'l' if y == hy + 13 or (x + y) % 6 == 0 else 'h')
+        if hat == 'ogreturban':
+            if side: g.stamp(['II..', 'III.', '.III', '..IJ'], hx + 9, hy - 7)
+            else:
+                g.stamp(['II...', 'III..', '.III.', '..IIJ'], hx - 4, hy - 6); g.stamp(['...II', '..III', '.III.', 'JII..'], hx + 21, hy - 6)
+                if not back:
+                    for sx_ in (hx + 5, hx + 16): [g.put(sx_, hy + 15 - k, 'F') for k in range(3)]
+    elif hat == 'nemes':                                     # toucado de farao (listras ouro/azul) + cobra na testa
+        if not side:
+            for r in range(-3, 8):
+                a = max(0, 4 - (r + 3)) if r < 0 else -1
+                for x in range(hx + a - (0 if r < 0 else 0), hx + 22 - a):
+                    g.put(x, hy + r, 'E' if (r % 2 == 0) else 'v')
+            for x in range(hx - 1, hx + 23): g.put(x, hy + 7, 'H')
+            for sgn, x0 in ((-1, hx - 4), (1, hx + 19)):              # abas laterais que descem ate o peito
+                for r in range(8, 24):
+                    w = 4 + (r - 8) // 5
+                    for k in range(w):
+                        x = x0 + (k if sgn > 0 else (4 - k)) + (0 if sgn > 0 else 0)
+                        if back and 18 < r: continue
+                        g.put(x, hy + r, 'E' if (r % 2 == 0) else 'v')
+            if not back:
+                g.stamp(['.E.', 'EHE', '.E.', '.H.'], hx + 9, hy - 6); g.put(hx + 10, hy - 6, 'n')       # cobra (uraeus)
+            else:
+                for r in range(8, 19):
+                    for x in range(hx + 7, hx + 15): g.put(x, hy + r, 'E' if r % 2 == 0 else 'v')
+                for x in range(hx + 8, hx + 14): g.put(x, hy + 19, 'H')
+        else:
+            for r in range(-3, 8):
+                a = max(0, 3 - (r + 3))
+                for x in range(hx + a, hx + 19): g.put(x, hy + r, 'E' if r % 2 == 0 else 'v')
+            for x in range(hx, hx + 19): g.put(x, hy + 7, 'H')
+            for r in range(8, 22):
+                for x in range(hx - 2 + (r - 8) // 4, hx + 9): g.put(x, hy + r, 'E' if r % 2 == 0 else 'v')
+            g.stamp(['.E', 'EH', 'E.'], hx + 17, hy - 5)
+    elif hat in ('sunhood', 'magehood'):                     # capuz (head ja recolorido) + disco solar atras / tiara com gema
+        if hat == 'sunhood':
+            if side: _disc_behind(g, hx + 6, hy + 6, 11)
+            else: _disc_behind(g, hx + 10, hy + 6, 12)
+            if not back and not side:
+                for x in range(hx + 4, hx + 18): g.put(x, hy + 7, 'E' if x % 3 else 'H')
+                g.stamp(['.n.', 'nxn', '.n.'], hx + 9, hy + 5)
+            elif side:
+                for x in range(hx + 9, hx + 18): g.put(x, hy + 7, 'E' if x % 3 else 'H')
+        else:
+            if not back:
+                if side:
+                    for x in range(hx + 9, hx + 19): g.put(x, hy + 7, 'E')
+                    g.put(hx + 17, hy + 6, 'n'); g.put(hx + 17, hy + 5, 'x')
+                else:
+                    for x in range(hx + 4, hx + 18): g.put(x, hy + 7, 'E' if (x % 4) else 'H')
+                    g.stamp(['.n.', 'nxn', '.n.'], hx + 9, hy + 5)
+            g.stamp(['.U.', 'UuU', 'VUV'], hx + (5 if side else 9), hy - 3)            # ponta do capuz
+    elif hat == 'kobold':                                    # kobold: focinho de lagarto, chifrinhos, capacete de mineiro com lamparina
+        if not side:
+            for r in range(-2, 6):
+                a = max(0, 3 - (r + 2) * 1)
+                for x in range(hx + 2 + a, hx + 20 - a): g.put(x, hy + r, 'u' if (x - hx < 7 and r < 2) else ('V' if r == 5 else 'U'))
+            for x in range(hx + 1, hx + 21): g.put(x, hy + 6, 'V')
+            if not back:
+                g.stamp(['.nn.', 'nxxn', 'nxxn', '.nn.'], hx + 9, hy - 1)
+                for k in range(3): _empty_put(g, hx + 10 + (k - 1), hy - 3 - k, 'x') if k else None
+                for x in range(hx + 7, hx + 15):                                   # focinho
+                    for y in range(hy + 14, hy + 18): g.put(x, y, 's' if y < hy + 16 else 'S')
+                g.put(hx + 9, hy + 15, 'k'); g.put(hx + 12, hy + 15, 'k')
+                for x in range(hx + 8, hx + 14): g.put(x, hy + 17, 'k')
+                g.put(hx + 9, hy + 18, 'w'); g.put(hx + 12, hy + 18, 'w')
+            g.stamp(['I.', 'II', '.J'], hx - 2, hy + 2); g.stamp(['.I', 'II', 'J.'], hx + 22, hy + 2)
+        else:
+            for r in range(-2, 6):
+                a = max(0, 3 - (r + 2))
+                for x in range(hx + 1 + a, hx + 17 - a): g.put(x, hy + r, 'u' if (x - hx < 6 and r < 2) else ('V' if r == 5 else 'U'))
+            for x in range(hx, hx + 18): g.put(x, hy + 6, 'V')
+            g.stamp(['nn', 'xn', 'nn'], hx + 15, hy)
+            for x in range(hx + 17, hx + 25):                                   # focinho comprido
+                for y in range(hy + 11, hy + 16): g.put(x, y, 's' if y < hy + 14 else 'S')
+            g.put(hx + 23, hy + 12, 'k')
+            for x in range(hx + 18, hx + 25): g.put(x, hy + 15, 'k')
+            g.put(hx + 20, hy + 16, 'w'); g.put(hx + 23, hy + 16, 'w')
+            g.stamp(['I.', 'II', '.J'], hx + 1, hy - 3)
+    elif hat == 'dwarf':                                     # anao: elmo com chifrinhos + barba grande trancada (cor do cabelo)
+        if not side:
+            for r in range(-3, 6):
+                a = max(0, 4 - (r + 3))
+                for x in range(hx + a, hx + 22 - a): g.put(x, hy + r, 'u' if (x - hx < 6 and r < 1) else ('V' if r == 5 else 'U'))
+            for x in range(hx - 1, hx + 23): g.put(x, hy + 6, 'V')
+            g.stamp(['II..', 'IIJ.', '.IIJ'], hx - 4, hy - 2); g.stamp(['..II', '.JII', 'JII.'], hx + 22, hy - 2)
+            if not back:
+                for x in range(hx + 10, hx + 12):
+                    for y in range(hy + 7, hy + 12): g.put(x, y, 'U' if y < hy + 11 else 'V')   # protetor de nariz
+                for r in range(13, 25):                                                     # barba
+                    w = 9 - max(0, (r - 18))
+                    for x in range(hx + 11 - w, hx + 11 + w):
+                        g.put(x, hy + r, 'O' if (x + r) % 4 else ('L' if r < 18 else 'r'))
+                for r in (19, 22): g.put(hx + 10, hy + r, 'E'); g.put(hx + 11, hy + r, 'H')     # contas douradas
+                for x in range(hx + 7, hx + 15): g.put(x, hy + 15, 'k') if x in (hx + 9, hx + 10, hx + 11, hx + 12) else None
+        else:
+            for r in range(-3, 6):
+                a = max(0, 4 - (r + 3))
+                for x in range(hx + a, hx + 18 - a): g.put(x, hy + r, 'u' if (x - hx < 6 and r < 1) else ('V' if r == 5 else 'U'))
+            for x in range(hx - 1, hx + 19): g.put(x, hy + 6, 'V')
+            g.stamp(['..II', '.IIJ', 'IIJ.'], hx - 3, hy - 3)
+            for r in range(12, 24):
+                for x in range(hx + 11 + max(0, r - 18), hx + 21 - max(0, (r - 16) // 2)):
+                    g.put(x, hy + r, 'O' if (x + r) % 4 else 'r')
+            g.put(hx + 17, hy + 20, 'E')
+    elif hat == 'tita':                                      # Tita de Magma: cabeca de golem de lava + chifres de obsidiana + coroa de chamas
+        accessory_r2(g, 'golem_magma', view, hx, hy, back)
+        if side:
+            g.stamp(['II...', 'IIJ..', '.IIJ.', '..IIJ', '...IJ', '...IJ'], hx + 1, hy - 7)
+            flames = [(6, 5), (9, 7), (12, 6)]
+        else:
+            g.stamp(['II....', 'IIJ...', '.IIJ..', '..IIJ.', '...IIJ', '....IJ'], hx - 5, hy - 6)
+            g.stamp(['....II', '...JII', '..JII.', '.JII..', 'JII...', 'JI....'], hx + 21, hy - 6)
+            flames = [(5, 4), (8, 6), (11, 8), (14, 6), (17, 4)]
+        for (fx_, fh) in flames:                                # chamas da coroa (n escuro embaixo, x claro na ponta)
+            for k in range(fh):
+                w = 1 if k < fh - 2 else 0
+                for x in range(fx_ - w, fx_ + w + 1): g.put(hx + x, hy - 2 - k, 'x' if k >= fh - 2 else 'n')
+        if not back and not side:
+            for x in range(hx + 3, hx + 19): g.put(x, hy + 7, 'n' if x % 3 else 'x')
+        for y in range(hy + 18, hy + 34):                          # veios de lava no corpo
+            for x in range(hx - 6, hx + 28):
+                if g.get(x, y) in 'TtMUuVsSp' and ((x * 3 + y * 7) % 13 == 0 or (x - y) % 11 == 0 and (x + y) % 3 == 0): g.put(x, y, 'n' if (x + y) % 2 else 'x')
+    elif hat in ('golem', 'golem_sal', 'golem_magma'):       # golem: topo rochoso irregular, rachaduras, cristais (sal) ou lava (magma)
+        for y in range(hy, hy + 34):                           # textura de pedra na cabeca e no corpo (manchas fixas por posicao)
+            for x in range(hx - 6, hx + 28):
+                c = g.get(x, y)
+                if c in 'sSpTtM' and c != '.':
+                    hsh = (x * 73 + y * 151) % 17
+                    if hsh == 0: g.put(x, y, 'S' if c in 'sSp' else 'M')
+                    elif hsh == 5: g.put(x, y, 'p' if c in 'sSp' else 't')
+        crack = 'n' if hat == 'golem_magma' else 'k'
+        def boulder(cx_, cy_, rx, ry):                            # ombro de pedra grande (silhueta pesada de golem)
+            for yy in range(-ry, ry + 1):
+                for xx in range(-rx, rx + 1):
+                    d = (xx / (rx + .4)) ** 2 + (yy / (ry + .4)) ** 2
+                    if d > 1: continue
+                    ch = 'p' if (xx + yy < -rx * .6 and d < .55) else ('S' if (xx + yy > rx * .5 or d > .78) else 's')
+                    if hat == 'golem_magma' and (xx * 5 + yy * 3) % 9 == 0 and d < .7: ch = 'n'
+                    g.put(cx_ + xx, cy_ + yy, ch)
+            if hat == 'golem_sal':
+                for k in range(3): g.put(cx_ - 1 + k, cy_ - ry - 1 - (k % 2), 'i' if k < 2 else 'v'); g.put(cx_, cy_ - ry - 2, 'i')
+        if side: boulder(hx + 5, hy + 19, 5, 4)
+        else: boulder(hx - 1, hy + 19, 5, 4); boulder(hx + 22, hy + 19, 5, 4)
+        bumps = [(2, 2), (6, 3), (11, 4), (15, 3), (19, 2)] if not side else [(3, 2), (8, 4), (13, 3)]
+        for (bx, bh) in bumps:
+            for k in range(bh):
+                for x in range(bx - 1, bx + 2): g.put(hx + x, hy - 1 - k, 'p' if (x == bx - 1 and k > 0) else 'S' if x == bx + 1 else 's')
+        cr = [(4, 2), (5, 3), (5, 4), (6, 5), (14, 1), (15, 2), (15, 3), (16, 4), (17, 4)] if not side else [(5, 2), (6, 3), (6, 4), (7, 5), (11, 1), (12, 2)]
+        for (x, y) in cr: g.put(hx + x, hy + y, crack)
+        if hat == 'golem_magma':
+            for (x, y) in cr[::2]: g.put(hx + x + 1, hy + y, 'x')
+            if not back and not side:
+                for x in range(hx + 7, hx + 15): g.put(x, hy + 15, 'n')
+                for x in (hx + 8, hx + 10, hx + 12): g.put(x, hy + 15, 'x')
+        if hat == 'golem_sal':
+            spikes = [(3, 5), (8, 7), (13, 6), (18, 4)] if not side else [(2, 5), (7, 7), (12, 5)]
+            for (sx, sh) in spikes:
+                for k in range(sh):
+                    w = max(0, (sh - k) // 3)
+                    for x in range(sx - w, sx + w + 1): g.put(hx + x, hy - 1 - k, 'i' if x <= sx else 'v')
+    elif hat in ('blackhelm', 'hauntedhelm'):                 # elmo fechado: cobre a cabeca inteira, fenda com olhos brilhando, cimeira
+        x0, x1 = (hx, hx + 21) if not side else (hx, hx + 20)
+        for y in range(hy - 1, hy + 18):
+            for x in range(x0 - 1, x1 + 2):
+                c = g.get(x, y)
+                if c in ('.', 'K'): continue
+                rel = (x - x0) / (x1 - x0)
+                ch = 'u' if (rel < .25 and y < hy + 9) else ('V' if (rel > .78 or y > hy + 15) else 'U')
+                g.put(x, y, ch)
+        if not back:
+            if side:
+                for x in range(hx + 12, hx + 21): g.put(x, hy + 10, 'k')
+                g.put(hx + 16, hy + 10, 'n'); g.put(hx + 17, hy + 10, 'x')
+                for y in range(hy + 12, hy + 17, 2): g.put(hx + 18, y, 'k')
+            else:
+                for x in range(hx + 3, hx + 19): g.put(x, hy + 10, 'k'); g.put(x, hy + 11, 'k')
+                for x in (hx + 6, hx + 15): g.put(x, hy + 10, 'x'); g.put(x + 1, hy + 10, 'n'); g.put(x, hy + 11, 'n')
+                for x in range(hx + 10, hx + 12):
+                    for y in range(hy + 12, hy + 17): g.put(x, y, 'V' if y % 2 else 'k')
+                for x in range(hx + 2, hx + 20, 4): g.put(x, hy + 7, 'u')
+        if hat == 'blackhelm':
+            if side:
+                for k, row in enumerate(['..fffff.....', '.fTTTTTf....', 'fTTfTTTTf...', 'fTfTTTTf....', '.fTTTf......']): g.stamp([row], hx + 1, hy - 5 + k)
+            else:
+                g.stamp(['...fT...', '..fTTf..', '.fTTTTf.', '.fTTfTf.', '..fTTf..'], hx + 7, hy - 5)
+        else:
+            if side: g.stamp(['.ii.', 'ivvi', '.vv.'], hx + 6, hy - 3)
+            else: g.stamp(['..ii..', '.ivvi.', '..vv..'], hx + 8, hy - 3)
+    elif hat == 'imp':                                       # diabrete: chifres curvos escuros + orelhas pontudas
+        if not side:
+            g.stamp(['I...', 'II..', '.II.', '.JII'], hx - 1, hy - 4); g.stamp(['...I', '..II', '.II.', 'IIJ.'], hx + 19, hy - 4)
+            for k in range(5): g.put(hx - 1 - k, hy + 9 + k // 2, 's' if k < 4 else 'S'); g.put(hx + 22 + k, hy + 9 + k // 2, 's' if k < 4 else 'S')
+            if not back:
+                for sx_ in (hx + 7, hx + 14): g.put(sx_, hy + 15, 'w'); g.put(sx_, hy + 16, 'w')
+        else:
+            g.stamp(['...I', '..II', '.II.', 'IIJ.'], hx + 4, hy - 4)
+            for k in range(5): g.put(hx + 2 - k, hy + 9 + k // 2, 's' if k < 4 else 'S')
+            g.put(hx + 18, hy + 15, 'w')
+
+
+EXTRA_PAL2 = dict(e='#f0e0c0', h='#c8a878', l='#8a6a48', n='#ff7a20', x='#ffe890', i='#e8fbff', v='#7ac8e8')
+
+
 def accessory2(g, hat, view, hx, hy, back=False):
     global _IN_RESTYLE
     if _HSTYLE and not _IN_RESTYLE:
         _IN_RESTYLE = True; restyle_hair(g, _HSTYLE, view, hx, hy, back); _IN_RESTYLE = False
+    if hat in R2HATS: return accessory_r2(g, hat, view, hx, hy, back)
     if hat == 'wizard':
         if view == 'side': g.stamp(hat_side(), hx - 2, hy - 7)
         else:
@@ -1349,7 +1618,7 @@ def build_front(p, back=False):
     head = list(HEAD_B if back else (HEAD_F_UP if p.get('look') == 'up' else HEAD_F))
     hat = p.get('hat', DEFAULT_HAT[cls]); outfit = p.get('outfit', DEFAULT_OUTFIT[cls])
     if hat in ('cap', 'bardcap'): head = cap_head(head, 'front')
-    elif hat == 'hood': head = hood_head(head, 'front')
+    elif hat in ('hood', 'sunhood', 'magehood'): head = hood_head(head, 'front')
     elif hat in ('helm', 'kinghelm'): head = helm_head(head, 'back' if back else 'front')
     if p.get('face', 'n') != 'n' and not back:
         head = face_front(head, p['face'])
@@ -1423,7 +1692,7 @@ def build_side(p):
     if p.get('face', 'n') in ('n', 'shout', 'blink'): head = apply_face_style(head, _FSTYLE, True)
     hat = p.get('hat', DEFAULT_HAT[cls]); outfit = p.get('outfit', DEFAULT_OUTFIT[cls])
     if hat in ('cap', 'bardcap'): head = cap_head_side(head)
-    elif hat == 'hood': head = hood_head_side(head)
+    elif hat in ('hood', 'sunhood', 'magehood'): head = hood_head_side(head)
     elif hat in ('helm', 'kinghelm'): head = helm_head_side(head)
     g.stamp(head, hx, hy)
     accessory2(g, hat, 'side', hx, hy)
@@ -1485,6 +1754,9 @@ HAIRS = {'ruivo': dict(R='#9a3030', r='#e84820', O='#f08018', L='#f8b060'), 'pre
          'castanho': dict(R='#4a2c14', r='#a8602c', O='#7a4a24', L='#b88050'), 'loiro': dict(R='#b89840', r='#e8c870', O='#f8e8a0', L='#fff8d0'),
          'branco': dict(R='#8a90a8', r='#c8d0e0', O='#e8ecf4', L='#ffffff'), 'azul': dict(R='#1c3a8a', r='#3a78e0', O='#4a98f0', L='#a0d0ff'),
          'rosa': dict(R='#a02860', r='#e8509a', O='#f878b8', L='#ffb8dc'), 'verde': dict(R='#1c5a30', r='#3aa850', O='#58c868', L='#a8f0a8')}
+SKINS.update({'kobold': dict(s='#d8683a', S='#9a3a22', p='#f0a060'), 'imp': dict(s='#d83a2a', S='#8a1a1a', p='#f8705a'),
+              'sal': dict(s='#dce6f0', S='#98a8c4', p='#f8fcff'), 'magma': dict(s='#4a3a3e', S='#2a2026', p='#6a5a5c'),
+              'mumia': dict(s='#d8c8a0', S='#a08a62', p='#f0e4c4'), 'rocha': dict(s='#a88a6a', S='#6e5440', p='#ccb090')})
 SKINS.update({'pedra': dict(s='#a8acb8', S='#6a6e80', p='#d0d4e0'), 'goblin': dict(s='#86c050', S='#4e8a30', p='#b0e078'), 'osso': dict(s='#e6deee', S='#8a7aa8', p='#f8f4fc'),
               'javali': dict(s='#c48c62', S='#8a5a38', p='#e8b890'), 'rato': dict(s='#a4a4b2', S='#6c6c7c', p='#ccccd8'),
               'zumbi': dict(s='#8cac8a', S='#5a7a68', p='#b0ccae'), 'ogro': dict(s='#b0a862', S='#78703a', p='#d0c886'), 'troll': dict(s='#8a7098', S='#584270', p='#b49ac4'),
@@ -1502,11 +1774,13 @@ CLOTHES = {'osso': dict(T='#8a7aa8', t='#e6deee', M='#4a3c68'), 'vermelho': dict
            'laranja': dict(T='#a84a14', t='#e87a24', M='#6a2c0c')}
 ACCENTS = {'azul': dict(c='#7cc0f0', C='#3a86d0', D='#1c4a98'), 'vermelho': dict(c='#ff7a6a', C='#d03a3a', D='#8a1c24'), 'dourado': dict(c='#fff0a0', C='#f0c040', D='#a07820'),
            'verde': dict(c='#a8f0a0', C='#48b858', D='#1c6a30'), 'preto': dict(c='#585870', C='#34344a', D='#1a1a28'), 'branco': dict(c='#ffffff', C='#d8d8ec', D='#9898b8')}
+METAL_X = {'negro': dict(U='#3a3644', u='#6a6478', V='#1a1822', Q='#5a2a2a', q='#8a3a3a'), 'bronze2': dict(U='#a8743a', u='#e0b060', V='#5a3a1c', Q='#a8743a', q='#e0b060')}
 METAL = {'aco': dict(U='#9aa8c0', u='#d8e4f4', V='#4a5468', Q='#5a6478', q='#9aa8c0', j='#d8e4f4'),
          'ouro': dict(U='#e8b840', u='#fff0a0', V='#a07828', Q='#a07828', q='#e8b840', j='#fff0a0'),
          'ferro': dict(U='#6a6e7c', u='#9a9eac', V='#3a3c48', Q='#3a3c48', q='#6a6e7c', j='#9a9eac')}
 
 # armas: params (forma) + pal (cores). Troca de arma = trocar o id.
+METAL.update(METAL_X)
 WEAPONS = {
     'varinha': dict(kind='wand', len=14, pal=dict(N='#8a5a34', g='#e0b040', Z='#fff4ff', z='#c890ff', Y='#8a50e0')),
     'flauta': dict(kind='flute', len=13, pal=dict(w='#e8c888', a='#b08848', g='#e8b840', k='#2a1810')),
@@ -1550,6 +1824,7 @@ WEAPONS = {
     'adaga_ferro': dict(kind='dagger', len=8, guard=1, pal=dict(A='#d8e0e8', a='#7c8898', g='#8a6a3a', N='#3a2418')),
     'adaga_veneno': dict(kind='dagger', len=8, guard=1, glow='ice', pal=dict(A='#c8f0a0', a='#48b848', g='#2a6a30', N='#1a2a18', Z='#e8ffb0')),
     'adaga_sangue': dict(kind='dagger', len=9, guard=1, serrate=True, pal=dict(A='#ffb0a8', a='#c02a30', g='#4a1018', N='#2a0c10')),
+    'martelo_magma': dict(kind='mace', head='hammer', len=19, pal=dict(g='#3a2e36', G='#ff8a30', N='#2a1a14', A='#ffd060')),
     'maca_ferro': dict(kind='mace', head='flanged', len=15, pal=dict(g='#9aa0b0', G='#d8e0f0', N='#4a3020', A='#c8d0e0')),
     'maca_dourada': dict(kind='mace', head='ball', len=15, pal=dict(g='#e8b840', G='#fff0a0', N='#6e4228', A='#fff4c8')),
     'martelo_sagrado': dict(kind='mace', head='hammer', len=17, pal=dict(g='#f8f0e0', G='#ffffff', N='#a07828', A='#fff0a0')),
@@ -1578,6 +1853,7 @@ def make_palette(app):
     if 'weapon' in app: over.update(WEAPONS[app['weapon']].get('pal', {}))
     if 'weapon2' in app: over.update(WEAPONS[app['weapon2']].get('pal', {}))
     over.update(EXTRA_PAL)
+    over.update(EXTRA_PAL2)
     if 'pal' in app: over.update(app['pal'])
     return over
 
@@ -1614,6 +1890,9 @@ GROUPS = {'RrOL': 'R', 'TtM': 'M', 'cCD': 'D', 'sSp': 'S'}
 
 def sel_for(cls, pal, over):
     sel = dict(SELS[cls]); sel.update(E='#5a3a08', H='#3a2404', I='#4a3e28', J='#2c2418', P='#100818', W='#0a4a68', d='#0a4a68')
+    if 'l' in pal: sel.update({c: darken(pal['l'], .5) for c in 'ehl'})
+    if 'n' in pal: sel.update({c: darken(pal['n'], .4) for c in 'nx'})
+    if 'v' in pal: sel.update({c: darken(pal['v'], .45) for c in 'iv'})
     for chars, dark in GROUPS.items():
         if any(c in over for c in chars):
             col = darken(pal[dark], .5 if dark != 'S' else .55)

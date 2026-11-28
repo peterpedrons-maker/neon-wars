@@ -656,7 +656,7 @@ r2('rubro',2626,'Nv 17–18',[17,18],['lobopoeira', 'saqueador', 'golempedra', '
 # ---- Vale das Forjas Mortas (Nv 18–20): cinza vulcânica, forjas em ruína, entrada da Forja de Pedranegra
 r2('forjas',2727,'Nv 18–20',[18,20],['salamandra', 'imp', 'golemmagma', 'caoinfernal', 'anaorenegado', 'salamandra'],'ash',
    roads=[[(3000,5990),(2900,5000),(3100,4000),(3000,3000),(3100,2000),(3000,900),(3000,10)],[(3000,3000),(2000,2500),(1000,2400),(10,2400)]],
-   camps=[(4400,3500)],shrines=[(4700,1500),(1400,1400)],pois=[(3000,3000)],start=(3000,5780),packs=34)
+   camps=[(4400,3500)],shrines=[(4700,1500),(1400,1400)],pois=[(3000,3000)],start=(3000,5780),packs=34,region_extra=dict(minis=[dict(type='tita',x=4700,y=1500,lv=20,aggro=440,respawn=300)]))
 # ---- Portão do Deserto (Nv 19–20): fortificação do fim da região; guarda e missão "Abrir o Portão" (Região 3 em obras)
 r2('portao',2828,'Nv 19–20',[19,20],['cavnegro', 'armadura', 'atiradordeserto', 'golempedra', 'ogrodeserto'],'rock',
    roads=[[(2250,4490),(2300,3500),(2200,2500),(2250,1400),(2250,10)]],camps=[(3300,3300)],pois=[(2250,1300)],start=(2250,4300),packs=18,band=(420,420,420,420))

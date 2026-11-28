@@ -20,10 +20,24 @@ PAL.update({
 })
 
 
+class SCv(Cv):
+    """Cv com escala em volta dos pes (pivo = centro do chao): desenha a mesma criatura com MAIS pixels (chefes), sem esticar a imagem."""
+    def __init__(s, k):
+        super().__init__(); s.k = k; s.px = W // 2; s.py = BASE
+    def _p(s, x, y): return s.px + (x - s.px) * s.k, s.py + (y - s.py) * s.k
+    def ell(s, cx, cy, rx, ry, reg='body', far=False):
+        x, y = s._p(cx, cy); super().ell(x, y, rx * s.k, ry * s.k, reg, far)
+    def cap(s, x0, y0, x1, y1, r0, r1, reg='body', far=False):
+        a, b = s._p(x0, y0); c, d = s._p(x1, y1); super().cap(a, b, c, d, r0 * s.k, r1 * s.k, reg, far)
+    def dot(s, x, y, col):
+        a, b = s._p(x, y)
+        for ox, oy in ((0, 0), (1, 0), (0, 1), (1, 1)) if s.k >= 1.4 else ((0, 0),): super().dot(a + ox - .5, b + oy - .5, col)
+
+
 # ------------------------------------------------------------------ ESCORPIAO (do deserto / de sal)
 def _escorpiao(pal, queen=False):
     def f(view, ph=0.0, bob=0, lunge=0, mouth=0, squint=False, tail=0.0, head_dy=0, **kw):
-        c = Cv(); cx = W // 2; gy = BASE
+        c = SCv(1.3) if queen else Cv(); cx = W // 2; gy = BASE
         if view == 'right':
             bx, by = cx - 1 + lunge * .4, gy - 6 + bob
             for i in range(4):
@@ -43,10 +57,16 @@ def _escorpiao(pal, queen=False):
             for (x0, y0), (x1, y1), r in zip(pts, pts[1:], (2.6, 2.4, 2.2, 2.0)): c.cap(x0, y0, x1, y1, r, r * .9, 'tail')
             c.ell(pts[-1][0] + 1.2, pts[-1][1] + 1.6, 2.4, 2.2, 'tail')
             c.cap(pts[-1][0] + 2, pts[-1][1] + 3, pts[-1][0] + 3, pts[-1][1] + 6.4 + (1.5 if mouth else 0), 1.1, .3, 'sting')
+            if queen:
+                for (x0, y0) in pts[1:-1]: c.dot(x0, y0 - 2, hx('#e8c060'))                     # placas douradas na cauda
+                c.dot(pts[-1][0] + 2.6, pts[-1][1] + 5, hx('#fff4b0'))                             # gota de veneno no ferrao
             # pinças (garras) à frente
             gx, gy2 = bx + 10 + lunge * .6, by + 1 - (3 if mouth else 0)
             c.cap(bx + 8, by + 1, gx + 2, gy2, 1.5, 1.4, 'pinca'); c.ell(gx + 4.2, gy2 - .4, 3.4, 2.5, 'pinca'); c.cap(gx + 5, gy2 - 1.8, gx + 9, gy2 - 2.4 - (1 if mouth else 0), 1.3, .4, 'pinca'); c.cap(gx + 5, gy2 + 1.2, gx + 9, gy2 + 1.6 + (1 if mouth else 0), 1.1, .4, 'pinca')
             c.dot(bx + 7, by - 3.4, hx('#101010') if squint else hx('#ff3030')); c.dot(bx + 9, by - 3, hx('#101010') if squint else hx('#ff3030'))
+            if queen:
+                c.dot(bx + 8, by - 4.6, hx('#ff8a4a')); c.dot(bx + 10, by - 3.8, hx('#ff8a4a'))
+                for (ex, ey) in ((bx - 8.6, by - .6), (bx - 7, by + 1.4), (bx - 9.6, by + 1.6)): c.dot(ex, ey, hx('#fff4b0'))   # ovos brilhando
         else:
             back = view == 'up'; bx, by = cx + lunge * .2, gy - 8 + bob
             sgn = -1 if not back else 1
@@ -98,19 +118,28 @@ def _lagarto(pal, flame=False):
                 c.dot(bx + 20, by - .2 + head_dy, hx('#f8f4e8'))
                 if flame: c.cap(bx + 22, by - 1.4 + head_dy, bx + 28, by - 3 + head_dy, 1.6, .5, 'claw') if False else [c.dot(bx + 23 + q, by - 2 + head_dy + (q % 2), hx('#ff9a30')) for q in range(5)]
         else:
-            back = view == 'up'; bx = cx; by = gy - 7 + bob
-            for sg in (-1, 1):
-                for i, yy in enumerate((-4, 4)):
+            back = view == 'up'; bx = cx; by = gy - 6 + bob
+            hd = 1 if not back else -1                                  # frente: cabeca embaixo (perto da camera), cauda sobe atras
+            if not back: c.cap(bx, by - 3, bx + math.sin(tail) * 2.4, by - 15, 3.0, .8, 'body')          # cauda (atras, sobe)
+            for sg in (-1, 1):                                          # pernas abertas para os lados (cotovelo para cima)
+                for i, yy in enumerate((-3, 3)):
                     lift = max(0, math.sin(ph + i * math.pi + (0 if sg > 0 else math.pi))) * 1.8
-                    c.cap(bx + sg * 4, by + yy, bx + sg * 10, by + yy + 1 - lift * .3, 1.6, 1.2, 'body', sg < 0)
-                    c.cap(bx + sg * 10, by + yy + 1 - lift * .3, bx + sg * 11.4, gy - lift, 1.2, .9, 'body', sg < 0)
-            c.ell(bx, by + 1, 5.8, 8.8)
-            c.cap(bx, by + 8, bx + math.sin(tail) * 2, by + 17, 3.2, .8, 'body') if not back else c.cap(bx, by + 8, bx + math.sin(tail) * 2, by + 14, 3.2, 1, 'body')
-            hy = by - 8 + head_dy; c.ell(bx, hy, 4.8, 4.2)
-            for k in range(5): c.dot(bx + (k % 2) * 2 - 1, by - 4 + k * 2.2, hx('#3a3a34') if not flame else hx('#ffb030'))
-            if not back:
-                for sg in (-1, 1): c.dot(bx + sg * 2.6, hy - 1.2, hx('#101010') if squint else hx('#f0c030'))
-                if mouth: [c.dot(bx + q, hy + 3, hx('#2a1018')) for q in range(-2, 3)]
+                    c.cap(bx + sg * 5, by + yy, bx + sg * 10, by + yy - 2.4 - lift * .4, 1.7, 1.3, 'body', sg < 0)
+                    c.cap(bx + sg * 10, by + yy - 2.4 - lift * .4, bx + sg * 12.4, gy - lift - (1 if yy < 0 else 0), 1.3, .9, 'body', sg < 0)
+                    c.cap(bx + sg * 12.4, gy - lift, bx + sg * 14.4, gy - lift, .7, .5, 'claw', sg < 0)
+            c.ell(bx, by, 7.6, 5.0)
+            for k in range(5): c.cap(bx - 4 + k * 2, by - 3.6, bx - 4 + k * 2, by - 5.4 - (k % 2), 1.0, .4, 'spine')
+            if back:
+                c.cap(bx, by + 3, bx + math.sin(tail) * 2.4, by + 12, 3.0, .9, 'body')                      # costas: cauda vem para a camera
+                hy = by - 6 + head_dy; c.ell(bx, hy, 4.4, 3.4)
+            else:
+                c.ell(bx, by + 2.2, 5.6, 2.6, 'belly')
+                hy = by + 4 + head_dy; c.ell(bx, hy, 5.4, 4.0); c.ell(bx, hy + 1.6, 3.6, 1.8, 'belly')
+                for sg in (-1, 1): c.dot(bx + sg * 3.2, hy - 2.2, hx('#101010') if squint else hx('#f0c030')); c.dot(bx + sg * 3.2, hy - 1.2, hx('#101010'))
+                c.dot(bx - 1, hy + 1.6, hx('#2a1018')); c.dot(bx + 1, hy + 1.6, hx('#2a1018'))
+                if mouth: [c.dot(bx + q, hy + 3, hx('#2a1018')) for q in range(-3, 4)]
+            if flame:
+                for k in range(4): c.dot(bx - 3 + k * 2, by - 6.4 - (k % 2) - math.sin(tail + k) * .8, hx('#ffb030')); c.dot(bx - 3 + k * 2, by - 7.6 - (k % 2), hx('#ffe070'))
         return c.render(PAL[pal], FLAT)
     return f
 
@@ -151,20 +180,21 @@ def _canino(pal, size=1.0, lean=1.0, mane=False, horns=False, armor=False, ember
                 c.dot(bx + 17 * s, by + 2 + head_dy, hx('#f8f4e8')); c.dot(bx + 19 * s, by + 2 + head_dy, hx('#f8f4e8'))
         else:
             back = view == 'up'; bx = cx; by = gy - 13 * s + bob
-            for sx, ph0 in ((-4.5, 0), (4.5, math.pi)):
-                lift = max(0, math.sin(ph + ph0)) * 2.8
-                c.cap(bx + sx * s, by + 3, bx + sx * s, gy - lift - 1.4, 1.9 * s, 1.3, 'body'); c.cap(bx + sx * s, gy - lift - 1.5, bx + sx * s, gy - lift, 1.3, 1.5, 'paw')
-            c.ell(bx, by + 1, 7.4 * s, 6.4 * s * lean)
+            for sx, ph0, far in ((-6.5, math.pi, True), (6.5, 0, True), (-3.6, 0, False), (3.6, math.pi, False)):     # 4 patas: traseiras por fora/atras
+                lift = max(0, math.sin(ph + ph0)) * 2.4; yb = gy - (1.4 if far else 0)
+                c.cap(bx + sx * s, by + 2, bx + sx * s, yb - lift - 1.4, (1.6 if far else 1.9) * s, 1.2, 'body', far); c.cap(bx + sx * s, yb - lift - 1.5, bx + sx * s, yb - lift, 1.2, 1.4, 'paw', far)
+            c.ell(bx, by + 1, 8.6 * s, 6.0 * s * lean)
+            c.ell(bx, by - 1, 6.4 * s, 5.0 * s * lean)
             hy = by - 3 * s + head_dy + (lunge * .3 if not back else 0)
             if mane and not back: c.ell(bx, hy + 1, 7 * s, 6 * s, 'mane')
             c.ell(bx, hy, 5.6 * s, 5.2 * s)
-            for sg in (-1, 1): c.cap(bx + sg * 4 * s, hy - 3.6, bx + sg * 5.6 * s, hy - 10.8 * s, 2.0 * s, .8, 'ear')
+            for sg in (-1, 1): c.cap(bx + sg * 3.8 * s, hy - 3.4, bx + sg * 5.6 * s, hy - 8.6 * s, 1.9 * s, .7, 'ear')
             if horns:
                 for sg in (-1, 1): c.cap(bx + sg * 2.4, hy - 5, bx + sg * 5.4, hy - 12.5, 1.6, .4, 'horn')
             if armor: c.ell(bx, by - 1.6 * s, 7.6 * s, 2.6, 'armor')
-            if back: c.cap(bx, by + 6, bx + math.sin(tail) * 2, by + 12, 2, 1.2, 'mane' if ember else 'body')
+            if back: c.cap(bx, by + 5, bx + math.sin(tail) * 2.6, by + 13, 2.4 * s, 1.2, 'mane' if ember else 'body')
             else:
-                c.ell(bx, hy + 3.2 * s, 2.8 * s, 2.4 * s, 'belly'); c.dot(bx, hy + 3, hx('#14141c')); c.dot(bx, hy + 4, hx('#14141c'))
+                c.ell(bx, hy + 3.4 * s, 3.2 * s, 2.6 * s, 'belly'); c.ell(bx, hy + 1, 2.0 * s, 1.6, 'belly'); c.dot(bx, hy + 3, hx('#14141c')); c.dot(bx - 1, hy + 3, hx('#14141c')); c.dot(bx, hy + 5, hx('#3a2a2a'))
                 for sg in (-1, 1): c.dot(bx + sg * 3, hy - 1.5, EYE)
                 if mouth: [c.dot(bx + q, hy + 6, hx('#14101c')) for q in range(-2, 3)]
         return c.render(PAL[pal], FLAT)
@@ -259,14 +289,22 @@ def verme(view, ph=0.0, bob=0, lunge=0, mouth=0, squint=False, tail=0.0, head_dy
         y = gy - 3 - t * (27 + bob) + math.sin(ph * 2 - t * 5) * .8
         r = 5.4 + 3.2 * t
         pts.append((x, y, r))
+    if view != 'right': pts = [(cx + (x - cx) * .35, y, r) for (x, y, r) in pts]      # de frente/costas o corpo sobe reto
     for (x, y, r) in pts: c.ell(x, y, r, r * .85)
     for (x, y, r) in pts[1:-1]: c.cap(x - r * .9, y, x + r * .9, y, .5, .5, 'ring')           # anéis
     hxx, hyy, hr = pts[-1][0] + 1 + lunge * .5, pts[-1][1] - 4 + head_dy, 8.4
     c.ell(hxx, hyy, hr, hr * .86)
-    c.ell(hxx + 2.2, hyy + .6, 5.6, 5.0, 'maw'); c.ell(hxx + 2.6, hyy + .8, 3.0, 2.6, 'maw')
-    for k in range(10):                                                                        # dentes em anel
-        a = k * .628 + (0.3 if mouth else 0); c.cap(hxx + 2.2 + math.cos(a) * 5.4, hyy + .6 + math.sin(a) * 4.8, hxx + 2.2 + math.cos(a) * 2.8, hyy + .6 + math.sin(a) * 2.5, .9, .25, 'tooth')
-    for sg in (-1, 1): c.dot(hxx - 4.4, hyy - 3.4 + sg * 2.6, hx('#2a1010'))
+    if view == 'up':                                                                           # costas: placas espinhosas, sem boca
+        for k in range(5): c.cap(hxx - 4 + k * 2, hyy - 5, hxx - 4.5 + k * 2, hyy - 9 - (k % 2) * 2, 1.2, .3, 'tooth')
+        for (x, y, r) in pts[2:-1:2]: c.cap(x, y - r * .6, x, y - r * 1.15, 1.1, .3, 'tooth')
+    else:
+        mx = 2.2 if view == 'right' else 0
+        c.ell(hxx + mx, hyy + .6, 5.6, 5.0, 'maw'); c.ell(hxx + mx + .4, hyy + .8, 3.0, 2.6, 'maw')
+        for k in range(10):                                                                    # dentes em anel
+            a = k * .628 + (0.3 if mouth else 0); c.cap(hxx + mx + math.cos(a) * 5.4, hyy + .6 + math.sin(a) * 4.8, hxx + mx + math.cos(a) * 2.8, hyy + .6 + math.sin(a) * 2.5, .9, .25, 'tooth')
+        if view == 'right':
+            for sg in (-1, 1): c.dot(hxx - 4.4, hyy - 3.4 + sg * 2.6, hx('#2a1010'))
+    for (px_, py_, pr) in ((cx - 14, gy - 2, 1.6), (cx + 10, gy - 1.5, 1.3), (cx - 8, gy - .8, 1.1), (cx + 14, gy - 2.4, 1.0)): c.ell(px_, py_, pr, pr * .8, 'ring')   # pedras/torrões
     return c.render(PAL['verme'], FLAT)
 
 

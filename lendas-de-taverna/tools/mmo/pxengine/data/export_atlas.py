@@ -120,7 +120,7 @@ for _k in list(UNITS):
 UNITS['h_mago'].update(sk=dict(sky='msky', frost='mfrost', beam='mbeam', burn='mburn', rock='mrock'))
 UNITS['h_ladino'].update(spin=True, sk=dict(rain='rrain', exec='rexec', mark='rmark', trap='rtrap'))
 UNITS['h_guerreiro']['twirl'] = True      # Tufao (Giro de Lamina empoderado): anim 'spin'
-GCAST = {'rei_mesas': 'slam', 'matriarca': 'cast', 'grunk': 'slam', 'gorgash': 'slam', 'presa': 'slam', 'morvath': 'cast', 'ratking': 'cast', 'vampiro': 'cast', 'skrix': 'cast'}
+GCAST = {'tita': 'slam', 'rei_mesas': 'slam', 'matriarca': 'cast', 'grunk': 'slam', 'gorgash': 'slam', 'presa': 'slam', 'morvath': 'cast', 'ratking': 'cast', 'vampiro': 'cast', 'skrix': 'cast'}
 GEN = {   # (ataque, dano, morte) para inimigos fora do motor chibi
     'goblin': ('lunge', 'flinch', 'tumble'), 'goblin_x': ('cast', 'stagger', 'dissolve'), 'sapador': ('lunge', 'flinch', 'tumble'), 'bandido': ('lunge', 'flinch', 'fall'),
     'carnical': ('lunge', 'flinch', 'melt'), 'mumia': ('slam', 'stoic', 'dissolve'), 'necro': ('cast', 'stagger', 'dissolve'), 'cav_caido': ('slam', 'stoic', 'topple'),
@@ -134,9 +134,10 @@ GEN = {   # (ataque, dano, morte) para inimigos fora do motor chibi
 # ---- REGIÃO 2 (Terras Áridas): inimigos do deserto (fauna3.py / humano.py) ----
 for _k in ('matriarca', 'escorpiao', 'escorpiao_sal', 'lagarto', 'salamandra', 'chacal', 'lobo_poeira', 'cao_guerra', 'cao_infernal', 'abutre', 'escaravelho', 'verme'):
     UNITS[_k] = dict(kind='f', name=_k)
-for _k in ('bandido_deserto', 'saqueador', 'atirador_deserto', 'cultista_sol', 'mumia_solar', 'kobold', 'anao_renegado', 'golem_pedra', 'golem_sal', 'golem_magma',
-           'cav_negro', 'armadura', 'mago_batalha', 'imp', 'troll_mesas', 'ogro_deserto'):
-    UNITS[_k] = dict(kind='m', spec=_k)
+# humanoides da Regiao 2 no motor CHIBI (mesmo nivel do heroi/Cripta; antes eram humano.py, mais simples)
+from r2_units import R2C, R2ANIM
+for _k, _ap in R2C.items():
+    UNITS[_k] = dict(kind='c', ap=dict(_ap), anim=R2ANIM.get(_k))
 GEN.update({
     'matriarca': ('slam', 'stoic', 'flip'), 'escorpiao': ('pounce', 'flinch', 'flip'), 'escorpiao_sal': ('pounce', 'flinch', 'flip'), 'lagarto': ('lunge', 'flinch', 'flip'), 'salamandra': ('lunge', 'flinch', 'melt'),
     'chacal': ('pounce', 'flinch', 'collapse'), 'lobo_poeira': ('pounce', 'stoic', 'collapse'), 'cao_guerra': ('pounce', 'stoic', 'collapse'), 'cao_infernal': ('pounce', 'flinch', 'dissolve'),
@@ -147,7 +148,8 @@ GEN.update({
     'mago_batalha': ('cast', 'stagger', 'dissolve'), 'imp': ('lunge', 'flinch', 'tumble'), 'troll_mesas': ('slam', 'stoic', 'topple'), 'rei_mesas': ('slam', 'stoic', 'topple'), 'ogro_deserto': ('slam', 'stoic', 'topple')})
 UNITS['rei_mesas'] = _BA(cls='warrior', skin='troll', hair='preto', hairstyle='mohawk', eyes='amarelo', hat='reimesas', outfit='mail', clothes='bronze', metal='ferro', weapon='maca_ferro', tn_off=3, hdy_off=2, bulk=1, face_style='brute', shape=dict(fists=1))
 UNITS['rei_mesas']['xa'] = dict(leap='pounce', charge='lunge', guard='cast', spin='spin')
-UNITS['matriarca']['xa'] = dict(charge='lunge', plague='slam', brood='cast', burrow='pounce')
+UNITS['matriarca']['xa'] = dict(charge='lunge', plague='slam', brood='cast', burrow='melt')
+UNITS['tita']['xa'] = dict(eruption='slam', magmawave='lunge', leap='leap', guard='cast', imps='rise')
 for _k, _v in GCAST.items():
     if _k in UNITS: UNITS[_k]['gcast'] = _v
 for _k, _v in GEN.items():
@@ -183,6 +185,7 @@ def frames(u, kind, view):
         st = frames0(u, 'idle', view)[0]
         if u['kind'] == 'c': base = [f[0].convert('RGBA') for f in C.anim(view, 'cast', u['ap']['cls'], None, u['ap'], dense=1)]
         else: base = [f.convert('RGBA') for f in frames0(u, 'idle', view)]
+        if sty in ('melt', 'dissolve'): return GA.death(vv, base, st.convert('RGBA'), sty)      # afundar/sumir (ex.: escavar)
         return GA.attack(vv, base, st.convert('RGBA'), sty)
     if kind == 'cast' and u.get('gcast'):                 # habilidade de chefe: animacao propria (nao reaproveita o ataque)
         import genanim as GA
