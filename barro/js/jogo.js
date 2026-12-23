@@ -1,6 +1,6 @@
 // BARRO: laço principal, câmera, provas
 import * as T from './lib/three.js';
-import { carregarMundo, pistas, caminhos, altura, projetar, agua, M, relevoRapido } from './mundo.js';
+import { regiao, carregarMundo, pistas, caminhos, altura, projetar, agua, M, relevoRapido } from './mundo.js';
 import { prepararTerreno, Terreno, G } from './terreno.js';
 import { Ceu, CLIMAS } from './ceu.js';
 import { Mata } from './mata.js';
@@ -35,7 +35,8 @@ async function iniciar() {
 /* leva a câmera/mundo para um lugar (carrega terreno em volta) */
 async function levar(x, z, clima, az, pista) {
   const y0 = pista ? pistas[pista].y.reduce((a, b) => Math.min(a, b)) : altura(x, z) - 45, ch = clima + az + (pista || '');
-  G.uNeve.value = pista === 'mega' ? 0 : 640; if (J.climaN !== ch) { await ceu.clima(clima, az, y0); J.climaN = ch; const c = ceu.c, U = pos.U; pos.mE.uniforms.ev.value = c.ev; U.bloom.value = c.bloom; U.frio.value = c.frio; U.quente.value = clima === 'tarde' || clima === 'por' || clima === 'deserto' ? .35 : 0; J.solVis = c.sI > 4; par.u.luz.value.set(c.cor).multiplyScalar(c.sI * .20).addScalar(.75); }
+  if (regiao(pista || 'escola')) { for (const k of [mata.tA, mata.tS, mata.tP, det.tP, det.tT]) k.clear(); con.mVila.visible = ['escola', 'santos', 'black'].includes(pista); }
+  G.uNeve.value = pista === 'mega' ? 0 : pista === 'utah' ? 2000 : 640; if (J.climaN !== ch) { await ceu.clima(clima, az, y0); J.climaN = ch; const c = ceu.c, U = pos.U; pos.mE.uniforms.ev.value = c.ev; U.bloom.value = c.bloom; U.frio.value = c.frio; U.quente.value = clima === 'tarde' || clima === 'por' || clima === 'deserto' ? .35 : 0; J.solVis = c.sI > 4; par.u.luz.value.set(c.cor).multiplyScalar(c.sI * .20).addScalar(.75); }
   pos.novo = true; const y = altura(x, z); ter.atualizar(x, y, z, Infinity); mata.ult.set(1e9, 0, 0); mata.ultS.set(1e9, 0, 0); mata.pend = false; const v = new V(x, y, z); mata.atualizar(v, Infinity); mata.uR0.value = det.R2; if (J.solVis) mata.sombras(v, ceu.dir); else G.uSAo.value.w = 0; det.ult.set(1e9, 0, 0); det.ultS.set(1e9, 0, 0); con.ut.set(1e9, 0, 0); con.atualizar(v); }
 J.levar = levar;
 // ------------------------------------------------ menu / vitrine
