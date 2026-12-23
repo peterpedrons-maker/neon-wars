@@ -63,14 +63,14 @@ def lamento(X, Y): # duas notas ligadas, com a barra caída
 DES = dict(luas=(luas, GE), centelha=(centelha, AZ), balsamo=(balsamo, VD), ressaca=(ressaca, AZ), lume=(lume, FO), geada=(geada, GE), lamento=(lamento, RX), vida=(coracao, CR), magia=(gota, AZ), trocar=(troca, OS), fechar=(xis, OS), concha=(concha, OS), seta=(seta, OS))
 # ------------------------------------------------------------------ folha de ícones
 OP = dict(alga=dict(cor=(1.75, .62, .55), lum=1.4), algarainha=dict(lum=1.3), camisa=dict(con=1.5), chapeu=dict(lum=1.6, cor=(1.25, 1.02, .75)), luvas=dict(corta=(0, .28, .62, 1), lum=1.4), manoplas=dict(corta=(0, 0, .74, 1), lum=1.35), mao=dict(corta=(.30, .36, .70, 1), gira=180, lum=1.45, con=1.5), couro=dict(lum=1.3), botas=dict(lum=1.35), bolsa=dict(lum=1.3), contas=dict(lum=1.35), punhal=dict(grosso=1, lum=1.7, con=1.05), croque=dict(grosso=1, lum=1.6, con=1.1), arpao=dict(grosso=1, lum=1.6, con=1.1), tridente=dict(grosso=1, lum=1.6, con=1.1), espada=dict(grosso=1, lum=1.8, con=1.05), sal=dict(cor=(.92, 1.30, 1.42), lum=1.6, con=1.1), sabre=dict(grosso=1, lum=1.7, con=1.05), machadinha=dict(lum=1.4), vazante=dict(lum=1.4), casca=dict(lum=1.4), figa=dict(lum=2.0), escama=dict(lum=1.3), pena=dict(gira=-35, grosso=1, cor=(1.15, 1.12, 1.05)))
-for k in ('florete', 'agulha', 'lanca', 'espguarda', 'espadao', 'montante', 'estilete', 'ancora', 'faca', 'presa'): OP[k] = dict(grosso=1, lum=1.6, con=1.1)
+for k in ('florete', 'agulha', 'lanca', 'espguarda', 'espadao', 'montante', 'estilete', 'ancora', 'faca', 'presa', 'montvelho', 'remo', 'arcocaca', 'arcobarb', 'arcocost', 'arcosebe', 'flecha'): OP[k] = dict(grosso=1, lum=1.6, con=1.1)
 for k in ('algoz', 'dobre', 'badalo', 'cutelo'): OP[k] = dict(lum=1.4)
 for k in ('elmocoral', 'peitocoral', 'maocoral', 'pecoral'): OP[k] = dict(cor=(1.55, .80, .68), lum=1.3)
 OP['braceiras'] = OP['luvas'] | dict(corta=(0, 0, .74, 1)); OP['maocoral']['corta'] = (0, 0, .74, 1); OP['capuz'] = dict(lum=1.2)
 for k in ('buzio', 'dente', 'lagrima', 'medalha', 'figa'): OP.setdefault(k, {}).update(corta=(.2, .44, .8, 1), grosso=1)
 for k in ('lagrima', 'medalha', 'buzio', 'dente'): OP[k].update(lum=1.7, con=1.1)
 for k in ('pena',): OP[k]['lum'] = 1.9
-F.pop('luas', None); ARMAS = 'punhal machadinha croque malho castical sabre maca espada arpao vazante tridente faca presa estilete cutelo espguarda florete agulha algoz dobre badalo ancora lanca espadao montante'.split(); ids = list(F) + list(DES); C = 10; n = 32; q = 34; L = nova(C * q, math.ceil(len(ids) / C) * q)
+F.pop('luas', None); ARMAS = 'punhal machadinha croque malho castical sabre maca espada arpao vazante tridente faca presa estilete cutelo espguarda florete agulha algoz dobre badalo ancora lanca espadao montante remo marrao malhao montvelho arcocaca arcobarb arcocost arcosebe leque alabarda tesoura sabrecap marreta cetro pluma frigideira lancamare'.split(); ids = list(F) + list(DES); C = 10; n = 32; q = 34; L = nova(C * q, math.ceil(len(ids) / C) * q)
 for i, k in enumerate(ids): L[i // C * q + 1:i // C * q + 1 + n, i % C * q + 1:i % C * q + 1 + n] = icone(F[k], n, **OP.get(k, {})) if k in F else pinta(n, *DES[k])
 grava(L, 'icones', 1); arm = [k for k in F if k in ARMAS]; M = nova(len(arm) * 50, 50)
 for i, k in enumerate(arm): M[1:49, i * 50 + 1:i * 50 + 49] = icone(F[k], 48, **OP.get(k, {}))
