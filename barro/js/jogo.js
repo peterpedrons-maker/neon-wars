@@ -20,7 +20,7 @@ const cv = document.getElementById('c');
 export const J = window.J = { est: 'carga', t: 0, S: Object.assign(D.NOVO(), D.salvo() || {}), pausa: false, ias: [], lento: 1 };
 J.S.aj = { ...D.NOVO().aj, ...J.S.aj };
 const movel = matchMedia('(pointer:coarse)').matches || innerWidth < 1000;
-const QUAL = [{ dpr: 1, som: 1024, mata: 0, aa: 0, ter: 256 }, { dpr: 1.35, som: 1536, mata: 1, aa: 1, ter: 512 }, { dpr: 2, som: 2048, mata: 1, aa: 1, ter: 512 }];
+const QUAL = [{ dpr: 1, som: 1024, mata: 0, aa: 0, ter: 256 }, { dpr: 1.35, som: 1536, mata: 1, aa: 1, ter: 512 }, { dpr: 2, som: 2048, mata: 2, aa: 1, ter: 512 }];
 J.q = P.has('q') ? +P.get('q') : J.S.aj.q >= 0 ? J.S.aj.q : movel ? 1 : 2; const Q = QUAL[J.q]; J.esc = 1;
 const ren = J.ren = new T.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: P.has('foto') }); ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap; ren.toneMapping = T.NoToneMapping; ren.info.autoReset = true;
 const cena = J.cena = new T.Scene(), cam = J.cam = new T.PerspectiveCamera(52, 2, .12, 9000); let ceu, ter, det, mata, con, pos, par, eu;
