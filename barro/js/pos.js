@@ -19,6 +19,8 @@ export class Pos {
     this.U = { t: t(), b1: t(), b2: t(), b3: t(), rr: t(), ao: t(), te: t(), bloom: { value: .35 }, vel: { value: 0 }, asp: { value: 1 }, px: v2(), tempo: { value: 0 }, sat: { value: 1.0 }, pg: { value: Array.from({ length: 14 }, () => new T.Vector4()) }, preto: { value: 0 }, frio: { value: 0 }, quente: { value: 0 }, nit: { value: .5 }, kao: { value: q ? 1 : 0 } };
     this.mF = M(`varying vec2 u;uniform sampler2D t,b1,b2,b3,rr,ao,te;uniform float bloom,vel,asp,tempo,sat,preto,frio,quente,nit,kao;uniform vec2 px;uniform vec4 pg[14];
     float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+    // ACES (ajuste de Stephen Hill): preto fundo, cor cheia; no estouro perde um pouco de cor, como filme
+    vec3 aces(vec3 c){const mat3 A=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777),O=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);c=A*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.432951)+.238081);return clamp(O*c,0.,1.);}
     // AgX (Troy Sobotka), aproximação polinomial
     vec3 agxC(vec3 x){vec3 a=x*x,b=a*a;return 15.5*b*a-40.14*b*x+31.96*b-6.868*a*x+.4298*a+.1191*x-.00232;}
     vec3 agx(vec3 c){const mat3 A=mat3(.856627153315983,.137318972929847,.11189821299995,.0951212405381588,.761241990602591,.0767994186031903,.0482516061458583,.101439036467562,.811302368396859);const mat3 I=mat3(1.1271005818144368,-.1413297634984383,-.14132976349843826,-.11060664309660323,1.157823702216272,-.11060664309660294,-.016493938717834573,-.016493938717834257,1.2519364065950405);
@@ -29,9 +31,9 @@ export class Pos {
       if(e>.02){vec3 s=k;float j=h(v*917.+tempo);for(int i=1;i<6;i++){float f=(float(i)-j)/5.;s+=texture2D(t,v-c*e*.040*f).rgb;}k=s/6.;}
       else if(nit>0.){vec3 a=texture2D(t,v+vec2(0.,px.y)).rgb,b=texture2D(t,v-vec2(0.,px.y)).rgb,d=texture2D(t,v+vec2(px.x,0.)).rgb,g=texture2D(t,v-vec2(px.x,0.)).rgb;vec3 mn=min(k,min(min(a,b),min(d,g))),mx=max(k,max(max(a,b),max(d,g)));vec3 w=sqrt(clamp(mn/(mx+1e-3),0.,1.))*-.14*nit;k=clamp((k+(a+b+d+g)*w)/(1.+4.*w),mn*.6,mx*1.4);}
       if(kao>0.){float o=texture2D(ao,v).r;k*=mix(vec3(1.),pow(vec3(o),vec3(1.05,1.15,1.2)),.92);}
-      vec3 bl=texture2D(b1,v).rgb*.45+texture2D(b2,v).rgb*.8+texture2D(b3,v).rgb*1.1;k*=ex;k+=bl*bloom;k+=texture2D(rr,v).rgb;
-      k*=mix(vec3(1.),vec3(.93,1.,1.09),frio);k*=mix(vec3(1.),vec3(1.05,1.,.92),quente);k*=1.-r2*.42;k=agx(k*1.02);
-      float L=dot(k,vec3(.2126,.7152,.0722));k=mix(vec3(L),k,sat);k=mix(k,cl,lam*.97);k=mix(k*12.92,1.055*pow(max(k,1e-5),vec3(1./2.4))-.055,step(.0031308,k));k+=(h(v*731.+fract(tempo))-.5)*.016;gl_FragColor=vec4(k*(1.-preto),1.);}`, this.U); this.pi = 0; this.w = 0; this.novo = true;
+      vec3 bl=texture2D(b1,v).rgb*.45+texture2D(b2,v).rgb*.7+texture2D(b3,v).rgb*.55;k*=ex;k+=bl*bloom;k+=texture2D(rr,v).rgb;
+      k*=mix(vec3(1.),vec3(.93,1.,1.09),frio);k*=mix(vec3(1.),vec3(1.05,1.,.92),quente);k*=1.-r2*.42;k=mix(aces(k*1.62),agx(k*1.02),.18);
+      float L=dot(k,vec3(.2126,.7152,.0722));k=max(mix(vec3(L),k,sat*(1.10-.10*smoothstep(.25,.8,L))),0.);k=mix(k,cl,lam*.97);k=mix(k*12.92,1.055*pow(max(k,1e-5),vec3(1./2.4))-.055,step(.0031308,k));k+=(h(v*731.+fract(tempo))-.5)*.016;gl_FragColor=vec4(k*(1.-preto),1.);}`, this.U); this.pi = 0; this.w = 0; this.novo = true;
   }
   tam(w, h) {
     this.w = w; this.h = h; const o = { type: T.HalfFloatType, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false }, R = (a, b, k = {}) => new T.WebGLRenderTarget(Math.max(1, a | 0), Math.max(1, b | 0), { ...o, ...k }); for (const k of ['rt', 'a1', 'c1', 'a2', 'c2', 'a3', 'c3', 'ra', 'o1', 'o2']) this[k]?.dispose();

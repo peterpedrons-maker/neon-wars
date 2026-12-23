@@ -38,9 +38,9 @@ export const CLIMAS = {
   tarde: { ceu: 'tarde', el: 15, sI: 10.5, cor: '#ffd9a6', fa: 1.2e-4, fe: [.7, .95, 1.35], fh: [3.2e-4, .012], ceuK: 1, molha: 0, chuva: 0, bloom: .22, ev: 1, frio: 0 },
   por: { ceu: 'por', el: 9.5, sI: 7.2, cor: '#ffb070', fa: 1.25e-4, fe: [.8, .95, 1.25], fh: [4e-4, .012], ceuK: 1, molha: 0, chuva: 0, bloom: .28, ev: .95, frio: 0 },
   deserto: { ceu: 'deserto', el: 12, sI: 8.2, cor: '#ffbd82', fa: 1.5e-4, fe: [.75, .95, 1.3], fh: [3e-4, .010], ceuK: 1, molha: 0, chuva: 0, bloom: .22, ev: 1, frio: 0 },
-  nublado: { ceu: 'nublado', sI: 1.5, cor: '#fff6ea', fa: 3.2e-4, fe: [.85, 1, 1.15], fh: [6e-4, .014], ceuK: .95, molha: .3, chuva: 0, bloom: .14, ev: .95, frio: .3 },
-  chuva: { ceu: 'chuva', sI: .55, cor: '#e6eef8', fa: 9.5e-4, fe: [.94, 1, 1.06], fh: [1.3e-3, .012], ceuK: .9, molha: 1, chuva: 1, bloom: .2, ev: .86, frio: .6 },
-  neblina: { ceu: 'neblina', el: 30, sI: 4.6, cor: '#fff0d6', fa: 9e-4, fe: [.93, 1, 1.08], fh: [4.2e-3, .022], ceuK: 1, molha: .45, chuva: 0, bloom: .3, ev: .95, frio: .1 }
+  nublado: { ceu: 'nublado', sI: 1.5, cor: '#fff6ea', fa: 2.2e-4, fe: [.85, 1, 1.15], fh: [6e-4, .014], ceuK: .95, molha: .3, chuva: 0, bloom: .14, ev: .95, frio: .3 },
+  chuva: { ceu: 'chuva', sI: .55, cor: '#e6eef8', fa: 6.5e-4, fe: [.94, 1, 1.06], fh: [1.3e-3, .012], ceuK: .9, molha: 1, chuva: 1, bloom: .2, ev: .86, frio: .6 },
+  neblina: { ceu: 'neblina', el: 30, sI: 4.6, cor: '#fff0d6', fa: 6.5e-4, fe: [.93, 1, 1.08], fh: [3e-3, .022], ceuK: 1, molha: .45, chuva: 0, bloom: .3, ev: .95, frio: .1 }
 };
 let CEUS;
 export class Ceu {
@@ -78,7 +78,7 @@ export class Ceu {
       vec2 onda(vec2 P,float e,vec2 v,float d){float px=d*.0016*e*256.;return (textureLod(uRu,P*e+uT*v,max(0.,log2(max(px,1e-3)))).rg-.5)*2.;}
       void main(){vec2 P=w.xz;vec3 V=w-cameraPosition;float d=length(V);V/=d;float ras=max(.06,-V.y);float dd=d/ras*.35;
       vec2 a=mat2(.8,.6,-.6,.8)*P,b=mat2(.31,-.95,.95,.31)*P;vec2 n=onda(P,.0071,vec2(.0021,.0013),dd)*.55+onda(a,.023,vec2(-.004,.0052),dd)*.6+onda(b,.071,vec2(.011,.007),dd)*.42+onda(a,.23,vec2(-.02,.031),dd)*.26;
-      vec3 N=normalize(vec3(n.x*.30,1.,n.y*.30));vec2 q=P/uL;bool den=q.x>0.&&q.y>0.&&q.x<1.&&q.y<1.;float pr=den?texture2D(uS,q).a*12.:12.;float vN=max(dot(-V,N),.02);float rg=.05+.22*smoothstep(20.,900.,d);float F=.02+.98*pow(1.-vN,5./(1.+2.2*rg));
+      n*=mix(1.,.16,smoothstep(120.,1100.,d));n+=(texture2D(uRu,P*.0009+uT*.0006).rg-.5)*.22+(texture2D(uRu,mat2(.6,.8,-.8,.6)*P*.0031).ba-.5)*.16;vec3 N=normalize(vec3(n.x*.30,1.,n.y*.30));vec2 q=P/uL;bool den=q.x>0.&&q.y>0.&&q.x<1.&&q.y<1.;float pr=den?texture2D(uS,q).a*12.:12.;float vN=max(dot(-V,N),.02);float rg=.05+.22*smoothstep(20.,900.,d);float F=.02+.98*pow(1.-vN,5./(1.+2.2*rg));
       vec3 r=reflect(V,N);r.y=abs(r.y)+rg*.35;r=normalize(r);float el=asin(clamp(r.y,0.,1.))/1.5707963;vec3 ce=dec(textureLod(tC,vec2(fract(atan(r.z,r.x)/6.2831853+.5+rot),clamp((el*.5+.015)/.515,.01,.99)),2.5+rg*10.).rgb)*kC;
       vec3 fu=mix(vec3(.030,.105,.085),vec3(.004,.020,.030),smoothstep(0.,8.,pr));vec3 c=mix(fu*(1.2+uSolC*max(uSolD.y,0.)*.35),ce,clamp(F,0.,1.));
       float e=mix(900.,60.,smoothstep(0.,1200.,d));c+=uSolC*pow(max(dot(normalize(uSolD-V),N),0.),e)*(e+8.)*.0060*(.2+F);
