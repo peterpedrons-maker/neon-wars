@@ -4,7 +4,7 @@
 |---|---|---|
 | Texturas e objetos escaneados (pedras, paredes, baú, armas, estátuas, móveis), reduzidos a poucos polígonos e 128 pixels | Poly Haven | CC0 |
 | Corpos e mãos (malha e pele), refeitos por `tools/gente.py` | MakeHuman / makehuman-data | CC0 |
-| Motor 3D | three.js (`js/lib/LICENSE.three`) | MIT |
+| Motor 3D | three.js (`codigo/lib/LICENSE.three`) | MIT |
 | Fontes Grenze Gotisch e Alegreya | Google Fonts | OFL |
 | Passos, golpes, portas, correntes, pedras, magia, vento e água (montados por `tools/sons.py`) | OpenGameArt: "80 CC0 RPG SFX", "75 CC0 breaking / falling / hit sfx", "Swishes sound pack", "Thwack Sounds", passos em cascalho e areia; Kenney RPG sounds; gravações já usadas no Hearthblade (`lendas-de-taverna/assets/CREDITS.md`) | CC0 |
 | Música (escrita em `tools/musica.py`) | Instrumentos amostrados do GeneralUser GS (S. Christian Collins) | licença livre do GeneralUser GS |
