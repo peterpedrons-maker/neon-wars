@@ -1,7 +1,7 @@
 // Entrada: toque (joystick flutuante + botões), teclado e gamepad
 export const E = { dir: 0, y: 0, pedal: 0, freio: 0, salto: 0, truque: 0, sprint: 0 };
 const T = { dir: 0, y: 0, pedal: 0, freio: 0, salto: 0, truque: 0, sprint: 0 }, K = {}; let jid = null, jx = 0, jy = 0, $j, $k; export const acao = {}; export const usa = { toque: matchMedia('(pointer:coarse)').matches };
-const MAPA = { KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', Space: 'salto', KeyK: 'truque', KeyJ: 'truque', ShiftLeft: 'sprint', ShiftRight: 'sprint' }, EV = { KeyR: 'voltar', Escape: 'pausa', KeyP: 'pausa', KeyC: 'camera', KeyM: 'mapa', Enter: 'ok' };
+const MAPA = { KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', Space: 'salto', KeyK: 'truque', KeyJ: 'truque', ShiftLeft: 'sprint', ShiftRight: 'sprint' }, EV = { KeyR: 'voltar', Escape: 'pausa', KeyP: 'pausa', KeyC: 'camera', Enter: 'ok' };
 export function ligarControles(raiz) {
   $j = raiz.querySelector('#joy'); $k = raiz.querySelector('#joyk'); const area = raiz.querySelector('#area');
   addEventListener('keydown', e => { if (/INPUT|SELECT/.test(e.target.tagName)) return; const m = MAPA[e.code]; if (m) { K[m] = 1; if (raiz.classList.contains('on')) e.preventDefault(); } if (EV[e.code] && !e.repeat) acao[EV[e.code]]?.(e); }); addEventListener('keyup', e => { const m = MAPA[e.code]; if (m) K[m] = 0; }); addEventListener('blur', () => { for (const k in K) K[k] = 0; for (const k in T) T[k] = 0; });
