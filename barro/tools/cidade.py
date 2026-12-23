@@ -12,6 +12,7 @@ def casa_em(x, z):
         if a <= z <= b: return h, m
     return 3., 'parede'
 if ETAPA == 'celas':
+    for z in (-93, -92): FURO.add((35, z, 1, 0)); FURO.add((36, z, -1, 0)) # porta alta do sótão
     alt = lambda x, z: casa_em(x, z)[0]; par = lambda x, y, z: ('limo' if y < PB + .7 else casa_em(x, z)[1])
     sala(1, -111, 22, -108, rEsc, lambda x, z: rEsc(x) + 3.5 - 1.0 * (abs(z + 109.5) / 1.5) ** 2.2, 'laje', 'limo', 'teto', 'parede_m')
     sala(22, -122, 36, -84, PB, alt, 'leque', par, None, None, aberto=True); sala(27, -120, 31, -87, PB - 1.6, alt, 'seixos', 'limo', None, None, aberto=True)
