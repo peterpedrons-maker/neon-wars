@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Sons de VAZANTE a partir de gravações CC0 (OpenGameArt/Kenney), só recorte, mistura, tom e eco. uso: sons.py <pasta snd> <lendas audio_src> <lendas sfx> <saida>"""
-import sys, subprocess, numpy as np
+import os, sys, subprocess, numpy as np
 from scipy.signal import butter, sosfiltfilt, resample, fftconvolve
 I, A, LS, O = sys.argv[1:5]; SR = 32000; r = np.random.default_rng(4)
 def le(f):
@@ -13,7 +13,9 @@ def cola(n, *L):
     for t, a, g in L: i = int(t * SR); a = a[:max(0, len(s) - i)]; s[i:i + len(a)] += a * g
     return s
 def eco(a, seg=1.4, m=.3, lp=3200): n = int(seg * SR); ir = r.standard_normal(n) * np.exp(-np.arange(n) / SR * 6.9 / seg); ir = filt(ir, 'low', lp); ir /= np.sqrt((ir ** 2).sum()); a = np.concatenate([a, np.zeros(n)]); return a * (1 - m) + fftconvolve(a, ir)[:len(a)] * m
+SO = os.environ.get('SO', '').split()  # SO='moeda sino' grava só esses
 def grava(n, a, pico=.9, loop=False, k=64):
+    if SO and n not in SO: return
     a = np.tanh(a / (np.abs(a).max() + 1e-9) * 1.2) / np.tanh(1.2) * pico
     if loop: e = int(.15 * SR); a = np.concatenate([a[-e:], a, a[:e]])
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', f'{k}k', f'{O}/{n}.mp3'], input=a.astype(np.float32).tobytes(), check=True); print(f'{n}:{len(a) / SR:.1f}', end=' ')
@@ -57,4 +59,10 @@ grava('medusa', cola(.9, (0, tom(rp('creature_slime_02'), 1.3), .9), (.05, tom(m
 grava('carne', cola(.5, (0, tom(tw(7), .9), .9), (0, tom(rp('creature_slime_03'), 1.1)[:SR // 3], .5)), .9); grava('corpo', cola(1.1, (0, tom(bf('falling_05'), .8), .9), (.05, tom(ma('splash_02.ogg'), .9)[:SR // 2], .4)), .85); grava('golpe', fade(tom(sw(10), .8)), .85); grava('metal_chao', cola(.8, (0, tom(rp('metal_02'), .9), .8), (0, tom(rp('item_stone_03'), .9), .5)), .8)
 grava('metal_bate', eco(cola(.8, (0, tom(bf('metal_hit_03'), .8), .9), (0, tw(5), .5)), .7, .22), .9); grava('metal_range', eco(tom(kn('creak3'), .38), 1.8, .35), .9); grava('golpe_g', cola(1.1, (0, fade(tom(sw(11), .48)), 1), (.05, fade(tom(rp('chain_01'), .8)), .35)), .95)
 im = cola(2.2, (0, tom(bf('hit_07'), .5), 1), (0, tom(bf('rock_falling_03'), .6), .5), (.02, tom(ma('splash_10.ogg'), .7), .7), (0, filt(tom(ma('deep_rumble_6s.ogg'), 1.2)[:int(1.6 * SR)], 'low', 160), .8)); grava('impacto', eco(im, 1.6, .28), .95); grava('chefe_passo', cola(.9, (0, tom(bf('hit_02'), .5), .8), (.02, tom(ma('splash_04.ogg'), .75)[:int(.7 * SR)], .6), (0, tom(rp('metal_03'), .7), .3)), .9)
-grava('chefe_urro', eco(cola(3.4, (0, tom(ce('troll-roars_0.ogg')[:int(3 * SR)], .62), .9), (.1, tom(ce('silent_beast_growl_2.mp3'), .6)[:int(3 * SR)], .7), (.2, np.tile(tom(ma('bubbles-loop1.ogg'), .6), 3)[:int(2.4 * SR)], .25)), 2.2, .38), .95); grava('chefe_v', eco(fade(tom(ce('silent_beast_growl_1.mp3'), .62)[:int(1.6 * SR)], .02, .3), 1.2, .3), .85); grava('chefe_m', eco(cola(5., (0, tom(ce('troll-roars_0.ogg')[:int(3 * SR)], .5), .9), (1.4, tom(ce('gorilla_roar.ogg'), .42)[:int(3 * SR)], .6), (3., np.tile(tom(ma('bubbles-loop1.ogg'), .5), 3)[:int(2 * SR)], .5)), 2.6, .4), .95); print()
+grava('chefe_urro', eco(cola(3.4, (0, tom(ce('troll-roars_0.ogg')[:int(3 * SR)], .62), .9), (.1, tom(ce('silent_beast_growl_2.mp3'), .6)[:int(3 * SR)], .7), (.2, np.tile(tom(ma('bubbles-loop1.ogg'), .6), 3)[:int(2.4 * SR)], .25)), 2.2, .38), .95); grava('chefe_v', eco(fade(tom(ce('silent_beast_growl_1.mp3'), .62)[:int(1.6 * SR)], .02, .3), 1.2, .3), .85); grava('chefe_m', eco(cola(5., (0, tom(ce('troll-roars_0.ogg')[:int(3 * SR)], .5), .9), (1.4, tom(ce('gorilla_roar.ogg'), .42)[:int(3 * SR)], .6), (3., np.tile(tom(ma('bubbles-loop1.ogg'), .5), 3)[:int(2 * SR)], .5)), 2.6, .4), .95)
+# ---------------- cidade, escudo e poderes
+grava('moeda', fade(cola(.55, (0, kn('handleCoins'), .8), (.03, tom(rp('item_coins_02'), 1.1), .5)), .001, .2), .6); grava('escudo', eco(cola(.6, (0, tom(rp('item_wood_02'), .7), .9), (0, tom(tw(5), .8), .8), (.01, tom(bf('metal_hit_02'), .9)[:SR // 4], .35)), .5, .15), .9)
+grava('apara', eco(cola(1.0, (0, tom(bf('metal_hit_04'), 1.25), 1), (0, tom(rp('blade_02'), 1.1), .6), (.02, tom(kn('metalPot1'), 1.6), .4)), 1.1, .3, 8000), .9); grava('forja', eco(cola(.9, (0, tom(bf('metal_hit_05'), 1.05), 1), (.005, tom(kn('metalPot3'), 1.2), .6)), .8, .22, 7000), .85)
+grava('salto', cola(.9, (0, fade(tom(sw(11), .75)), .9), (.0, tom(ma('splash_04.ogg'), 1.2)[:int(.6 * SR)], .5)), .8); grava('gole', fade(tom(ma('bubble_02.ogg'), .8)[:int(.8 * SR)], .01, .3), .6); ag = le('lop/x/rain.ogg')
+grava('submerso', volta(filt(tom(np.tile(ma('loop_water_02.ogg'), 3), .45), 'low', 420), 16, 2) * .9 + volta(norm(grav), 16, 2) * .35, .75, True)
+print()
