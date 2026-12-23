@@ -30,6 +30,7 @@ def rx(a): c, s = np.cos(a), np.sin(a); return np.array([[1, 0, 0], [0, c, -s], 
 def rz(a): c, s = np.cos(a), np.sin(a); return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
 def malha(V, F, U, L, M=np.eye(3), t=(0, 0, 0), e=1., **k): V = (np.asarray(V, float) * e) @ M.T + t; N = nsuave(V, F); poe(V[F], np.asarray(U, float)[F], L, N[F], **k)
 def objeto(n, t, M=np.eye(3), e=1., **k):
+    if n in FEITO: return FEITO[n](np.array(t, float), M, e)
     pg = OBJ[n + '.p']; F = OBJ[n + '.f']; many = pg.max() > 0; malha(OBJ[n + '.v'], F, OBJ[n + '.u'], np.array([cam[f'{n}{p}'] for p in pg[F[:, 0]]]) if many else n, M, t, e, **k)
 def torno(perf, n, x, y, z, L, a0=0., a1=2 * np.pi, uv=(2., 2.), dentro=False, **k):
     p = np.array(perf, float); an = np.linspace(a0, a1, n + 1); rm = max(p[:, 0].max(), .01); s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]); Q, U = [], []
@@ -51,6 +52,25 @@ def caixa(a, b, L, passo=1.2, M=None, t=(0, 0, 0), uv=2., faces='xXyYzZ', **k):
         if (n > 0) != ch.isupper(): Q = Q[:, ::-1]; U = [x[::-1] for x in U]
         if M is not None: Q = Q @ M.T
         quads(Q + np.array(t), U, L, **k)
+FEITO = {}
+def _girado(V, M, t): return np.asarray(V) @ M.T + t
+def caixote(w, h, d): # caixote de tábuas com moldura e tampa meio solta
+    def f(t, M, e):
+        W, H, D = w * e / 2, h * e, d * e / 2; b = .055 * e
+        caixa((-W + .01, 0, -D + .01), (W - .01, H - .03, D - .01), 'tabua2', .8, M=M, t=t, uv=1.1)
+        for sx in (-1, 1):
+            for sz in (-1, 1): caixa((min(sx * W, sx * (W - b)), 0, min(sz * (D + .012), sz * (D - b))), (max(sx * W, sx * (W - b)), H, max(sz * (D + .012), sz * (D - b))), 'tabua', 2, M=M, t=t, uv=1.1, col=False)
+        for y0 in (0., H - b): 
+            for sz in (-1, 1): caixa((-W, y0, min(sz * (D + .02), sz * D)), (W, y0 + b, max(sz * (D + .02), sz * D)), 'tabua', 2, M=M, t=t, uv=1.1, col=False); caixa((min(sz * (W + .02), sz * W), y0, -D), (max(sz * (W + .02), sz * W), y0 + b, D), 'tabua', 2, M=M, t=t, uv=1.1, col=False)
+        R = M @ ry(.09); caixa((-W - .02, H, -D - .02), (W + .02, H + .04 * e, D + .02), 'tabua2', .9, M=R, t=t, uv=1.1)
+    return f
+def tonel(t, M, r=.30, h=.86): # barril de aduelas com aros, em qualquer inclinação
+    pf = [(r * .80, 0), (r * .95, h * .22), (r, h * .5), (r * .95, h * .78), (r * .80, h)]; n = 11; an = np.linspace(0, 2 * np.pi, n + 1); q = lambda R, y, a: _girado([R * np.sin(a), y, R * np.cos(a)], M, t)
+    for (r0, y0), (r1, y1) in zip(pf[:-1], pf[1:]): quads([[q(r0, y0, an[i]), q(r0, y0, an[i + 1]), q(r1, y1, an[i + 1]), q(r1, y1, an[i])] for i in range(n)], [[[i * .17, 1 - y0 / h * .5], [(i + 1) * .17, 1 - y0 / h * .5], [(i + 1) * .17, 1 - y1 / h * .5], [i * .17, 1 - y1 / h * .5]] for i in range(n)], 'tabua2')
+    for y0, r0 in ((h * .10, .89), (h * .34, .985), (h * .62, .985), (h * .86, .89)): quads([[q(r * r0 + .012, y0, an[i]), q(r * r0 + .012, y0, an[i + 1]), q(r * r0 + .012, y0 + .045, an[i + 1]), q(r * r0 + .012, y0 + .045, an[i])] for i in range(n)], [[[i * .2, .1], [(i + 1) * .2, .1], [(i + 1) * .2, .05], [i * .2, .05]]] * n if False else [[[i * .2, .1], [(i + 1) * .2, .1], [(i + 1) * .2, .05], [i * .2, .05]] for i in range(n)], 'ferrugem', col=False)
+    for y, sg in ((h - .03, 1), (.03, -1)): T_ = [[q(r * .81, y, an[i]), q(r * .81, y, an[i + 1]), q(0, y, 0), q(0, y, 0)] for i in range(n)]; U_ = [[[np.sin(a) * .3, np.cos(a) * .3], [np.sin(b) * .3, np.cos(b) * .3], [0, 0], [0, 0]] for a, b in zip(an[:-1], an[1:])]; T_, U_ = (T_, U_) if sg > 0 else ([x[::-1] for x in T_], [x[::-1] for x in U_]); quads(T_, U_, 'tabua')
+def tres_barris(t, M, e): tonel(t + M @ [-.34, 0, -.1], M); tonel(t + M @ [.32, 0, -.22], M @ ry(1.)); tonel(t + M @ [-.36, .30, .56], M @ rz(-np.pi / 2) @ ry(.4), .29, .8)
+FEITO.update(caixa=caixote(.52, .40, .40), caixa2=caixote(.62, .52, .62), barris=tres_barris, barril=lambda t, M, e: tonel(t, M, .31 * e, .92 * e))
 def carta(p, larg, alt, ang, L, u=1., v=1., col=False, g='duplo', nx=1, ny=1, incl=0, **k): # p = centro do topo
     M = ry(ang) @ rx(incl); Q, U = [], []
     for i in range(nx):
@@ -91,11 +111,11 @@ pedra(V, N, F[~some])
 # parede falsa: o que existe na caverna fechada e não existe na aberta
 V2, N2, F2 = cubos(False); m2 = V2[F2].mean(1); from scipy.spatial import cKDTree; d = cKDTree(m).query(m2)[0]; k = (d > .02) & (m2[:, 0] > -5) & (m2[:, 0] < -1.) & (np.abs(m2[:, 2] + 26.6) < 3.2) & (m2[:, 1] < 5); pedra(V2, N2, F2[k], g='segredo', col=True); print('caverna', len(F) - some.sum(), 'tri; parede falsa', k.sum(), np.round(m2[k].mean(0), 1)); SEGREDO = m2[k].mean(0)
 # ================================================================== ALVENARIA em células de 1 m
-CEL = {}
-def sala(x0, z0, x1, z1, piso, teto, mp='piso', mw='arenito', mt='teto', base=None):
+CEL = {}; FURO = set(); AQUI = __file__.rsplit('/', 1)[0] if '/' in __file__ else '.'
+def sala(x0, z0, x1, z1, piso, teto, mp='piso', mw='arenito', mt='teto', base=None, aberto=False):
     f = piso if callable(piso) else (lambda x, z, p=piso: p); c = teto if callable(teto) else (lambda x, z, p=teto: p)
     for i in range(int(x0), int(x1)):
-        for j in range(int(z0), int(z1)): CEL[i, j] = (f, c, mp, mw, mt, base)
+        for j in range(int(z0), int(z1)): CEL[i, j] = (f, c, mp, mw, mt, base, aberto)
 def abob(eixo, c0, meia, h, f): # abóbada: baixa nas beiradas
     return lambda x, z: f(x, z) + h - 1.15 * (abs((x if eixo == 'x' else z) - c0) / meia) ** 2.2
 # átrio afundado
@@ -111,21 +131,24 @@ sala(-27, -32, -25, -29, 3., 5.6, 'laje', 'reboco', 'teto')                     
 # antecâmara e ligação com a comporta
 sala(-6, -67, -2, -66, 4., 8.6, 'xadrez', 'arenito', 'arenito', 'arenito_m'); sala(-8, -74, 0, -67, 4., lambda x, z: 8.6 - 2. * (abs(x + 4) / 4) ** 2, 'piso', 'arenito', 'teto', 'arenito_m'); sala(-6, -79, -2, -74, 4., lambda x, z: 8. - 1.6 * (abs(x + 4) / 2) ** 2, 'xadrez', 'arenito', 'teto', 'arenito_m')
 sala(-7, -106, -1, -101, 4., 11., 'leque', 'arenito', 'arenito', 'arenito_m')
+ETAPA = 'celas'; exec(open(AQUI + '/cidade.py').read())
 AR = (-4., 4., -90., 13.) # arena: centro x, piso, z, raio
 def alvenaria():
     fu = lambda p: [p[0] / 2, p[2] / 2]
-    for (i, j), (f, c, mp, mw, mt, base) in CEL.items():
-        x0, x1, z0, z1 = i, i + 1, j, j + 1; dentro = np.hypot(i + .5 - AR[0], j + .5 - AR[2]) < AR[3] - .7
+    for (i, j), (f, c, mp, mw, mt, base, ceu_) in CEL.items():
+        x0, x1, z0, z1 = i, i + 1, j, j + 1; dentro = f(i, j) > 0 and np.hypot(i + .5 - AR[0], j + .5 - AR[2]) < AR[3] - .7
         if dentro: continue
-        q = [[x0, f(x0, z1), z1], [x1, f(x1, z1), z1], [x1, f(x1, z0), z0], [x0, f(x0, z0), z0]]; quads([q], [[fu(p) for p in q]], mp); q = [[x0, c(x0, z0), z0], [x1, c(x1, z0), z0], [x1, c(x1, z1), z1], [x0, c(x0, z1), z1]]; quads([q], [[fu(p) for p in q]], mt)
+        q = [[x0, f(x0, z1), z1], [x1, f(x1, z1), z1], [x1, f(x1, z0), z0], [x0, f(x0, z0), z0]]; quads([q], [[fu(p) for p in q]], mp); q = [[x0, c(x0, z0), z0], [x1, c(x1, z0), z0], [x1, c(x1, z1), z1], [x0, c(x0, z1), z1]]; mt and quads([q], [[fu(p) for p in q]], mt)
         for di, dj, a, b in ((0, -1, (x0, z0), (x1, z0)), (0, 1, (x1, z1), (x0, z1)), (-1, 0, (x0, z1), (x0, z0)), (1, 0, (x1, z0), (x1, z1))):
             v = CEL.get((i + di, j + dj)); u0, u1 = ((a[0], b[0]) if di == 0 else (a[1], b[1])); fa, fb, ca, cb = f(*a), f(*b), c(*a), c(*b)
-            if v is None and np.hypot(i + di + .5 - AR[0], j + dj + .5 - AR[2]) < AR[3]: continue
+            if (i, j, di, dj) in FURO: continue
+            if v is not None and ceu_ and v[6]: v = (v[0], lambda x, z, k=c: k(x, z)) + v[2:]
+            if v is None and f(i, j) > 0 and np.hypot(i + di + .5 - AR[0], j + dj + .5 - AR[2]) < AR[3]: continue
             fx = [(fa, fb, ca, cb)] if v is None else [z for z in ((fa, fb, max(fa, v[0](*a)), max(fb, v[0](*b))), (min(ca, max(fa, v[1](*a))), min(cb, max(fb, v[1](*b))), ca, cb)) if max(z[2] - z[0], z[3] - z[1]) > .02]
             for ya, yb, ta, tb in fx:
                 n = max(1, int(round(max(ta - ya, tb - yb))))
                 for s in range(n):
-                    l = lambda p, q, t: p + (q - p) * t; q = [[a[0], l(ya, ta, s / n), a[1]], [b[0], l(yb, tb, s / n), b[1]], [b[0], l(yb, tb, (s + 1) / n), b[1]], [a[0], l(ya, ta, (s + 1) / n), a[1]]]; mid = np.mean(q, 0); L = (base if base and mid[1] < min(f(*a), f(*b)) + 2 and v is None else mw)
+                    l = lambda p, q, t: p + (q - p) * t; q = [[a[0], l(ya, ta, s / n), a[1]], [b[0], l(yb, tb, s / n), b[1]], [b[0], l(yb, tb, (s + 1) / n), b[1]], [a[0], l(ya, ta, (s + 1) / n), a[1]]]; mid = np.mean(q, 0); L = (base if base and mid[1] < min(f(*a), f(*b)) + 2 and v is None else mw(mid[0] - di * .4, mid[1], mid[2] - dj * .4) if callable(mw) else mw)
                     uv = [[(u / 2), -(y - (min(fa, fb) if L.endswith('_m') else 0)) / 2] for u, y in zip((u0, u1, u1, u0), (p[1] for p in q))]
                     if v is None and dj == 1 and j == -47 and i >= 1: # parede sul do átrio: arrombada pela caverna
                         t = np.array(mid)[None] + [0, 0, .5]
@@ -198,7 +221,7 @@ for x in (-7.6, -.4): coluna(x, -101.6, 4., 11.6, .6)
 moldura(-4, -102.4, 6., 4., 6., p=.7, s=.5, arq=False)
 # terraço final sobre a cidade afundada
 caixa((-9, 3.4, -113), (1, 4., -106), 'leque', 1.2, faces='YzxX'); 
-for x in (-9, .6): caixa((x, 4, -113), (x + .4, 4.9, -106), 'arenito', 1.2)
+caixa((-9, 4, -113), (-8.6, 4.9, -106), 'arenito', 1.2)
 caixa((-9, 4, -113), (1, 4.9, -112.6), 'arenito', 1.2); caixa((-9.6, 4, -106.2), (-7, 13, -105.8), 'arenito', 1.5); caixa((-1, 4, -106.2), (1.6, 13, -105.8), 'arenito', 1.5); caixa((-9.6, 11, -106.2), (1.6, 13, -105.8), 'arenito', 1.5)
 # ================================================================== torres vistas da praia e cidade afundada (cenário)
 def torre(x, y, z, r, h, n=8, L='lasca', g='longe', jan=3, seed=0, coroa=True):
@@ -299,12 +322,12 @@ for x, z in ((-6.4, -53.6), (-1.6, -58.2)): carta((x, 11., z), .55, 5., .3, 'cor
 for x, y, z, a in ((-30.9, 6., -56, np.pi / 2), (-20.5, 6., -61.9, 0)): tocha(x, y, z, a, r=8)
 for x, z, n_, a, e in ((-25, -56.5, 'mesa', .1, 1.9), (-24.2, -56.2, 'banco', .4, 1.), (-26., -57.2, 'banco', 1.4, 1.), (-20.4, -51.2, 'barril', 0, 1.), (-21.3, -51., 'barril', 1, 1.), (-30, -51.2, 'caixa', .2, 1.7), (-30, -52.6, 'caixa2', .1, 1.1), (-20.2, -60.4, 'balde', 0, 1.)): prop(n_, x, z, a, e)
 objeto('castical', (-25, ch(-25, -56.5, 6.5) + .0, -56.45), ry(.3), .55); luz(-25, 5.7, -56.4, FOGO, 5.5, 1., 1); CHAMA.append(dict(t='vela', p=[-25.0, ch(-25, -56.5, 6.5) + .5, -56.45], s=.08))
-for k_ in range(3): x = -29.5 + 4 * k_; carta((x, 6.85, -62.), 3., 2.85, 0, 'grade', col=(k_ != 1), nx=2, ny=2)
+for k_ in (1, 2): x = -29.5 + 4 * k_; carta((x, 6.85, -62.), 3., 2.85, 0, 'grade', col=(k_ != 1), nx=2, ny=2)
 objeto('escudo', (-30.85, 6.1, -58.6), ry(np.pi / 2), 1.1); objeto('chifre', (-23.5, 6.9, -61.95), e=1.5); luz(-25.5, 5.6, -64.4, MAR, 4, .5)
 # --- passagem de volta
 tocha(-24.95, 4.9, -37, np.pi / 2, r=7.5); tocha(-22.05, 4.8, -22, -np.pi / 2, r=7.5); tocha(-24.95, 3.9, -6, np.pi / 2, r=7.5); objeto('mesa', (-26.4, 3., -30.5), ry(1.57), 1.7); luz(-26, 4.2, -30.4, FOGO, 3.6, .8, 1); CHAMA.append(dict(t='vela', p=[-26.5, 3.84, -30.2], s=.07)); torno([(.03, 0), (.03, .08), (0, .08)], 6, -26.5, 3.72, -30.2, 'pano', col=False, luz=2.)
 # --- antecâmara
-tocha(-7.9, 6., -70.5, np.pi / 2); tocha(-.1, 6., -70.5, -np.pi / 2); altar(-1.4, -72.6, -.8, 'Limiar da Comporta', 6.5); prop('busto', -7.2, -73.2, .6, 1.5)
+tocha(-7.9, 6., -70.5, np.pi / 2); tocha(-.1, 6., -68.0, -np.pi / 2); altar(-1.4, -72.6, -.8, 'Limiar da Comporta', 6.5); prop('busto', -7.2, -73.2, .6, 1.5)
 # --- arena
 FEIXE.append(dict(p=[cx, py, cz], h=17, r0=2.6, r1=3.6, c=LUA)); luz(cx, py + 11, cz, LUA, 21, 3.2); luz(cx, py + 2, cz, LUA, 10, .7)
 for k in range(4):
@@ -312,20 +335,23 @@ for k in range(4):
 for a in (.9, 2.2, 4., 5.4): carta((cx + 12 * np.sin(a), 13., cz + 12 * np.cos(a)), 2.6, 3., a, 'alga')
 for a in (1.2, 5.1): carta((cx + 9 * np.sin(a), 18., cz + 9 * np.cos(a)), .6, 9., a, 'corrente', 1, 8)
 luz(-4, 7, -109, LUA, 12, 1.6)
+ETAPA = 'coisas'; exec(open(AQUI + '/cidade.py').read())
 # ================================================================== água (malha com profundidade)
-def agua(nome, x0, z0, x1, z1, y, passo=1., tipo='poca'):
+def agua(nome, x0, z0, x1, z1, y, passo=1., tipo='poca', dentro=None):
     xs, zs = np.arange(x0, x1 + 1e-6, passo), np.arange(z0, z1 + 1e-6, passo); X_, Z_ = np.meshgrid(xs, zs, indexing='ij'); o = np.stack([X_.ravel(), np.full(X_.size, y + .02), Z_.ravel()], 1); l, ir, _ = _tri.intersects_location(o, np.tile([0, -1., 0], (len(o), 1)), multiple_hits=False); D = np.full(len(o), 9. if tipo == 'mar' else -1.); D[ir] = y + .02 - l[:, 1]
+    if dentro: D = np.where(dentro(o[:, 0], o[:, 2]), D, -1.)
     D = D.reshape(X_.shape); AGUA.append(dict(n=nome, t=tipo, y=y, x0=x0, z0=z0, p=passo, nx=len(xs), nz=len(zs), d=[round(float(v), 2) for v in D.ravel()]))
 _tri = None; PISO(0, 20)
 if tipo_mar := True:
     xs, zs = np.arange(-44, 44.1, 2.), np.arange(6, 70.1, 2.); X_, Z_ = np.meshgrid(xs, zs, indexing='ij'); AGUA.append(dict(n='mar', t='mar', y=0., x0=-44, z0=6, p=2., nx=len(xs), nz=len(zs), d=[round(float(v), 2) for v in (-praia(X_, Z_)).ravel()]))
-agua('poça', 11, -25, 25, -12, .22, .8); agua('salão', 13, -42, 26, -28, 1.75, .8); agua('átrio', -7, -62, -1, -50, 3.42, 1.); agua('arena', -17.6, -103.6, 9.6, -76.4, 4.07, 1.7, 'raso')
+agua('poça', 11, -25, 25, -12, .22, .8); agua('salão', 13, -42, 26, -28, 1.75, .8); agua('átrio', -7, -62, -1, -50, 3.42, 1.); agua('canal', 26.6, -121, 31.4, -86.2, PB - .5, .8); agua('cisterna', 3, -105, 17, -85, -8.3, 1.); agua('fonte', 26, -77, 32, -71, PB + .38, .5, dentro=lambda x, z: np.hypot(x - 29, z + 74) < 2.62); agua('arena', -17.6, -103.6, 9.6, -76.4, 4.07, 1.7, 'raso')
 # ================================================================== LUZ
 print('triângulos', {k: sum(len(a[0]) for a in v) for k, v in G.items()}, 'luzes', len(LUZ))
 J = {k: [np.concatenate(z) for z in zip(*v)] for k, v in G.items()}; ALB = np.array([TEX[k][..., :3].mean((0, 1)) / 255 for k in CAM]) ** 1.6
 bl = [k for k in ('mundo', 'segredo') if k in J]; TP = np.concatenate([J[k][0] for k in bl]); TL = np.concatenate([J[k][2] for k in bl]); TN = np.concatenate([J[k][3].mean(1) for k in bl]); TN /= np.maximum(np.linalg.norm(TN, axis=1, keepdims=True), 1e-9)
 R_ = RayMeshIntersector(trimesh.Trimesh(TP.reshape(-1, 3), np.arange(len(TP) * 3).reshape(-1, 3), process=False)); DL = np.array([.38, .80, .46]); DL /= np.linalg.norm(DL)
 def vis(o, d, dist): h = R_.intersects_first(o, d); r = np.ones(len(o)); k = h >= 0; n = TN[h[k]]; c = TP[h[k], 0]; t = ((c - o[k]) * n).sum(1) / np.where(np.abs((d[k] * n).sum(1)) < 1e-6, 1e-6, (d[k] * n).sum(1)); r[k] = np.abs(t) > dist[k] - .06; return r
+CID = lambda o: (o[:, 0] > 14) & (o[:, 2] < -62) & (o[:, 1] > -8)
 def geo_n(P): n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
 TN = geo_n(TP)
 def direta(o, n, am=4, lua=True):
@@ -337,14 +363,14 @@ def direta(o, n, am=4, lua=True):
         for s in range(am): q = p + r.normal(size=3) * .12 - o[k]; d = np.linalg.norm(q, axis=1); q /= d[:, None]; v += vis(o[k], q, d)
         q = p - o[k]; d = np.linalg.norm(q, axis=1); q /= d[:, None]; w = lim(1 - (d / R0) ** 2) ** 2 / (1 + .32 * d * d) * 2.1; w = w * (lim((q * n[k]).sum(1) * .8 + .2) if n is not None else .55) * v / am; e = w[:, None] * c; C[k] += e; Fk[k] += f * e.sum(1)
     if lua:
-        v = vis(o, np.tile(DL, (len(o), 1)), np.full(len(o), 1e9)) * (enseada(o[:, 0], o[:, 2]) > -14); C += (np.array(LUA) * .80)[None] * (v * (lim((n @ DL)) if n is not None else .5))[:, None]
+        v = vis(o, np.tile(DL, (len(o), 1)), np.full(len(o), 1e9)) * ((enseada(o[:, 0], o[:, 2]) > -14) | CID(o)); C += (np.array(LUA) * .80)[None] * (v * (lim((n @ DL)) if n is not None else .5))[:, None]
     return C, Fk
 def hemis(o, n, S, amb, NR=72, mx=60.):
     r = np.random.default_rng(3); C = np.zeros((len(o), 3)); A = np.zeros(len(o))
     for s in range(NR):
         d = r.normal(size=(len(o), 3)); d /= np.linalg.norm(d, axis=1, keepdims=True)
         if n is not None: d = n + d * .98; d /= np.linalg.norm(d, axis=1, keepdims=True)
-        h = R_.intersects_first(o, d); k = h >= 0; c = np.zeros((len(o), 3)); fr = (TN[h] * d).sum(1) < 0; c[k] = (S[h] * fr[:, None])[k]; ceu = ~k & ((o[:, 2] > -4) | (o[:, 2] < -104)) & (d[:, 1] > -.1); c[ceu] = np.array([.13, .20, .33]) * (.6 + .8 * lim(d[ceu, 1:2])); C += c
+        h = R_.intersects_first(o, d); k = h >= 0; c = np.zeros((len(o), 3)); fr = (TN[h] * d).sum(1) < 0; c[k] = (S[h] * fr[:, None])[k]; ceu = ~k & ((o[:, 2] > -4) | (o[:, 2] < -104) | CID(o)) & (d[:, 1] > -.1); c[ceu] = np.array([.13, .20, .33]) * (.6 + .8 * lim(d[ceu, 1:2])); C += c
         t = np.full(len(o), 9.); t[k] = np.abs(((TP[h[k], 0] - o[k]) * TN[h[k]]).sum(1) / np.where(np.abs((d[k] * TN[h[k]]).sum(1)) < 1e-6, 1e-6, (d[k] * TN[h[k]]).sum(1))); A += lim(t / 2.2) ** .7
     return C / NR, A / NR
 ce = TP.mean(1) + TN * .04; D0, _ = direta(ce, TN, 1); S = D0 * ALB[TL] * 1.5; I1, _ = hemis(ce, TN, S, 0, 24); S2 = (D0 + I1 * 1.3) * ALB[TL] * 1.5; print('luz base pronta', flush=True)
@@ -360,7 +386,7 @@ for k in J:
         c, f = assa(P, N, lz); SA[k] = (P, U, L, c, f)
     print(k, len(P), 'luz média', np.round(SA[k][3].mean((0, 1)), 3), flush=True)
 # sondas para objetos móveis
-sx, sy, sz = np.arange(-33, 26, 2.), np.arange(.8, 12, 2.2), np.arange(-114, 42, 2.); pg = np.stack(np.meshgrid(sx, sy, sz, indexing='ij'), -1).reshape(-1, 3); C, _ = direta(pg, None, 1); I, A = hemis(pg, None, S2, 0, 40); SO = C * 1.0 + I * 1.5 + np.array([.02, .026, .034]) * 1.4
+sx, sy, sz = np.arange(-33, 70, 2.), np.arange(-8.4, 12, 2.2), np.arange(-124, 42, 2.); pg = np.stack(np.meshgrid(sx, sy, sz, indexing='ij'), -1).reshape(-1, 3); C, _ = direta(pg, None, 1); I, A = hemis(pg, None, S2, 0, 40); SO = C * 1.0 + I * 1.5 + np.array([.02, .026, .034]) * 1.4
 # espalha para fora das paredes (sonda dentro da pedra = escura)
 h = R_.intersects_first(pg, np.tile([0, -1., 0], (len(pg), 1))); ruim = (h >= 0) & (TN[h] @ [0, 1, 0] < 0) | (h < 0); g3 = SO.reshape(len(sx), len(sy), len(sz), 3); w = (~ruim).astype(float).reshape(g3.shape[:3]); from scipy.ndimage import uniform_filter
 for _ in range(3): a = np.stack([uniform_filter(g3[..., c] * w, 3) for c in range(3)], -1); b = uniform_filter(w, 3); k = (w == 0) & (b > .01); g3[k] = a[k] / b[k][:, None]; w[k] = 1
@@ -385,8 +411,8 @@ def solto(nome, V, F, U, lay, i=None, w=None):
     put(nome + '.pos', V, 'f4'); put(nome + '.uv', U, 'f4'); put(nome + '.lay', lay, 'u1'); put(nome + '.idx', F, 'u2')
     if i is not None: put(nome + '.bi', i, 'u1'); put(nome + '.bw', np.round(w * 255), 'u1')
 OBJ = dict(OBJ); OBJ['punhal.f'] = OBJ['punhal.f'][OBJ['punhal.v'][OBJ['punhal.f']][:, :, 0].min(1) < .035] # sem a bainha
-for n_ in ('sabre', 'punhal', 'maca', 'espada', 'bau', 'bau_t', 'concha', 'busto', 'chifre', 'chapeu', 'jarro', 'escudo', 'anfora', 'lampiao'): solto(n_, OBJ[n_ + '.v'], OBJ[n_ + '.f'], OBJ[n_ + '.u'], np.full(len(OBJ[n_ + '.v']), cam[n_]))
-for n_ in ('afogado', 'guardiao', 'velho', 'mao_d', 'mao_e'): pg_ = GEN[n_ + '.p']; m_ = pg_.max() > 0; solto(n_, GEN[n_ + '.v'], GEN[n_ + '.f'], GEN[n_ + '.u'], np.array([cam[f'{n_}{p}'] if m_ or f'{n_}0' in cam else cam[n_] for p in pg_]), GEN[n_ + '.i'], GEN[n_ + '.w']); put(n_ + '.osso', GEN[n_ + '.r'], 'f4')
+for n_ in ('sabre', 'punhal', 'maca', 'espada', 'bau', 'bau_t', 'concha', 'busto', 'chifre', 'chapeu', 'jarro', 'escudo', 'anfora', 'lampiao', 'vaso', 'castical'): solto(n_, OBJ[n_ + '.v'], OBJ[n_ + '.f'], OBJ[n_ + '.u'], np.full(len(OBJ[n_ + '.v']), cam[n_]))
+for n_ in ('afogado', 'guardiao', 'velho', 'mirra', 'tome', 'sineiro', 'mao_d', 'mao_e'): pg_ = GEN[n_ + '.p']; m_ = pg_.max() > 0; solto(n_, GEN[n_ + '.v'], GEN[n_ + '.f'], GEN[n_ + '.u'], np.array([cam[f'{n_}{p}'] if m_ or f'{n_}0' in cam else cam[n_] for p in pg_]), GEN[n_ + '.i'], GEN[n_ + '.w']); put(n_ + '.osso', GEN[n_ + '.r'], 'f4')
 PG = {k[:-2]: np.round(GEN[k], 4).tolist() for k in GEN if k.endswith('.g')}
 json.dump(dict(cam=CAM, a=man, bl=BL, chama=[{**c, 'p': [round(float(x), 2) for x in c['p']]} for c in CHAMA], ent=[{**e, 'p': [round(float(x), 2) for x in e['p']]} for e in ENT], agua=AGUA, feixe=[{**f, 'p': [round(float(x), 2) for x in f['p']]} for f in FEIXE], sonda=[float(sx[0]), float(sy[0]), float(sz[0]), 2., 2.2, 2., len(sx), len(sy), len(sz)], punho=PG, segredo=[round(float(x), 2) for x in SEGREDO], arena=AR), open(OUT + '/mundo.json', 'w'), separators=(',', ':')); open(OUT + '/mundo.bin', 'wb').write(buf)
 W = 12; H_ = -(-len(CAM) // W); A = np.zeros((H_ * 128, W * 128, 4), np.uint8); A[..., 3] = 255
