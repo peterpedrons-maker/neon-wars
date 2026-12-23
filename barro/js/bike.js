@@ -37,6 +37,8 @@ export class Bike extends T.Group {
     for (const [n, m] of this.partes) pintar(m.geometry, n === 'roda' ? pr : pal);
     const k = new T.Color(c.quadro), h = {}; k.getHSL(h); this.dm.color.set(h.l > .62 ? '#15181a' : '#f4f4ef');
   }
+  /* placa de número no guidão */
+  placa(num, nome, cor = '#ff5a1f') { const c = document.createElement('canvas'); c.width = 320; c.height = 192; const x = c.getContext('2d'); x.fillStyle = '#f4f5f0'; x.fillRect(0, 0, 320, 192); x.fillStyle = cor; x.fillRect(0, 152, 320, 40); x.textAlign = 'center'; x.fillStyle = '#12201b'; x.font = '900 158px "Big Shoulders Display", Impact, sans-serif'; x.fillText(num, 160, 138); x.fillStyle = '#fff'; x.font = '900 34px "Big Shoulders Display", Impact, sans-serif'; x.fillText(String(nome || '').toUpperCase(), 160, 185); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; if (!this.pl) { this.pl = new T.Mesh(new T.PlaneGeometry(.162, .096), new T.MeshStandardMaterial({ roughness: .5, polygonOffset: true, polygonOffsetFactor: -2 })); this.pl.rotation.x = .374; this.pl.position.set(0, 1.1015, .5285).sub(this.A0); this.dir.add(this.pl); } this.pl.material.map?.dispose(); this.pl.material.map = t; this.pl.material.needsUpdate = true; }
   /* cursos em metros (0..0.2), direção em rad, giro das rodas em rad */
   mover({ compF = 0, compT = 0, ester = 0, giroF = 0, giroT = 0, pedal = 0 }) {
     this.compF = compF; this.compT = compT; this.ester = ester; this.baixo.position.copy(this.eixo).multiplyScalar(compF);

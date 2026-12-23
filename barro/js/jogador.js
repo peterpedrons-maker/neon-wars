@@ -4,16 +4,17 @@ import { Fisica, Boneco } from './fisica.js';
 import { carregarBike } from './bike.js';
 import { carregarCiclista } from './ciclista.js';
 import { novaSujeira } from './modelo.js';
-import { posar, alvos } from './pose.js';
+import { posar, alvos, emPe } from './pose.js';
 import { altura } from './mundo.js';
 import { G } from './terreno.js';
 const V = T.Vector3, lp = (a, b, t) => a + (b - a) * t, cl = (x, a, b) => x < a ? a : x > b ? b : x;
 export class Corredor extends T.Group {
   static async criar(cfg, corBike, at, ev, simples) { const suj = novaSujeira(); const [b, c] = await Promise.all([carregarBike(corBike, suj, simples), carregarCiclista(cfg, suj, simples)]); return new Corredor(b, c, suj, at, ev, simples); }
-  constructor(b, c, suj, at, ev, simples) { super(); this.bike = b; this.cic = c; this.suj = suj; this.simples = simples; this.f = new Fisica(at, ev); this.inc = new T.Group(); this.gb = new T.Group(); this.add(this.inc); this.inc.add(this.gb); this.gb.add(b); this.inc.add(c); this.o = alvos(); this.t = 0; this.senta = 0; this.selim = 0; this.ol = 0; this.pv = new V(); this.lama = 0; this.selY = b.partes.find(p => p[0] === 'selim')[1]; }
+  constructor(b, c, suj, at, ev, simples) { super(); this.bike = b; this.cic = c; b.placa(c.cfg.num, c.cfg.nome); this.suj = suj; this.simples = simples; this.f = new Fisica(at, ev); this.inc = new T.Group(); this.gb = new T.Group(); this.add(this.inc); this.inc.add(this.gb); this.gb.add(b); this.inc.add(c); this.o = alvos(); this.t = 0; this.senta = 0; this.selim = 0; this.ol = 0; this.pv = new V(); this.lama = 0; this.selY = b.partes.find(p => p[0] === 'selim')[1]; }
   /* visual a partir da física; dt para suavizações */
   visual(dt, outro) {
     const f = this.f, b = this.bike; this.t += dt; if (this.bon) { this.bon.passo(Math.min(dt, .033)); this.bon.aplicar(); this.bikeSolta(dt); return; }
+    this.cic.position.set(0, 0, 0); this.bike.visible = this.cic.visible = true;
     this.position.set(f.pos.x, f.pos.y, f.pos.z); this.rotation.y = f.yaw; const pump = f.pitch; const spr = f.in.sprint && f.pedalando ? 1 : 0; this.spr = lp(this.spr || 0, spr, dt * 6); const bal = Math.sin(f.ped) * .13 * this.spr; const I = this.inc; I.rotation.set(-pump, 0, f.roll + bal * 0, 'YXZ'); I.position.set(0, 0, 0);
     if (f.flip || f.spin) { const cy = .95; _q.setFromEuler(I.rotation); _q2.setFromAxisAngle(X, -f.flip); const q3 = _q3.setFromAxisAngle(Y, f.spin); I.quaternion.copy(q3).multiply(_q).multiply(_q2); _v.set(0, cy, 0).applyQuaternion(I.quaternion); I.position.set(-_v.x, cy - _v.y, -_v.z); }
     // tabletop / whip: bike deita embaixo do ciclista
@@ -28,6 +29,9 @@ export class Corredor extends T.Group {
     // lama acumula
     const mol = G.uMolha.value, su = f.sup === 5; const alvoL = su ? .018 : mol > .5 && f.sup !== 11 && f.sup !== 12 && f.sup !== 14 ? .0065 : f.sup === 3 || f.sup === 4 ? .0009 : 0; this.lama = cl(this.lama + alvoL * Math.min(1.5, f.v / 9) * dt * (f.noAr ? 0 : 1) - (G.uChuva.value && f.sup === 11 ? .004 * dt : 0), 0, 1); this.suj.uLama.value = this.lama; this.suj.uMolha.value = lp(this.suj.uMolha.value, Math.max(mol * .9, su ? .7 : 0), dt * .4);
   }
+  /* parado ao lado da bike: menu, criação, oficina, pódio */
+  vitrine(x, y, z, yaw, t, v = 3, so) { this.position.set(x, y, z); this.rotation.y = yaw; const b = this.bike, I = this.inc; I.rotation.set(0, 0, 0); I.position.set(0, 0, 0); this.gb.position.set(0, 0, 0); this.gb.rotation.set(0, 0, 0); b.visible = so !== 'cic'; this.cic.visible = so !== 'bike'; b.mover({ compF: .02, compT: .02, ester: v === 3 ? .28 : 0, giroF: 0, giroT: 0, pedal: .3 }); this.selY.position.y = 0; const o = this.o, f = this.cic.cfg.genero === 'f'; this.cic.position.set(so === 'cic' ? 0 : .60, 0, .12); emPe(o, t, f, v === 3 ? 0 : v); if (v === 3) { b.punho(1, o.maoR.pos); o.maoR.pos.sub(this.cic.position); o.maoR.eixo.set(-1, .06, -.1).applyQuaternion(b.dir.quaternion).normalize(); o.maoR.dir.set(-.2, -.5, .8).normalize(); } this.cic.posar(o); }
+  sairVitrine() { this.cic.position.set(0, 0, 0); this.bike.visible = this.cic.visible = true; }
   pedVis(dt) { const f = this.f; if (f.pedalando) { this.ang = f.ped; return this.ang; } /* pedais nivelados, pé esquerdo à frente */ const a = this.ang ?? 1.5708, al = Math.round((a - 1.5708) / 6.2832) * 6.2832 + 1.5708; this.ang = lp(a, al, 1 - Math.exp(-dt * 7)); f.ped = this.ang; return this.ang; }
   derrubar(vel) { this.updateMatrixWorld(true); this.cic.updateMatrixWorld(true); this.bon = new Boneco(this.cic, vel); /* ciclista passa a viver no espaço do mundo */ const pai = this.parent; pai.add(this.cic); this.cic.position.set(0, 0, 0); this.cic.quaternion.identity(); this.cic.updateMatrixWorld(true); this.gb.updateMatrixWorld(true); this.bs = { p: new V(), q: new T.Quaternion(), v: vel.clone().multiplyScalar(.8).add(_v.set(0, 2.2, 0)), w: new V((Math.random() - .5) * 7, (Math.random() - .5) * 8, (Math.random() - .5) * 5) }; this.gb.matrixWorld.decompose(this.bs.p, this.bs.q, _v2); pai.add(this.gb); this.bon.aplicar(); }
   bikeSolta(dt) { const s = this.bs; s.v.y -= 10 * dt; s.p.addScaledVector(s.v, dt); const c = _v.set(0, .5, 0).applyQuaternion(s.q); let y = altura(s.p.x + c.x, s.p.z + c.z); const cy = s.p.y + c.y; if (cy < y + .30) { s.p.y += y + .30 - cy; if (s.v.y < 0) s.v.y *= -.32; const k = Math.exp(-dt * 3.2); s.v.x *= k; s.v.z *= k; s.w.multiplyScalar(Math.exp(-dt * 4)); const up = _v2.set(0, 1, 0).applyQuaternion(s.q); /* tende a deitar */ _q.setFromUnitVectors(up, _v3.set(up.x, 0, up.z).normalize()); s.q.slerp(_q.multiply(s.q), 1 - Math.exp(-dt * 5)); } const w = s.w.length(); if (w > .01) { _q.setFromAxisAngle(_v3.copy(s.w).divideScalar(w), w * dt); s.q.premultiply(_q); } this.gb.position.copy(s.p); this.gb.quaternion.copy(s.q); }

@@ -36,7 +36,7 @@ function patch(sh) {
    float fW=smoothstep(.30,.62,s.r+(n2.z-.5)*.5);if(fW>.01&&b!=5){vec4 c2=mix(ca(B.y,u1*1.1),ca(B.y,u2*1.3),.2+.4*lon);vec3 q=perto>.01?texture(uN,vec3(u1*1.1,B.y)).rgb:vec3(.5,.5,.85);c2.rgb*=.85+.4*n1.y;if(b==1||b==6)c2.rgb*=vec3(.86,1.,.80);junta(c,n,c2,q,fW);}
    float sl=1.-Ng.y+(n2.x-.5)*.16+(n1.y-.5)*.06;float rW=smoothstep(B.w*.62,B.w*1.05,sl);vec3 nr=vec3(0.);
    if(b==5)rW=smoothstep(.30,.42,sl+.06*(n2.y-.5));
-   if(rW>.01){vec3 a=abs(Ng);vec2 ur=(a.x>a.z?vW.zy:vW.xy)*vec2(1.,-1.);if(a.y>.86)ur=P;float es=b==7?.085:.13;vec4 c2=mix(ca(B.z,ur*es),ca(B.z,ur*es*.27),.35+.3*lon);vec3 q=perto>.01?texture(uN,vec3(ur*es,B.z)).rgb:vec3(.5,.5,.85);if(b==7){float fx=texture2D(uRu,vec2(vW.y*.011+n1.x*.05,.3)).r;c2.rgb*=mix(vec3(.80,.62,.55),vec3(1.12,1.02,.92),smoothstep(.3,.7,fx));}c2.rgb*=.8+.4*n1.x;junta(c,n,c2,q,rW);}
+   if(rW>.01){vec3 a=abs(Ng);vec2 ur=(a.x>a.z?vW.zy:vW.xy)*vec2(1.,-1.);if(a.y>.86)ur=P;float es=b==7?.085:.13;vec4 c2=mix(ca(B.z,ur*es),ca(B.z,ur*es*.27),.35+.3*lon);vec3 q=perto>.01?texture(uN,vec3(ur*es,B.z)).rgb:vec3(.5,.5,.85);if(b==7){float fx=texture2D(uRu,vec2(vW.y*.011+n1.x*.05,.3)).r;c2.rgb*=mix(vec3(.80,.62,.55),vec3(1.12,1.02,.92),smoothstep(.3,.7,fx));}c2.rgb*=(.8+.4*n1.x)*(B.z==6.?1.75:B.z==15.?1.35:1.);junta(c,n,c2,q,rW);}
    if(b==5||vW.y>520.){float nv=smoothstep(.40,.24,sl)*(b==5?1.:smoothstep(520.,600.,vW.y+n1.x*60.));vec4 c2=ca(9.,u1*.6);c2.rgb*=vec3(.96,.99,1.06);junta(c,n,c2,vec3(.5,.5,.45),nv);}
    float praia=smoothstep(4.2,1.6,vW.y+n2.x*1.6)*step(vW.y,8.);if(praia>.01){vec4 c2=ca(10.,u1*.7);c2.rgb*=vec3(1.02,.98,.88);junta(c,n,c2,vec3(.5,.5,.8),praia);}
    float mud=vT.y,tw=smoothstep(.30,.62,vT.x+(n2.y-.5)*.34+(texture2D(uRu,P*.19).r-.5)*.30);float por=1.;

@@ -13,12 +13,12 @@ export const FOG = { uSolD: { value: new Float32Array([0, 1, 0]) }, uSolC: { val
 }
 const col = (h, k = 1) => new T.Color(h).multiplyScalar(k);
 export const CLIMAS = {
-  claro: { ceu: 'claro', el: 46.8, sol: '#fff0dc', sI: 4.6, env: .62, expo: .92, fog: '#a9c0d6', fd: .00026, fh: .9, solF: '#5a5040', ceuK: 1.0, ceuT: '#ffffff', molha: 0, chuva: 0, bloom: .32 },
-  tarde: { ceu: 'tarde', el: 21, sol: '#ffd3a0', sI: 5.0, env: .60, expo: .95, fog: '#b9c2c9', fd: .00036, fh: 1.4, solF: '#a8783c', ceuK: 1.02, ceuT: '#fff4e6', molha: 0, chuva: 0, bloom: .5 },
-  por: { ceu: 'por', el: 9, sol: '#ffa765', sI: 4.6, env: .72, expo: 1.02, fog: '#a99bb0', fd: .00042, fh: 1.8, solF: '#c8743a', ceuK: .92, ceuT: '#ffffff', molha: 0, chuva: 0, bloom: .55 },
-  nublado: { ceu: 'nublado', el: 38, sol: '#e8eef6', sI: 1.7, env: 1.0, expo: 1.0, fog: '#a3adb5', fd: .00062, fh: 1.8, solF: '#101214', ceuK: .95, ceuT: '#f2f6fa', molha: .25, chuva: 0, bloom: .25 },
-  chuva: { ceu: 'nublado', el: 42, sol: '#cfdbe8', sI: .95, env: .95, expo: 1.04, fog: '#87939c', fd: .00130, fh: 2.4, solF: '#050608', ceuK: .66, ceuT: '#dfe8f0', molha: 1, chuva: 1, bloom: .3 },
-  neblina: { ceu: 'neblina', el: 30, sol: '#fff2de', sI: 1.9, env: .85, expo: .92, fog: '#c3cace', fd: .0022, fh: 2.6, solF: '#3a352c', ceuK: .86, ceuT: '#f4f7fa', molha: .55, chuva: 0, bloom: .4 }
+  claro: { ceu: 'claro', el: 46.8, sol: '#fff0dc', sI: 4.4, env: 1.0, expo: .92, fog: '#a9c0d6', fd: .00026, fh: .9, solF: '#5a5040', ceuK: 1.0, ceuT: '#ffffff', molha: 0, chuva: 0, bloom: .32 },
+  tarde: { ceu: 'tarde', el: 21, sol: '#ffd3a0', sI: 4.8, env: 1.05, expo: .95, fog: '#b9c2c9', fd: .00036, fh: 1.4, solF: '#a8783c', ceuK: 1.02, ceuT: '#fff4e6', molha: 0, chuva: 0, bloom: .5 },
+  por: { ceu: 'por', el: 9, sol: '#ffa765', sI: 4.6, env: 1.15, expo: 1.02, fog: '#a99bb0', fd: .00042, fh: 1.8, solF: '#c8743a', ceuK: .92, ceuT: '#ffffff', molha: 0, chuva: 0, bloom: .55 },
+  nublado: { ceu: 'nublado', el: 38, sol: '#e8eef6', sI: 1.9, env: 1.35, expo: 1.0, fog: '#a3adb5', fd: .00062, fh: 1.8, solF: '#101214', ceuK: .95, ceuT: '#f2f6fa', molha: .25, chuva: 0, bloom: .25 },
+  chuva: { ceu: 'nublado', el: 42, sol: '#cfdbe8', sI: 1.1, env: 1.45, expo: 1.04, fog: '#87939c', fd: .00130, fh: 2.4, solF: '#050608', ceuK: .66, ceuT: '#dfe8f0', molha: 1, chuva: 1, bloom: .3 },
+  neblina: { ceu: 'neblina', el: 30, sol: '#fff2de', sI: 1.9, env: 1.1, expo: .92, fog: '#c3cace', fd: .0022, fh: 2.6, solF: '#3a352c', ceuK: .86, ceuT: '#f4f7fa', molha: .55, chuva: 0, bloom: .4 }
 };
 export class Ceu {
   constructor(cena, ren) {

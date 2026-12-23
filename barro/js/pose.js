@@ -10,15 +10,15 @@ export function posar(b, s, o, f = 0) {
   let y = (1.115 + c.y) * (f ? .955 : 1), z = -.205 + c.z - rec * .34, x = c.x; y += (s.sobe || 0); y = y * (1 - se) + (.975 + (s.selim || 0)) * se; z = z * (1 - se) - .175 * se; x *= 1 - se;
   // tronco: ~38° em pé; dobra quando recolhe; compensa a inclinação da bike para ficar na vertical do mundo
   let inc = .57 + rec * 1.32 - c.z * .55 + pit * .42 * (1 - se * .5); inc = inc * (1 - se) + (.60 + pit * .5) * se + (s.sprint || 0) * .10; inc = cl(inc, .12, 1.32); const lr = -rol * .42 + c.x * .35, tw = s.olha ? s.olha * .22 : 0;
-  if (su) { y += su * .26; z -= su * .52; inc += su * .62; } if (tb) { y += tb * .05; x -= tb * .05 * (P.dir || 1); } if (nh) { inc -= nh * .42; y += nh * .05; }
+  if (su) { const l = (p, q) => p + (q - p) * su; y = l(y, 1.25 * (f ? .97 : 1)); z = l(z, -.50); x = l(x, 0); inc = l(inc, 1.16); } if (tb) { y += tb * .05; x -= tb * .05 * (P.dir || 1); } if (nh) { inc -= nh * .42; y += nh * .05; }
   o.quadril.pos.set(x, y, z); eq(inc * .66 + su * .35, tw * .5, lr * .5, o.quadril.quat); eq(inc + .16, tw, lr, o.peito); eq(cl(.10 + pit * .75 - (s.ar ? .10 : 0), -.5, .6), (s.olha || 0) + tw, lr * .3 - rol * .35, o.cabeca);
   for (const [k, sg] of [['L', 1], ['R', -1]]) {
     const m = o['mao' + k]; b.punho(sg, m.pos); m.eixo.set(sg, .06, -.10).applyQuaternion(b.dir.quaternion).normalize(); m.dir.set(sg * .02, -.42 - rec * .3, .88).normalize();
     if (nh) { H.set(sg * (.62 + .06 * Math.sin(nh * 3)), y + .52, z + .30); m.pos.lerp(H, nh); D.set(-sg * .1, .4, -1).normalize(); m.eixo.lerp(D, nh).normalize(); D.set(sg * .8, .5, .1).normalize(); m.dir.lerp(D, nh).normalize(); }
-    const p = o['pe' + k]; b.pedalPos(sg, p.pos); p.pos.y += .013; let a = cl(-(p.pos.z) * .9, -.2, .2) * (s.pedalando ? 1.6 : .5) + .06; if (su) { H.set(sg * .13, y - .02, z - .74); p.pos.lerp(H, su); a += su * 1.35; } if (s.tailQ) { H.set(sg * .16, .62, .02 + .05 * sg); p.pos.lerp(H, s.tailQ); }
+    const p = o['pe' + k]; b.pedalPos(sg, p.pos); p.pos.y += .013; let a = cl(-(p.pos.z) * .9, -.2, .2) * (s.pedalando ? 1.6 : .5) + .06; if (su) { H.set(sg * .13, y + .04, z - .76); p.pos.lerp(H, su); a += su * 1.35; } if (s.tailQ) { H.set(sg * .16, .62, .02 + .05 * sg); p.pos.lerp(H, s.tailQ); }
     eq(a, sg * .14, 0, p.quat);
   }
-  o.cot = .85 + rec * .6; o.cotY = .10 + rec * .9; o.cotZ = -.75 + rec * .35; o.joe = .20 + rec * .62 + (s.ar ? .06 : 0) - se * .12; return o;
+  o.cot = (.62 + rec * .75) * (1 - se * .35); o.cotY = -.42 + rec * 1.3 - se * .5; o.cotZ = -.75 + rec * .35; o.joe = .20 + rec * .62 + (s.ar ? .06 : 0) - se * .12; return o;
 }
 /* em pé ao lado da bike (garagem, criação, pódio) */
 export function emPe(o, t = 0, f = 0, var_ = 0) {
