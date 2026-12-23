@@ -181,7 +181,8 @@ for k, L in MO.items():
     for s in 'mf':
         p = 'male' if s == 'm' else 'female'
         D = (target(f'macrodetails/{"african" if k == "afro" else "asian"}-{p}-young') - target(f'macrodetails/caucasian-{p}-young')) if L is None else soma(L)
-        cabeca = W[:, 4] + W[:, 3] * .6; cabeca[13380:] = np.where(np.arange(13380, NV) < 15128, 1, cabeca[13380:]); D = D * np.clip(cabeca, 0, 1)[:, None]
+        cabeca = W[:, 4] + W[:, 3] * .6; cabeca[13380:] = np.where(np.arange(13380, NV) < 15128, 1, cabeca[13380:]); D = D - (D[:13380][W[:13380, 4] > .97].mean(0) if L is None else 0) # traços mudam o rosto, não a altura da cabeça
+        D = D * np.clip(cabeca, 0, 1)[:, None]
         i = np.where(np.abs(D).max(1) > 2e-3)[0]; put(f'morph.{k}.{s}.i', i, 'u2'); put(f'morph.{k}.{s}.d', np.round(D[i] / 10 * Q * 4), 'i2')
     names.append(k)
 # ---------------------------------------------------------------- pecas ajustadas (cabelo, olhos, sobrancelhas, cilios, tenis)

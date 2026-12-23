@@ -33,7 +33,7 @@ export class Bike extends T.Group {
   }
   pintar(c = {}) {
     c = { quadro: '#f0480f', detalhe: '#15181a', aro: '#e9ebe6', ouro: '#c99a3a', ...c }; this.cfg = c;
-    const pal = [['#101214', 0, .55], [c.quadro, .12, .3], [c.detalhe, .1, .34], ['#b9bec4', 1, .3], ['#0b0b0c', 0, .88], [c.ouro, 1, .16], ['#f1f2ee', 0, .4], ['#a7adb3', 1, .34]], pr = pal.map(a => a.slice()); pr[1] = [c.aro, 0, .45];
+    const tin = h => { const k = new T.Color(h), l = k.r * .3 + k.g * .59 + k.b * .11; return '#' + k.lerp(new T.Color(l, l, l), .10).multiplyScalar(.68).getHexString(); }; const pal = [['#101214', 0, .55], [tin(c.quadro), .25, .27], [c.detalhe, .1, .34], ['#b9bec4', 1, .3], ['#0b0b0c', 0, .88], [c.ouro, 1, .16], ['#f1f2ee', 0, .4], ['#a7adb3', 1, .34]], pr = pal.map(a => a.slice()); pr[1] = [c.aro, 0, .45];
     for (const [n, m] of this.partes) pintar(m.geometry, n === 'roda' ? pr : pal);
     const k = new T.Color(c.quadro), h = {}; k.getHSL(h); this.dm.color.set(h.l > .62 ? '#15181a' : '#f4f4ef');
   }
