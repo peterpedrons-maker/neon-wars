@@ -24,6 +24,7 @@ export const onde3 = (x, z, y) => {
   if (x > 36 && z > 14) return y < -1.2 ? 'gruta' : 'boahora'; if (z > 22 && y < -1.4) return 'mar'; return ''; };
 import { T, cena, Forma, matMovel, sonda, camada, D, FX } from './motor.js'; import { pose } from './gente.js'; import { BICHOS, POSES, Medusa } from './bichos.js'; import { pt, jorro, luzViva } from './efeitos.js'; import { S, da, tira, tem, calc, salva, nova, F } from './ficha.js'; import { ITENS } from './dados.js'; import { PRATOS, provas } from './dados3.js'; import { QUEDAS } from './arsenal.js'; import * as U from './ui.js'; import * as Som from './som.js';
 import { Cortesao, Alabardeiro, Ama, Ossada, Marujo, Jardineira, Valenca, Prego, Cobrador, Mare, passoPerigos, limpaPerigos, limpaExtras, chama, chapeu } from './bichos3.js';
+export { Cortesao }; // os da galeria dos músicos entram pela lista principal
 const V3 = T.Vector3, r = (a, b) => a + Math.random() * (b - a), cl = (x, a, b) => Math.max(a, Math.min(b, x)); let C, J, P; const PORTAS = [], FALSAS = [], NP = {}, H = () => (S.h ||= {}), De = () => (H().d ||= {});
 // ------------------------------------------------------------------ chefes
 export const CH3 = {

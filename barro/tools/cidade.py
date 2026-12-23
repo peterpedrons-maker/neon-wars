@@ -1,7 +1,7 @@
 # A CIDADE BAIXA (segunda parte do mapa). Não roda sozinho: mundo.py executa este arquivo em duas etapas, usando as funções dele.
 #   ETAPA 'celas': salas de alvenaria      ETAPA 'coisas': fachadas, telhados, luzes, móveis, gente e água
 PB = -6.  # nível da rua
-def rEsc(x, z=0): return 4. - 10. * lim((x - 4) / 16.)
+def rEsc(x, z=0): return 4. - 5. * lim((x - 2) / 8.) - 5. * lim((x - 13) / 8.) # dois lances, com patamar no meio
 def rCis(x, z=0): return -8. + 2. * lim((x - 18) / 3.4)
 def rVol(x, z=0): return 4. - 10. * lim((x - 1.5) / 16.)
 CASAS_O = [(-122, -115, 1.6, 'reboco', 'azul'), (-115, -106, 3.4, 'parede', None), (-106, -96, 0.9, 'lasca', None), (-96, -88, 2.8, 'reboco', None), (-88, -84, 4.2, 'parede', None)]  # z0 z1 altura parede porta
@@ -36,10 +36,10 @@ else:
     q = np.random.default_rng(77); LAMP = (1., .60, .26); FORJA = (1., .42, .12)
     def degX(za, zb, xa, xb, f, n):
         for k in range(n): a, b = xa + (xb - xa) * k / n, xa + (xb - xa) * (k + 1) / n; caixa((a, max(f(a), f(b)) - .6, za), (b, max(f(a), f(b)) - .02, zb), 'laje', 1.5, faces='XxY', col=False)
-    degX(-111, -108, 4, 20, rEsc, 40); degX(-71, -69, 1.5, 17.5, rVol, 40); degX(-100, -97, 18, 21.4, rCis, 8)
+    degX(-111, -108, 2, 10, rEsc, 20); degX(-111, -108, 13, 21, rEsc, 20); degX(-71, -69, 1.5, 17.5, rVol, 40); degX(-100, -97, 18, 21.4, rCis, 8)
     # torre da escada, vista da varanda
     caixa((1, 3.5, -113.2), (1.6, 9.4, -111), 'arenito', 1.2); caixa((1, 3.5, -108), (1.6, 9.4, -105.8), 'arenito', 1.2); caixa((1.05, 6.05, -111), (1.5, 9.4, -108), 'arenito', 1.2); caixa((.7, 9.4, -113.4), (2.2, 9.9, -105.8), 'arenito', 1.4); moldura(1.2, -109.5, 2.5, 4., 1.9, 'z', p=.7, s=.35); tocha(1.55 - .6, 6.2, -107.4, -np.pi / 2, r=7)
-    for x in (6., 12.5, 18.): tocha(x, rEsc(x) + 2.0, -110.95, 0, r=7)
+    for x in (6., 14.6, 18.6): tocha(x, rEsc(x) + 2.0, -110.95, 0, r=7)
     def porta_c(x, z, a, larg=1.5, alt=2.35, L='porta', luz_=False): # porta de casa com batente e degrau; a = para onde olha
         M = ry(a); w = larg / 2
         for e in (-1, 1): caixa((min(e * w, e * (w + .16)), 0, -.05), (max(e * w, e * (w + .16)), alt + .12, .16), 'arenito', 1.4, M=M, t=(x, PB, z))
@@ -65,7 +65,7 @@ else:
                 for yy in (PB + 2.95, h - .7): caixa((min(x, x + s * .09), yy, z0 + .05), (max(x, x + s * .09), yy + .2, z1 - .05), 'tabua2', 1.5, col=False)
                 for zz in np.arange(z0 + .1, z1, 1.9): caixa((min(x, x + s * .08), PB + 2.95, zz - .08), (max(x, x + s * .08), h - .5, zz + .08), 'tabua2', 1.5, col=False)
             else: caixa((min(x, x + s * .12), PB + 3.0, z0 + .05), (max(x, x + s * .12), PB + 3.22, z1 - .05), 'arenito', 1.6, col=False)
-            abre = [(-111, -108), (-100, -97)] if s > 0 else [(-104, -102)]
+            abre = [(-111, -108), (-100, -97)] if s > 0 else [(-104, -102), (-89, -87)]
             for k in range(n):
                 zz = z0 + (k + .5) * (z1 - z0) / n
                 for y in np.arange(PB + 4.1, h - .9, 2.4): janela_c(x, y, zz, a, q.random() < .42)
@@ -89,10 +89,10 @@ else:
     escadinha(27, 31, -90.6, -87, PB - 1.6, PB, 'z', 7); escadinha(27, 31, -116.4, -120, PB - 1.6, PB, 'z', 7)
     # lampiões de rua
     def poste(x, z, a=0, i=1.25): torno([(.16, 0), (.10, .18), (.055, .3), (.045, 2.7), (.09, 2.75), (.03, 2.9)], 6, x, PB, z, 'ferrugem'); torno([(.03, 2.72), (.15, 2.8), (.17, 3.12), (.03, 3.3)], 6, x, PB, z, 'ouro', col=False, luz=2.2); luz(x, PB + 3.0, z, LAMP, 8.5, i, 1); CHAMA.append(dict(t='brasa', p=[x, PB + 2.98, z], s=.34))
-    for x, z in ((25.6, -106), (32.6, -98.6), (25.6, -91.2), (32.6, -110.5), (25.4, -116.6), (22.6, -68.2), (36.8, -66.6), (33.6, -83.0)): poste(x, z)
+    for x, z in ((25.6, -104.2), (32.6, -98.6), (25.6, -91.2), (32.6, -110.5), (25.4, -116.6), (22.6, -68.2), (38.6, -70.), (33.6, -83.0)): poste(x, z)
     # sinos pendurados entre as casas
     def sino(x, y, z, e=1., corr=1.6): torno([(.52, 0), (.50, .05), (.40, .16), (.33, .42), (.27, .62), (.16, .74), (0, .78)], 12, x, y, z, 'sino', uv=(40, .78), col=False) if e == 1. else torno([(.52 * e, 0), (.50 * e, .05 * e), (.40 * e, .16 * e), (.33 * e, .42 * e), (.27 * e, .62 * e), (.16 * e, .74 * e), (0, .78 * e)], 14, x, y, z, 'sino', uv=(40, .78 * e), col=False); torno([(.0, -.10 * e), (.07 * e, -.04 * e), (.05 * e, .06 * e), (.015 * e, .1 * e), (.015 * e, .5 * e)], 6, x, y, z, 'ferrugem', col=False); torno([(.44 * e, .05 * e), (.30 * e, .4 * e), (0, .7 * e)], 10, x, y, z, 'cobre', dentro=True, col=False); carta((x, y + .78 * e + corr, z), .16 * e + .1, corr, .4, 'corrente', .5, corr / 1.1)
-    for z, y in ((-117.5, -.6), (-107.5, .1), (-97.8, -.4), (-88.5, .3)): caixa((22, y + 2.2, z - .09), (36, y + 2.4, z + .09), 'tabua2', 2., col=False); sino(29 + q.uniform(-2.5, 2.5), y - .1, z, 1., 1.5); sino(25.2, y + .7, z, .6, 1.); carta((33, y + 2.2, z), 1.2, 1.7, 0, 'pano')
+    for z, y in ((-117.5, -.6), (-102., .1), (-95.2, -.4), (-87.4, .3)): caixa((22, y + 2.2, z - .09), (36, y + 2.4, z + .09), 'tabua2', 2., col=False); sino(29 + q.uniform(-2.5, 2.5), y - .1, z, 1., 1.5); sino(25.2, y + .7, z, .6, 1.); carta((33, y + 2.2, z), 1.2, 1.7, 0, 'pano')
     # ------------------------------------------------ largo
     x0, z0 = 29, -74; torno([(2.7, 0), (2.7, .5), (2.45, .56), (2.45, .2), (.0, .2)], 14, x0, PB, z0, 'arenito'); torno([(.75, 0), (.6, .9), (.8, 1.0), (.8, 1.15), (0, 1.15)], 8, x0, PB, z0, 'arenito_m'); objeto('estatua', (x0, PB + 1.12, z0), ry(-.4), 1.25); luz(x0, PB + 2.2, z0 + 1.6, MAR, 6, .7)
     altar(23.0, -79.6, 2.2, 'Largo da Maré', PB + 2.4)
@@ -112,13 +112,13 @@ else:
     # forja de Tomé
     moldura(40.05, -79.5, 3.6, PB, 1.5, 'z', p=.4, s=.4); caixa((43.2, PB, -81.8), (45, PB + .95, -78.6), 'lasca', 1.2); caixa((43.4, PB + 2.1, -81.8), (45, PB + 3.6, -78.6), 'lasca', 1.2, col=False); luz(43.6, PB + 1.35, -80.2, FORJA, 8.5, 2.1, 1); CHAMA.append(dict(t='fogueira', p=[44.1, PB + .92, -80.2], s=.42)); CHAMA.append(dict(t='brasa', p=[44.0, PB + 1.05, -80.9], s=.5))
     torno([(.30, 0), (.26, .5), (.30, .52)], 7, 41.9, PB, -79.0, 'tabua2'); caixa((41.55, PB + .52, -79.16), (42.25, PB + .64, -78.84), 'aco', 1.2); caixa((41.7, PB + .64, -79.1), (42.1, PB + .76, -78.9), 'aco', 1.2, col=False); caixa((41.35, PB + .76, -79.2), (42.35, PB + .94, -78.8), 'aco', 1.2, col=False); torno([(.0, 0), (.09, .02), (.0, .34)], 6, 0, 0, 0, 'aco', col=False) if False else None
-    prop('balde', 41.0, -81.2, 0, 1.2, y=PB + 3); prop('barril', 44.4, -77.6, 0, 1., y=PB + 3); objeto('escudo', (42.5, PB + 1.9, -81.93), ry(0), 1.); ENT.append(dict(t='tome', p=[41.7, PB, -80.3], a=-.9))
+    prop('balde', 40.5, -77.6, 0, 1.2, y=PB + 3); prop('barril', 44.4, -77.6, 0, 1., y=PB + 3); objeto('escudo', (42.7, PB + 2., -81.93), ry(0), .9); ENT.append(dict(t='tome', p=[41.7, PB, -80.3], a=-.9))
     # fachada da capela
     moldura(40.1, -70.5, 5., PB, 3.0, 'z', p=.8, s=.7); caixa((40.0, PB + 5.4, -74.6), (40.35, 9.2, -66.4), 'arenito', 1.6, col=False)
     for z in (-75.2, -65.8): torno([(1.1, 0), (1.1, .6), (.9, .8), (.88, 14.5), (1.12, 14.9), (1.12, 15.4)], 8, 40.6, PB, z, 'arenito', uv=(2, 2)); torno([(1.15, 15.4), (0, 19.5)], 8, 40.6, PB, z, 'telha', col=False)
     quads([[[39.93, 1.2, -73.2], [39.93, 1.2, -67.8], [39.93, 7.8, -67.8], [39.93, 7.8, -73.2]]], [[[0, .999], [.999, .999], [.999, 0], [0, 0]]], 'vitral', col=False, luz=5.); luz(38.0, 3.4, -70.5, (.5, .75, .9), 12, 1.5); quads([[[39.9, 9.0, -76], [39.9, 9.0, -65], [39.9, 12.8, -70.5], [39.9, 12.8, -70.5]]], [[[0, 1.4], [3, 1.4], [1.5, 0], [1.5, 0]]], 'arenito', col=False)
     for x, z, a in ((24.4, -121.0, .6), (33.8, -119.8, 2.), (23., -85.4, 1.), (34.8, -90., .3), (24, -103.6, 1.2)): prop('barril' if x < 24.2 else 'caixa', x, z, a, 1. if x < 24.2 else 1.6, y=PB + 3)
-    for x, z in ((34.9, -115.0), (23.2, -113.2), (20., -66.), (37.8, -74.6)): prop('barris', x, z, q.uniform(0, 6), .62, y=PB + 3)
+    for x, z in ((34.9, -115.0), (23.2, -113.2), (18.9, -64.9), (37.8, -76.)): prop('barris', x, z, q.uniform(0, 6), .62, y=PB + 3)
     # ------------------------------------------------ cisterna
     for x in (6.5, 13.5):
         for z in (-101.4, -98.2, -91.8, -88.6): coluna(x, z, -9.5, -1.55, .5)

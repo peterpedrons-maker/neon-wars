@@ -113,7 +113,7 @@ elif ETAPA == 'coisas3':
     for x in (87, 98, 109.6, 117.2): lustre(x, PC + 3.1, -106, PC + 4.8, .55, 6, 1.35, 9)
     for x, l in ((86.4, 'ret_piloto'), (96., 'ret_rainha'), (101., 'ret_rei'), (111.4, 'ret_iris')): quadro(x, PC + 2.35, -107.97 if x != 96. else -107.97, 0, l, 1.7, 1.3)
     for x in (99.4, 107.6, 110.4): quadro(x, PC + 2.3, -104.03, np.pi, 'ret_rainha' if x > 110 else 'ret_piloto' if x < 100 else 'ret_rei', 1.2) if x != 107.6 else None
-    for x, z, a in ((84.6, -107.4, .8), (84.6, -104.6, 2.2), (121.4, -107.4, -.8), (99., -99.6 + .0, .0)): prop('busto', x, z, a, 1.6, y=PC + 2.4) if x != 99. else None
+    for x, z, a in ((84.6, -107.4, .8), (121.4, -107.4, -.8), (99., -99.6 + .0, .0)): prop('busto', x, z, a, 1.6, y=PC + 2.4) if x != 99. else None
     for x, z in ((100.5, -103.5), (105.5, -103.5), (100.5, -99.5), (105.5, -99.5)): cand(x, z, PC, .7)
     # cozinha
     mesa_(88., -101.4, 92.4, -100., PC); caixa((84.05, PC, -102.4), (85.6, PC + .95, -98.6), 'arenito_m', 1.2); caixa((84.05, PC + 2.1, -102.4), (85.5, PC + 4., -98.6), 'azulejo', 1.2); CHAMA.append(dict(t='fogueira', p=[84.9, PC + 1.0, -100.6], s=.42)); luz(85.9, PC + 1.7, -100.6, FOGO, 9.5, 2.1, 1); torno([(.30, 1.02), (.42, 1.15), (.44, 1.45), (.36, 1.6), (.40, 1.64)], 10, 84.9, PC, -99.4, 'ferrugem')
@@ -133,7 +133,7 @@ elif ETAPA == 'coisas3':
     for z in (-120.6, -115.2): objeto('castical', (90.5, PC + .83, z), e=.6, col=False); [vela(90.5 + d, PC + 1.36, z, .07) for d in (-.2, 0, .2)]
     lustre(90.5, PC + 3.6, -121.5, PC + 7., 1.1, 10, 1.9, 12); lustre(90.5, PC + 3.6, -114.6, PC + 7., 1.1, 10, 1.9, 12)
     for z in (-123.4, -118., -112.6):
-        for x, a in ((84.05, np.pi / 2), (96.95, -np.pi / 2)): carta((x + (.05 if x < 90 else -.05), PC + 5.2, z), 1.9, 3.9, a, 'pano', nx=2, ny=3)
+        for x, a in ((84.05, np.pi / 2), (96.95, -np.pi / 2)): carta((x + (.05 if x < 90 else -.05), PC + (3.1 if x < 90 else 5.2), z), 1.9, 2.6 if x < 90 else 3.9, a, 'pano', nx=2, ny=3)
     caixa((86.4, PC, -125.95), (94.6, PC + .45, -124.7), 'arenito_m', 1.2); quadro(90.5, PC + 2.6, -125.96, 0, 'ret_iris', 2.4, 1.6)
     # sala do trono
     tapete(105, -124.6, 107, -109.2, PC + .012)
