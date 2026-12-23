@@ -5,7 +5,7 @@ import { M, altura, caminhos, temCaminhoPerto, agua, relevoRapido } from './mund
 export const G = { uMolha: { value: 0 }, uTempo: { value: 0 }, uChuva: { value: 0 }, uNeve: { value: 640 }, uSA: { value: null }, uSAo: { value: new T.Vector4(0, 0, 1, 0) } }; // clima global; uNeve = altitude da neve (0 = pelo bioma); uSA = silhueta das árvores no chão
 // por bioma: chão, chão de mata, rocha, escala da inclinação p/ rocha | tinta
 const BI = [[0, 1, 6, .34], [0, 1, 6, .40], [8, 1, 6, .36], [8, 2, 15, .30], [0, 2, 6, .34], [9, 9, 6, .30], [0, 2, 15, .36], [10, 7, 7, .26], [0, 1, 6, .34], [0, 1, 6, .4]];
-const TIN = [[1.05, 1.04, .80], [.80, .95, .74], [1.18, 1.0, .74], [.98, .96, .80], [.94, 1.02, .82], [1, 1, 1], [.80, .92, .74], [1.0, .90, .80], [1.08, 1.04, .85], [1.0, 1.0, .8]];
+const TIN = [[1.10, .96, .74], [.80, .95, .74], [1.18, 1.0, .74], [.98, .96, .80], [.94, 1.02, .82], [1, 1, 1], [.80, .92, .74], [1.0, .90, .80], [1.08, 1.04, .85], [1.10, .95, .74]];
 let mat, matF; const S = 32, NV = S + 1;
 export async function atlas(n, sz, lin = 4) { const im = await createImageBitmap(await (await fetch(base + n)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); const c = new OffscreenCanvas(sz * 4, sz * lin), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, sz * 4, sz * lin); return x; }
 export async function prepararTerreno(q = 512) {
