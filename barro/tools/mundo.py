@@ -84,7 +84,7 @@ def praia(x, z): return 1.75 - 2.05 * suave(6, 27, z) - 2.4 * suave(25, 44, z) +
 def enseada(x, z): # >0 dentro da enseada
     a = 1 - np.sqrt((x / 25.) ** 2 + ((z - 20) / 21.) ** 2); w = np.where(z > 20, 1 - np.abs(x) / (25 + (z - 20) * .55), a); return np.maximum(np.where(z > 20, w, a) * 21, 4.6 - np.hypot(x + 22.8, z - 5.))
 # trechos da caverna: (a, b, raio, altura) nos pés
-TR = [((6, 1.7, 4), (8, 1.2, -6), 1.9, 3.4), ((8, 1.2, -6), (11, .7, -12), 1.7, 3.0), ((11, .7, -12), (13, .55, -17), 3.4, 4.2), ((13, .55, -17), (15.5, .55, -20), 5.6, 6.0),
+TR = [((18, -2.6, 31.5), (38, -3.1, 31.5), 1.75, 2.7), ((15.5, -1.5, 29.6), (20.5, -2.6, 31.3), 2.5, 3.6), ((6, 1.7, 4), (8, 1.2, -6), 1.9, 3.4), ((8, 1.2, -6), (11, .7, -12), 1.7, 3.0), ((11, .7, -12), (13, .55, -17), 3.4, 4.2), ((13, .55, -17), (15.5, .55, -20), 5.6, 6.0),
       ((12, .6, -21), (5, 1.0, -24), 1.45, 2.7), ((5, 1.0, -24), (0, 1.05, -26), 3.6, 3.7), ((16, .7, -23), (18.5, 1.6, -29), 1.7, 3.2), ((18.5, 1.6, -29), (16, 2.6, -36), 4.6, 9.5), ((16, 2.6, -36), (13.2, 3.0, -39), 4.2, 8.), ((13.2, 3.0, -39), (7.2, 3.95, -43.2), 1.75, 3.3), ((7.2, 3.95, -43.2), (5.6, 4.0, -48), 1.75, 3.1)]
 SEG = [((0, 1.05, -26), (-6.2, 1.05, -27.4), 1.25, 2.3), ((-6.2, 1.05, -27.4), (-9.5, 1.0, -28), 2.7, 3.2)]
 POCAS = [(17.8, -17.6, 3.6, 1.35), (20.2, -34.5, 3.4, 1.5), (-10.8, -28.6, 1.2, .5)]
@@ -132,7 +132,7 @@ sala(-27, -32, -25, -29, 3., 5.6, 'laje', 'reboco', 'teto')                     
 # antecâmara e ligação com a comporta
 sala(-6, -67, -2, -66, 4., 8.6, 'xadrez', 'arenito', 'arenito', 'arenito_m'); sala(-8, -74, 0, -67, 4., lambda x, z: 8.6 - 2. * (abs(x + 4) / 4) ** 2, 'piso', 'arenito', 'teto', 'arenito_m'); sala(-6, -79, -2, -74, 4., lambda x, z: 8. - 1.6 * (abs(x + 4) / 2) ** 2, 'xadrez', 'arenito', 'teto', 'arenito_m')
 sala(-7, -106, -1, -101, 4., 11., 'leque', 'arenito', 'arenito', 'arenito_m')
-ETAPA = 'celas'; exec(open(AQUI + '/cidade.py').read())
+ETAPA = 'celas'; exec(open(AQUI + '/cidade.py').read()); exec(open(AQUI + '/paco.py').read())
 AR = (-4., 4., -90., 13.) # arena: centro x, piso, z, raio
 def alvenaria():
     fu = lambda p: [p[0] / 2, p[2] / 2]
@@ -169,6 +169,7 @@ def marcas(): # rachas, limo escorrido, água suja e raízes, coladas 1 cm à fr
 alvenaria(); CEL_1 = CEL
 FURO_1 = FURO
 for E_ in ('fundo', 'alto'): CEL = {}; ETAPA = E_; FURO = set() if E_ == 'fundo' else FURO_1; exec(open(AQUI + '/fundo.py').read()); alvenaria()
+for E_ in ('f1', 'f2', 'f3', 'f4', 'topo'): CEL = {}; ETAPA = E_; FURO = set(); exec(open(AQUI + '/paco.py').read()); alvenaria()
 CEL = CEL_1; FURO = FURO_1; marcas()
 def degraus(x0, x1, za, zb, n):
     for k in range(n):
@@ -350,6 +351,7 @@ for a in (1.2, 5.1): carta((cx + 9 * np.sin(a), 18., cz + 9 * np.cos(a)), .6, 9.
 luz(-4, 7, -109, LUA, 12, 1.6)
 ETAPA = 'coisas'; exec(open(AQUI + '/cidade.py').read())
 ETAPA = 'coisas2'; exec(open(AQUI + '/fundo.py').read())
+ETAPA = 'coisas3'; exec(open(AQUI + '/paco.py').read())
 # ================================================================== água (malha com profundidade)
 def agua(nome, x0, z0, x1, z1, y, passo=1., tipo='poca', dentro=None):
     xs, zs = np.arange(x0, x1 + 1e-6, passo), np.arange(z0, z1 + 1e-6, passo); X_, Z_ = np.meshgrid(xs, zs, indexing='ij'); o = np.stack([X_.ravel(), np.full(X_.size, y + .02), Z_.ravel()], 1); l, ir, _ = _tri.intersects_location(o, np.tile([0, -1., 0], (len(o), 1)), multiple_hits=False); D = np.full(len(o), 9. if tipo == 'mar' else -1.); D[ir] = y + .02 - l[:, 1]
@@ -358,14 +360,14 @@ def agua(nome, x0, z0, x1, z1, y, passo=1., tipo='poca', dentro=None):
 _tri = None; PISO(0, 20)
 if tipo_mar := True:
     xs, zs = np.arange(-44, 44.1, 2.), np.arange(6, 70.1, 2.); X_, Z_ = np.meshgrid(xs, zs, indexing='ij'); AGUA.append(dict(n='mar', t='mar', y=0., x0=-44, z0=6, p=2., nx=len(xs), nz=len(zs), d=[round(float(v), 2) for v in (-praia(X_, Z_)).ravel()]))
-agua('poça', 11, -25, 25, -12, .22, .8); agua('salão', 13, -42, 26, -28, 1.75, .8); agua('átrio', -7, -62, -1, -50, 3.42, 1.); agua('canal', 26.6, -121, 31.4, -86.2, PB - .5, .8); agua('subida', 61.6, -99.6, 71.2, -95.4, -11.6, .8); agua('cisterna', 3, -105, 17, -85, -8.3, 1.); agua('fonte', 26, -77, 32, -71, PB + .38, .5, dentro=lambda x, z: np.hypot(x - 29, z + 74) < 2.62); agua('arena', -17.6, -103.6, 9.6, -76.4, 4.07, 1.7, 'raso')
+agua('poça', 11, -25, 25, -12, .22, .8); agua('salão', 13, -42, 26, -28, 1.75, .8); agua('átrio', -7, -62, -1, -50, 3.42, 1.); agua('canal', 26.6, -121, 31.4, -86.2, PB - .5, .8); agua('subida', 61.6, -99.6, 71.2, -95.4, -11.6, .8); agua('cisterna', 3, -105, 17, -85, -8.3, 1.); agua('fonte', 26, -77, 32, -71, PB + .38, .5, dentro=lambda x, z: np.hypot(x - 29, z + 74) < 2.62); agua('gruta', 45, 16, 75, 44, 0., 1.); [agua('jardim%d' % k, x - 1.6, z - 1.6, x + 1.6, z + 1.6, JM + .32, .4, dentro=lambda a, b, x=x, z=z: np.hypot(a - x, b - z) < 1.36) for k, (x, z) in enumerate(((94.4, -73.8), (112.8, -73.9)))]; agua('arena', -17.6, -103.6, 9.6, -76.4, 4.07, 1.7, 'raso')
 # ================================================================== LUZ
 print('triângulos', {k: sum(len(a[0]) for a in v) for k, v in G.items()}, 'luzes', len(LUZ))
 J = {k: [np.concatenate(z) for z in zip(*v)] for k, v in G.items()}; ALB = np.array([TEX[k][..., :3].mean((0, 1)) / 255 for k in CAM]) ** 1.6
 bl = [k for k in ('mundo', 'segredo') if k in J]; TP = np.concatenate([J[k][0] for k in bl]); TL = np.concatenate([J[k][2] for k in bl]); TN = np.concatenate([J[k][3].mean(1) for k in bl]); TN /= np.maximum(np.linalg.norm(TN, axis=1, keepdims=True), 1e-9)
 R_ = RayMeshIntersector(trimesh.Trimesh(TP.reshape(-1, 3), np.arange(len(TP) * 3).reshape(-1, 3), process=False)); DL = np.array([.38, .80, .46]); DL /= np.linalg.norm(DL)
 def vis(o, d, dist): h = R_.intersects_first(o, d); r = np.ones(len(o)); k = h >= 0; n = TN[h[k]]; c = TP[h[k], 0]; t = ((c - o[k]) * n).sum(1) / np.where(np.abs((d[k] * n).sum(1)) < 1e-6, 1e-6, (d[k] * n).sum(1)); r[k] = np.abs(t) > dist[k] - .06; return r
-CID = lambda o: (o[:, 0] > 14) & (o[:, 2] < -62) & (o[:, 1] > -8)
+CID = lambda o: (o[:, 0] > 14) & (o[:, 2] < -56) & (o[:, 1] > -8)
 def geo_n(P): n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
 TN = geo_n(TP)
 def direta(o, n, am=4, lua=True):
@@ -394,16 +396,20 @@ SA = {}; TOT = 0
 for k in J:
     if k == 'invisivel': continue
     P, U, L, N, col, lz = J[k]
-    if k in ('longe', 'cidade'): n = N.reshape(-1, 3); d = np.array([.45, .5, .72]) if k == 'longe' else np.array([.2, .75, -.2]); d = d / np.linalg.norm(d); c = (np.array(LUA) * .85)[None] * lim(n @ d)[:, None] + np.array([.05, .075, .12]); c = c * (lim((P.reshape(-1, 3)[:, 1] + 26) / 34) * .9 + .1)[:, None] if k == 'cidade' else c; SA[k] = (P, U, L, c.reshape(-1, 3, 3), np.zeros((len(P), 3)))
+    if k in ('longe', 'cidade', 'torre'): n = N.reshape(-1, 3); d = np.array([.45, .5, .72]) if k != 'cidade' else np.array([.2, .75, -.2]); d = d / np.linalg.norm(d); c = (np.array(LUA) * .85)[None] * lim(n @ d)[:, None] + np.array([.05, .075, .12]); c = c * (lim((P.reshape(-1, 3)[:, 1] + 26) / 34) * .9 + .1)[:, None] if k == 'cidade' else c; SA[k] = (P, U, L, c.reshape(-1, 3, 3), np.zeros((len(P), 3)))
     else:
         if k == 'duplo': m = P.mean(1); N = N.copy()
         c, f = assa(P, N, lz); SA[k] = (P, U, L, c, f)
     print(k, len(P), 'luz média', np.round(SA[k][3].mean((0, 1)), 3), flush=True)
 # sondas para objetos móveis
-sx, sy, sz = np.arange(-33, 82, 2.), np.arange(-17.2, 12, 2.2), np.arange(-124, 42, 2.); pg = np.stack(np.meshgrid(sx, sy, sz, indexing='ij'), -1).reshape(-1, 3); C, _ = direta(pg, None, 1); I, A = hemis(pg, None, S2, 0, 40); SO = C * 1.0 + I * 1.5 + np.array([.02, .026, .034]) * 1.4
-# espalha para fora das paredes (sonda dentro da pedra = escura)
-h = R_.intersects_first(pg, np.tile([0, -1., 0], (len(pg), 1))); ruim = (h >= 0) & (TN[h] @ [0, 1, 0] < 0) | (h < 0); g3 = SO.reshape(len(sx), len(sy), len(sz), 3); w = (~ruim).astype(float).reshape(g3.shape[:3]); from scipy.ndimage import uniform_filter
-for _ in range(3): a = np.stack([uniform_filter(g3[..., c] * w, 3) for c in range(3)], -1); b = uniform_filter(w, 3); k = (w == 0) & (b > .01); g3[k] = a[k] / b[k][:, None]; w[k] = 1
+from scipy.ndimage import uniform_filter
+SONDAS = []
+for sx, sy, sz in ((np.arange(-33, 82, 2.), np.arange(-17.2, 12, 2.2), np.arange(-124, 42, 2.)), (np.arange(82, 126, 2.), np.arange(-1.6, 46, 2.2), np.arange(-127, -55, 2.)), (np.arange(-85, -33, 2.), np.arange(-3.4, 9, 2.2), np.arange(-77, -39, 2.)), (np.arange(37, 77, 2.), np.arange(-12.2, 6, 2.2), np.arange(15, 46, 2.))):
+    pg = np.stack(np.meshgrid(sx, sy, sz, indexing='ij'), -1).reshape(-1, 3); C, _ = direta(pg, None, 1); I, A = hemis(pg, None, S2, 0, 40); SO = C * 1.0 + I * 1.5 + np.array([.02, .026, .034]) * 1.4
+    # espalha para fora das paredes (sonda dentro da pedra = escura)
+    h = R_.intersects_first(pg, np.tile([0, -1., 0], (len(pg), 1))); ruim = (h >= 0) & (TN[h] @ [0, 1, 0] < 0) | (h < 0); g3 = SO.reshape(len(sx), len(sy), len(sz), 3); w = (~ruim).astype(float).reshape(g3.shape[:3])
+    for _ in range(3): a = np.stack([uniform_filter(g3[..., c] * w, 3) for c in range(3)], -1); b = uniform_filter(w, 3); k = (w == 0) & (b > .01); g3[k] = a[k] / b[k][:, None]; w[k] = 1
+    SONDAS.append((sx, sy, sz, g3))
 # ================================================================== GRAVA
 buf = bytearray(); man = {}
 def put(k, a, t):
@@ -420,15 +426,15 @@ def malha_bin(nome, P, U, L, C, Fk, bloco=12.):
 BL = {k: malha_bin(k, *SA[k]) for k in SA}
 # colisão: triângulos simplificados, só os que contam
 CP = np.concatenate([J[k][0][J[k][4]] for k in ('mundo', 'invisivel', 'duplo')]); put('col', np.round(CP.reshape(-1) * 256), 'i2'); put('colseg', np.round(J['segredo'][0].reshape(-1) * 256), 'i2'); print('colisão', len(CP))
-put('sonda', enc(g3).reshape(-1), 'u1')
+[put('sonda%d' % k, enc(v[3]).reshape(-1), 'u1') for k, v in enumerate(SONDAS)]
 def solto(nome, V, F, U, lay, i=None, w=None):
     put(nome + '.pos', V, 'f4'); put(nome + '.uv', U, 'f4'); put(nome + '.lay', lay, 'u1'); put(nome + '.idx', F, 'u2')
     if i is not None: put(nome + '.bi', i, 'u1'); put(nome + '.bw', np.round(w * 255), 'u1')
 OBJ = dict(OBJ); OBJ['punhal.f'] = OBJ['punhal.f'][OBJ['punhal.v'][OBJ['punhal.f']][:, :, 0].min(1) < .035] # sem a bainha
 for n_ in ('sabre', 'punhal', 'maca', 'espada', 'bau', 'bau_t', 'concha', 'busto', 'chifre', 'chapeu', 'jarro', 'escudo', 'anfora', 'lampiao', 'vaso', 'castical'): solto(n_, OBJ[n_ + '.v'], OBJ[n_ + '.f'], OBJ[n_ + '.u'], np.full(len(OBJ[n_ + '.v']), cam[n_]))
-for n_ in ('afogado', 'guardiao', 'velho', 'mirra', 'tome', 'sineiro', 'mao_d', 'mao_e'): pg_ = GEN[n_ + '.p']; m_ = pg_.max() > 0; solto(n_, GEN[n_ + '.v'], GEN[n_ + '.f'], GEN[n_ + '.u'], np.array([cam[f'{n_}{p}'] if m_ or f'{n_}0' in cam else cam[n_] for p in pg_]), GEN[n_ + '.i'], GEN[n_ + '.w']); put(n_ + '.osso', GEN[n_ + '.r'], 'f4')
+for n_ in ('afogado', 'guardiao', 'velho', 'mirra', 'tome', 'sineiro', 'mao_d', 'mao_e', 'iris', 'cortesa', 'cortesao', 'ama', 'alabardeiro', 'valenca', 'duarte', 'quiteria', 'prego', 'cobrador', 'ossada', 'jardineira', 'mare3'): pg_ = GEN[n_ + '.p']; m_ = pg_.max() > 0; solto(n_, GEN[n_ + '.v'], GEN[n_ + '.f'], GEN[n_ + '.u'], np.array([cam[f'{n_}{p}'] if m_ or f'{n_}0' in cam else cam[n_] for p in pg_]), GEN[n_ + '.i'], GEN[n_ + '.w']); put(n_ + '.osso', GEN[n_ + '.r'], 'f4')
 PG = {k[:-2]: np.round(GEN[k], 4).tolist() for k in GEN if k.endswith('.g')}
-json.dump(dict(cam=CAM, a=man, bl=BL, chama=[{**c, 'p': [round(float(x), 2) for x in c['p']]} for c in CHAMA], ent=[{**e, 'p': [round(float(x), 2) for x in e['p']]} for e in ENT], agua=AGUA, feixe=[{**f, 'p': [round(float(x), 2) for x in f['p']]} for f in FEIXE], sonda=[float(sx[0]), float(sy[0]), float(sz[0]), 2., 2.2, 2., len(sx), len(sy), len(sz)], punho=PG, segredo=[round(float(x), 2) for x in SEGREDO], arena=AR), open(OUT + '/mundo.json', 'w'), separators=(',', ':')); open(OUT + '/mundo.bin', 'wb').write(buf)
+json.dump(dict(cam=CAM, a=man, bl=BL, chama=[{**c, 'p': [round(float(x), 2) for x in c['p']]} for c in CHAMA], ent=[{**e, 'p': [round(float(x), 2) for x in e['p']]} for e in ENT], agua=AGUA, feixe=[{**f, 'p': [round(float(x), 2) for x in f['p']]} for f in FEIXE], sonda=[[float(a[0]), float(b[0]), float(c[0]), 2., 2.2, 2., len(a), len(b), len(c)] for a, b, c, _ in SONDAS], punho=PG, segredo=[round(float(x), 2) for x in SEGREDO], arena=AR), open(OUT + '/mundo.json', 'w'), separators=(',', ':')); open(OUT + '/mundo.bin', 'wb').write(buf)
 W = 12; H_ = -(-len(CAM) // W); A = np.zeros((H_ * 128, W * 128, 4), np.uint8); A[..., 3] = 255
 for i, k in enumerate(CAM): t = TEX[k]; A[i // W * 128:i // W * 128 + 128, i % W * 128:i % W * 128 + 128, :t.shape[2]] = t
 Image.fromarray(A).save(OUT + '/tex.webp', lossless=True, quality=100, method=6, exact=True); import os; print('bin', len(buf) // 1024, 'KB  tex', os.path.getsize(OUT + '/tex.webp') // 1024, 'KB', len(CAM), 'camadas')

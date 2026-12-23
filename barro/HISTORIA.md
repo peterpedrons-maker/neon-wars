@@ -1,0 +1,39 @@
+# VAZANTE: história, gente, lugares e segredos (guia de construção; contém todos os finais)
+
+## A verdade
+- A filha do **rei Amaro**, **Íris**, de nove anos, se afogou. O rei entrou no mar e pediu a menina de volta.
+- **A Maré** aceitou: devolveria Íris, e em troca ficaria com a cidade por cem anos. A cada cem, a cidade voltaria por **uma noite**, para que vissem o que foi trocado. Ao amanhecer a troca precisa de **uma assinatura nova, de alguém que veio de fora**. Por isso "sempre há um navio por perto".
+- O que voltou tinha o rosto de Íris e a voz do mar. É ela na janela mais alta. Não sabe se é a menina ou a maré, e está sozinha.
+- O rei **fugiu** na última noite. Mandou o piloto do porto, **Baltasar**, sentar no trono no lugar dele. O ferreiro **Tomé** foi obrigado a pregar a coroa na cabeça do piloto, e foi preso para não contar.
+- O **velho cego da caverna é o rei Amaro**. A casa da porta azul era de Baltasar: o velho repete a mentira há tanto tempo que quase acredita. Cegou-se para não ver as janelas acesas. A placa riscada fica a poucos passos do fogo dele.
+- Há cem anos quem assinou foi a **avó de Mirra**, náufraga como você. Viveu, foi embora, e as últimas páginas do livro de contas repetem a dívida: "devo uma noite".
+- **Você se afogou** no naufrágio. É por isso que as conchas o devolvem. O seu corpo está no porão do navio.
+
+## Gente
+- **Velho cego / Amaro**: gentil e mentiroso. Com três provas dá para dizer o nome dele.
+- **Mirra**: veio cobrar ou pagar a dívida da avó. Você escolhe contar a verdade ou não.
+- **Tomé**: culpado pela coroa. A mulher dele, **Zulmira**, virou sal no jardim.
+- **Capitão Valença**: o seu capitão. Encantador, perdeu trinta e um marinheiros, quer assinar para tê-los de volta. Ajuda, depois vira inimigo.
+- **Duarte, o imediato**: no porão do navio, com a lista dos mortos. Sabe que você está nela.
+- **Dona Quitéria**: cozinheira do paço, metade sal, prepara o mesmo banquete há cem anos. Engraçada e brava.
+- **A Menina / Íris**: aparece ao longe desde a praia e some. Brinca de esconde-esconde (sete lugares).
+- **Baltasar, o Rei de Prego**: não queria nada disso. Só quer saber da porta azul.
+
+## Lugares novos
+1. **Jardim de Sal** (depois da capela): cortesãos viraram estátuas que só andam quando ninguém olha. Chefe: **A Jardineira**.
+2. **O Paço**: cozinha, salão do banquete, galeria dos retratos, tesouro, trono. Chefe: **Capitão Valença**.
+3. **A Torre**: subida em caracol, quarto das amas, o **Rei de Prego**, e o quarto da janela acesa.
+4. **O alto da torre**: **A Maré** e os finais.
+5. Opcional, **O Boa Hora** (guelra): metade do navio numa gruta do mar.
+6. Opcional, **Ossário dos Devedores** (salto): embaixo da casa da guarda. Chefe: **O Cobrador**.
+
+## Finais
+1. **Assinar**: você vive e vai embora. A cidade espera mais cem anos. Fica alguém cego perto do fogo.
+2. **Romper**: vencer A Maré. O mar volta de uma vez e todos descansam, você também.
+3. **O toque que ninguém ouve** (secreto): levar o rei à torre, com o diapasão do afinador e a boneca de Íris. O mar abaixa e não volta.
+Depois de qualquer final: **Nova maré**, recomeçar com o que tem, inimigos mais fortes.
+
+## Segredos
+- Três provas sobre o rei: o retrato na galeria, a confissão de Tomé, a carta da mulher de Baltasar na casa azul.
+- Esconde-esconde: sete lugares, prêmio único.
+- O seu corpo no porão. O nome de Zulmira. A segunda conta no livro da avó. Paredes falsas. O diapasão. A boneca.
