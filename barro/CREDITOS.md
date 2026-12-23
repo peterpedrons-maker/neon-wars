@@ -1,22 +1,12 @@
-# Créditos do BARRO
+# Créditos de VAZANTE
 
 | O quê | Origem | Licença |
 |---|---|---|
-| Ciclista e torcida (malha, rostos, cabelos) | MakeHuman / makehuman-data (assets de sistema) | CC0 |
-| Texturas de chão, rocha e casas | Poly Haven, ambientCG (Grass004 e outras) | CC0 |
-| Céus (HDRI) | Poly Haven | CC0 |
-| Árvores, capim, samambaias, flores, pedras, troncos e raízes (modelos escaneados) | Poly Haven | CC0 |
-| Objetos de prova (carro, mesa, cadeira, barris, pneus, gerador, caixas, barreira, poste) | Poly Haven | CC0 |
+| Texturas e objetos escaneados (pedras, paredes, baú, armas, estátuas, móveis), reduzidos a poucos polígonos e 128 pixels | Poly Haven | CC0 |
+| Corpos e mãos (malha e pele), refeitos por `tools/gente.py` | MakeHuman / makehuman-data | CC0 |
 | Motor 3D | three.js (`js/lib/LICENSE.three`) | MIT |
-| Fontes Big Shoulders Display e Barlow Semi Condensed | Google Fonts | OFL |
-| Músicas de prova | OpenGameArt: "Black Diamond" (Joth), "Action Track", "Drum and bass" (ld47) | CC0 |
-| Música do menu | OpenGameArt: "Ambient Soundscape" | CC-BY 3.0 / CC0 |
-| Sons de lama | OpenGameArt: "25 CC0 mud sfx" | CC0 |
-| Torcida e palmas | OpenGameArt: "Crowd shouting/speaking ambience", "Applause in a large hall or church" | CC0 |
-| Rolagem, derrapagem, vento, pousos, quedas, saltos, turbo e manobras (montados por `tools/sons.py`) | OpenGameArt: "42 snow and gravel footsteps", "75 CC0 breaking / falling / hit sfx", "80 CC0 RPG SFX", "30 CC0 SFX loops", "Swishes sound pack", "Thwack Sounds", "Wind woosh loop", "Air whoosh", passos em cascalho, areia e folhas, raspagens e plateia ("ooooh"); Kenney RPG sounds | CC0 |
-| Bicicleta e campainha | OpenGameArt: "Bicycle sounds", "Rotating bicycle bell" | CC0 |
-| Chuva e água | mesmos arquivos do Hearthblade (`lendas-de-taverna/assets/CREDITS.md`) | CC0 |
+| Fontes Grenze Gotisch e Alegreya | Google Fonts | OFL |
+| Passos, golpes, portas, correntes, pedras, magia, vento e água (montados por `tools/sons.py`) | OpenGameArt: "80 CC0 RPG SFX", "75 CC0 breaking / falling / hit sfx", "Swishes sound pack", "Thwack Sounds", passos em cascalho e areia; Kenney RPG sounds; gravações já usadas no Hearthblade (`lendas-de-taverna/assets/CREDITS.md`) | CC0 |
+| Música (escrita em `tools/musica.py`) | Instrumentos amostrados do GeneralUser GS (S. Christian Collins) | licença livre do GeneralUser GS |
 
-Bicicleta, casas, relevo, pistas, interface e ícone foram feitos por código (`tools/` e `js/`).
-
-Os nomes de competições e lugares são reais e pertencem aos seus organizadores; o jogo não é oficial nem afiliado a eles. Os percursos são inspirados nos reais, não cópias medidas. Os adversários e as marcas das placas são fictícios.
+Mundo, criaturas, animações, história, interface e música foram feitos para este jogo. É inspirado no espírito de King's Field, sem usar nada dele.
