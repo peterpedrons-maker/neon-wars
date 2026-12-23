@@ -216,7 +216,7 @@ ag = (H2 < .3) | ((H2 < LAGO) & (np.hypot(ndi.zoom(X, K, order=1) - 2790, ndi.zo
 im = Image.fromarray(np.clip(C_, 0, 255).astype(np.uint8)); im = im.resize((N * K, N * K)); dr = ImageDraw.Draw(im); e = K / CEL
 for nm, P, y, w, s in sorted(EST, key=lambda a: a[4] in (11, 12)):
     pts = [(a * e, b * e) for a, b in P]; f = s in (11, 12); dr.line(pts, fill=(40, 36, 30), width=6 if f else 4, joint='curve'); dr.line(pts, fill=(238, 226, 196) if f else (196, 160, 116), width=4 if f else 2, joint='curve')
-im.save(OUT + '/mapa.webp', quality=82, method=5); im.resize((1100, 1100), Image.LANCZOS)
+im.resize((1100, 1100), Image.LANCZOS)
 if len(sys.argv) > 2:
     for k, q in PISTAS.items(): dr.line([(a * e, b * e) for a, b in q.P], fill=(255, 70, 20), width=5)
     im.resize((1200, 1200), Image.LANCZOS).save(sys.argv[2])

@@ -11,6 +11,12 @@ export async function carregarMundo(prog) {
   bio = raw.subarray(q * 2, q * 3); dens = raw.subarray(q * 3, q * 4); ao = raw.subarray(q * 4, q * 5); umid = raw.subarray(q * 5, q * 6);
   Object.assign(M, { J, H, N, CEL, L, bio, dens, ao, umid, ok: true }); indexar(J); return M;
 }
+/* cada prova tem a paisagem do seu lugar: troca os biomas vizinhos (0 campo, 1 mata tropical, 2 cerrado, 3 charneca, 4 alpino, 5 neve, 6 floresta de coníferas, 7 deserto, 8 encosta, 9 vila) */
+const REG = { escola: [0, 1, 0, 0, 1, 0, 1, 0, 8, 9], araxa: [2, 1, 2, 2, 1, 2, 1, 2, 2, 2], santos: [1, 1, 1, 1, 1, 1, 1, 1, 8, 9], brasil: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], ness: [3, 4, 3, 3, 4, 3, 4, 3, 3, 3], black: [4, 4, 4, 4, 4, 4, 6, 4, 4, 4], mega: [0, 4, 4, 4, 4, 5, 6, 4, 4, 0], whis: [6, 6, 6, 6, 6, 6, 6, 6, 6, 6], utah: [7, 7, 7, 7, 7, 7, 7, 7, 7, 7] };
+export function regiao(pista) {
+  if (M.reg === pista) return false; M.reg = pista; const R = REG[pista] || REG.escola, n = N * N; if (M.bio === bio) { M.bio = new Uint8Array(n); M.dens = new Uint8Array(n); } const id = M.tId.image.data, s4 = M.tS.image.data, ral = pista === 'utah' ? .12 : pista === 'ness' ? .55 : 1;
+  for (let i = 0; i < n; i++) { const b = bio[i], r = R[b]; M.bio[i] = id[i] = r; const d = r === b ? dens[i] : pista === 'utah' ? dens[i] * ral : b === 7 || b === 5 ? 60 + dens[i] * .5 : dens[i] * ral; M.dens[i] = s4[i * 4] = d; } M.tId.needsUpdate = M.tS.needsUpdate = true; return true;
+}
 // ------------------------------------------------ caminhos
 export class Caminho {
   constructor(id, o, ds, pista) {
