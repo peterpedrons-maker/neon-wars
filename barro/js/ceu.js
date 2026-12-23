@@ -14,7 +14,7 @@ export const FOG = {
 const NEB = /* glsl */`
 uniform vec3 uSolD,uSolC,uFogE,uHor[16];uniform vec4 uFog;
 vec3 corHor(vec3 r){float u=(atan(r.z,r.x)/6.2831853+.5)*16.-.5;float i=floor(u),f=u-i;f=f*f*(3.-2.*f);return mix(uHor[int(mod(i,16.))],uHor[int(mod(i+1.,16.))],f);}
-vec3 corNeb(vec3 r){float c=max(dot(r,uSolD),0.);return corHor(r)+uSolC*(pow(c,5.)*.030+pow(c,32.)*.10);}
+vec3 corNeb(vec3 r){float c=max(dot(r,uSolD),0.);return corHor(r)+uSolC*(pow(c,5.)*.016+pow(c,32.)*.055);}
 vec3 passaNeb(vec3 v){float d=length(v),b=uFog.z,t=b*v.y;float h=exp(-b*max(cameraPosition.y-uFog.y,0.))*(abs(t)>1e-3?(1.-exp(-t))/t:1.);return exp(-d*(uFog.x*uFogE+vec3(uFog.w*min(h,3.))));}
 `;
 {
@@ -28,7 +28,7 @@ vec3 passaNeb(vec3 v){float d=length(v),b=uFog.z,t=b*v.y;float h=exp(-b*max(came
   C.fog_fragment = '#ifdef USE_FOG\n{vec3 r=normalize(vFogW);gl_FragColor.rgb=mix(corNeb(r),gl_FragColor.rgb,passaNeb(vFogW));}\n#endif';
   // sombra longa multiplica o sol em todos os materiais iluminados
   C.lights_fragment_begin = C.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );\n#ifdef USE_FOG\ndirectLight.color*=solRel(vFogW+cameraPosition);\n#endif');
-  C.aomap_fragment = '#ifdef USE_FOG\n{float k=mix(1.,.42,copa(vFogW+cameraPosition).y);reflectedLight.indirectDiffuse*=k;reflectedLight.indirectSpecular*=k;}\n#endif\n' + C.aomap_fragment;
+  C.aomap_fragment = '#ifdef USE_FOG\n{float k=mix(1.,.34,copa(vFogW+cameraPosition).y);reflectedLight.indirectDiffuse*=k;reflectedLight.indirectSpecular*=k;}\n#endif\n' + C.aomap_fragment;
   for (const k in T.ShaderLib) if (T.ShaderLib[k].uniforms?.fogDensity) Object.assign(T.ShaderLib[k].uniforms, FOG);
 }
 const DEC = 'vec3 dec(vec3 t){return t/max(vec3(1.02)-t,vec3(.02))*1.02;}';
@@ -63,7 +63,7 @@ export class Ceu {
     FOG.uFog.value.set([c.fa, y0, c.fh[1], c.fh[0]]); FOG.uFogE.value.set(c.fe); this.sol.color.copy(cor); this.sol.intensity = c.sI; this.sol.shadow.intensity = c.sI > 4 ? 1 : .8; G.uMolha.value = c.molha; G.uChuva.value = c.chuva; this.pt.visible = c.chuva > 0; this.uCh.luz.value = c.ceuK;
     this.sombraLonga(el, az);
     // ambiente: céu + chão iluminado
-    const s = new T.Scene(), d = this.dome.clone(); s.add(d); U.disco.value = 0; const kc = .17 * (c.sI * Math.sin(el) + 3) / Math.PI, ch = new T.Mesh(new T.CircleGeometry(40, 24), new T.MeshBasicMaterial({ color: new T.Color(1.05 * kc, .98 * kc, .78 * kc), side: T.DoubleSide, fog: false, toneMapped: false })); ch.rotation.x = -Math.PI / 2; ch.position.y = -2; s.add(ch); this.env?.dispose(); const rt = this.pm.fromScene(s, .015, .1, 100); this.env = rt; this.cena.environment = rt.texture; this.cena.environmentIntensity = 1; U.disco.value = c.sI > 4 ? 1 : 0;
+    const s = new T.Scene(), d = this.dome.clone(); s.add(d); U.disco.value = 0; const kc = .17 * (c.sI * Math.sin(el) + 3) / Math.PI, ch = new T.Mesh(new T.CircleGeometry(40, 24), new T.MeshBasicMaterial({ color: new T.Color(1.05 * kc, .98 * kc, .78 * kc), side: T.DoubleSide, fog: false, toneMapped: false })); ch.rotation.x = -Math.PI / 2; ch.position.y = -2; s.add(ch); this.env?.dispose(); const rt = this.pm.fromScene(s, .015, .1, 100); this.env = rt; this.cena.environment = rt.texture; this.cena.environmentIntensity = c.sI > 4 ? .62 : .95; U.disco.value = c.sI > 4 ? 1 : 0;
   }
   /* varre o mapa na direção do sol: altura até onde a montanha faz sombra + luz que atravessa a copa da mata */
   sombraLonga(el, az) {
