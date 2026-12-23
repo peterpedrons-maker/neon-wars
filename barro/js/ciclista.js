@@ -120,9 +120,9 @@ export class Ciclista extends T.Group {
       const dm = v3.copy(m.pos).sub(S); q3.setFromUnitVectors(t2.copy(off('clav' + s, 'arm' + s)).applyQuaternion(o.peito).normalize(), t3.copy(t2).multiplyScalar(.5).add(dm.multiplyScalar(.38)).normalize()); q3.slerp(ID, .55).multiply(o.peito); B[id('clav' + s)].quaternion.copy(q3); S = v2.copy(off('clav' + s, 'arm' + s)).applyQuaternion(q3).add(B[id('clav' + s)].position);
       // mão: eixo do punho no guidão; direção mistura antebraço
       const al = t4.copy(m.pos).sub(S).normalize(), ax = t5.copy(m.eixo).normalize(); if (m.dir) al.lerp(m.dir, .65).normalize(); al.addScaledVector(ax, -al.dot(ax)).normalize(); const qa = basisQ(pg.al, pg.ax, al, ax, q4); const W = v4.copy(R[id('hand' + s)]).sub(pg.c).applyQuaternion(qa).add(m.pos);
-      this.ik(s, S, W, v5.set(sg * (o.cot ?? .9), o.cotY ?? .35, o.cotZ ?? -.55).applyQuaternion(o.peito), qa);
+      this.ik(s, S, W, v5.set(sg * (o['cot' + s] ?? .9), o.cotY ?? .35, o.cotZ ?? -.55).applyQuaternion(o.peito), qa);
     }
-    for (const [k, s, sg] of [['l', 'L', 1], ['r', 'R', -1]]) { const f = o['pe' + s], S = v2.copy(off('hips', 'thigh' + s)).applyQuaternion(o.quadril.quat).add(o.quadril.pos); const at = v4.copy(R[id('foot' + s)]).sub(t1.set(R[id('foot' + s)].x, .012, R[id('foot' + s)].z + .092)).applyQuaternion(f.quat).add(f.pos); this.ik(k, S, at, v5.set(sg * (o.joe ?? .35), .1, 1), f.quat); }
+    for (const [k, s, sg] of [['l', 'L', 1], ['r', 'R', -1]]) { const f = o['pe' + s], S = v2.copy(off('hips', 'thigh' + s)).applyQuaternion(o.quadril.quat).add(o.quadril.pos); const at = v4.copy(R[id('foot' + s)]).sub(t1.set(R[id('foot' + s)].x, .012, R[id('foot' + s)].z + .092)).applyQuaternion(f.quat).add(f.pos); this.ik(k, S, at, v5.set(sg * (o['joe' + s] ?? .35), .1, 1), f.quat); }
     this.esqSujo = true;
   }
   ik(k, S, W, polo, qf) {
