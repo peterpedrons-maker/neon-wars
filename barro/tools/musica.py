@@ -68,3 +68,80 @@ for r_ in range(4):
         b = (r_ * 16 + i * 2) * 3; acorde(s, 0, b, 6, a.split(), 60 + 8 * (r_ > 1)); s.note(1, b, 5, n(a.split()[2]) + (12 if i % 2 else 0), 72)
         if r_ > 1: acorde(s, 2, b, 6, a.split(), 74)
 fim('m_regente', s, 192, -19, 2.8, .26, 7500, tail=4.)
+# ================================================================== TERCEIRA PARTE
+# Jardim de Sal: caixinha de música quebrada, cordas paradas, flauta (mi menor)
+s = Score(54, 21); s.inst(0, 10, vol=78, pan=56); s.inst(1, 48, vol=52); s.inst(2, 73, vol=60, pan=84); s.inst(3, 43, vol=70); s.inst(4, 46, vol=60, pan=40); s.inst(5, 52, vol=46)
+H = [('E2', 'G3', 'B3', 'E4', 'F#4'), ('C2', 'G3', 'C4', 'E4', 'B4'), ('A1', 'E3', 'A3', 'C4', 'G4'), ('B1', 'F#3', 'A3', 'D#4', 'F#4'), ('E2', 'G3', 'B3', 'D4', 'F#4'), ('F2', 'A3', 'C4', 'E4', 'A4'), ('A1', 'E3', 'G3', 'C4', 'E4'), ('B1', 'F#3', 'A3', 'D#4', 'B4')]
+for i, c in enumerate(H * 2):
+    b = i * 4; s.note(3, b, 3.8, n(c[0]), 48); [s.note(0, b + t, 1.6, n(c[k]) + 12, 50 - k * 3, jit=.035, vj=8) for t, k in (((0, 2), (.5, 3), (1.25, 4), (2, 3), (3, 1)) if i % 2 else ((0, 3), (.75, 4), (1.5, 2), (2.75, 3)))]
+    if i > 3: acorde(s, 1, b, 4.1, c[1:4], 40)
+    if i > 9: acorde(s, 5, b, 4.1, c[2:4], 38)
+    if i % 4 == 3: [s.note(4, b + 2 + k * .2, 2, n(x), 40) for k, x in enumerate(c[1:])]
+s.seq(2, 16, [('B4', 2), ('E5', 1), ('D5', 1), ('B4', 3), ('G4', 1), ('A4', 2), ('C5', 1), ('B4', 1), ('F#4', 4)], 50); s.seq(2, 48, [('E5', 2), ('F#5', 1), ('G5', 1), ('E5', 3), ('C5', 1), ('B4', 2), ('A4', 1), ('G4', 1), ('F#4', 4)], 52); fim('m_jardim', s, 64, -26, 5.5, .46, 6500)
+# Paço: sarabanda de cravo e viola para um salão vazio (sol menor, três tempos)
+s = Score(66, 22); s.inst(0, 6, vol=74, pan=52); s.inst(1, 41, vol=70, pan=78); s.inst(2, 42, vol=74, pan=46); s.inst(3, 48, vol=46); s.inst(4, 52, vol=44)
+H = [('G2', 'Bb3', 'D4', 'G4'), ('F2', 'A3', 'C4', 'F4'), ('Eb2', 'G3', 'Bb3', 'Eb4'), ('D2', 'F#3', 'A3', 'D4'), ('C2', 'G3', 'C4', 'Eb4'), ('Bb1', 'F3', 'Bb3', 'D4'), ('Eb2', 'G3', 'C4', 'Eb4'), ('D2', 'F#3', 'A3', 'C4')]
+for i, c in enumerate(H * 3):
+    b = i * 3; s.note(0, b, 2.6, n(c[0]), 62); s.note(0, b, 1, n(c[0]) + 12, 50); [s.note(0, b + 1 + k * .05, 1.6, n(x), 56, jit=.01) for k, x in enumerate(c[1:])]
+    if i % 2: [s.note(0, b + 2 + k * .25, .5, n(c[(3, 2, 3, 1)[k]]) + 12, 46, vj=8) for k in range(4)]
+    if i > 7: s.note(2, b, 2.9, n(c[0]) + 12, 52)
+    if i > 15: acorde(s, 3, b, 3.1, c[1:], 38); acorde(s, 4, b, 3.1, c[2:], 34)
+M = [('D5', 2), ('Eb5', 1), ('C5', 2.5), ('Bb4', .5), ('Bb4', 1.5), ('C5', .5), ('G4', 1), ('A4', 3), ('G4', 1.5), ('A4', .5), ('Bb4', 1), ('D5', 2), ('C5', 1), ('Bb4', 1), ('A4', 1), ('G4', 1), ('F#4', 3)]
+s.seq(1, 24, M, 58); s.seq(1, 48, M, 62); fim('m_paco', s, 72, -25, 5., .44, 6800)
+# Torre: ostinato de contrabaixo que sobe, sinos longe, coro grave (dó# menor)
+s = Score(72, 23); s.inst(0, 43, vol=92); s.inst(1, 52, vol=66); s.inst(2, 14, vol=52, pan=84); s.inst(3, 48, vol=60, pan=44); s.inst(4, 47, vol=70); s.inst(5, 60, vol=54, pan=74); s.inst(6, 45, vol=60, pan=40)
+H = [('C#2', 'G#3', 'C#4', 'E4'), ('D2', 'A3', 'D4', 'F#4'), ('E2', 'G#3', 'B3', 'E4'), ('F#2', 'A3', 'C#4', 'F#4'), ('A1', 'A3', 'C#4', 'E4'), ('B1', 'F#3', 'B3', 'D4'), ('G#1', 'G#3', 'B#3'.replace('B#3', 'C4'), 'D#4'), ('G#1', 'F#3', 'C4', 'D#4')]
+for i, c in enumerate(H * 2):
+    b = i * 4; [s.note(6, b + k * .5, .4, n(c[0]) + (0, 12, 7, 12, 0, 12, 7, 15)[k] + (12 if n(c[0]) < 34 else 0), 48 + (k == 0) * 10, vj=6) for k in range(8)]; s.note(0, b, 3.9, n(c[0]), 58); acorde(s, 1, b, 4.1, c[1:3], 40 + 10 * (i > 7))
+    if i > 3: acorde(s, 3, b, 4.1, c[1:], 40)
+    if i % 4 == 0: s.note(2, b, 8, n('C#5'), 44); s.note(4, b, 2, n('C#2'), 60)
+s.seq(5, 32, [('G#4', 3), ('A4', 1), ('F#4', 4), ('E4', 2), ('G#4', 2), ('F#4', 4), ('E4', 3), ('C#4', 1), ('D4', 4), ('D#4', 4), (None, 4)], 58); fim('m_torre', s, 64, -25, 5.5, .46, 5600)
+# Íris: a mesma cantiga em celesta sozinha, depois harpa e um violino só (ré maior triste)
+s = Score(58, 24); s.inst(0, 8, vol=76, pan=58); s.inst(1, 46, vol=70, pan=48); s.inst(2, 40, vol=54, pan=82); s.inst(3, 52, vol=40); s.inst(4, 48, vol=40)
+H = [('D3', 'A3', 'F#4'), ('B2', 'F#3', 'D4'), ('G2', 'D3', 'B3'), ('A2', 'E3', 'C#4'), ('D3', 'A3', 'F#4'), ('F#2', 'C#4', 'A3'), ('G2', 'D3', 'Bb3'), ('A2', 'E3', 'G3')]; M = [('F#5', 1.5), ('G5', .5), ('A5', 1), ('F#5', 1), ('D5', 3), ('E5', 1), ('B4', 1.5), ('D5', .5), ('E5', 1), ('D5', 1), ('C#5', 4), ('F#5', 1.5), ('G5', .5), ('A5', 1), ('D6', 1), ('C#6', 2), ('A5', 2), ('Bb5', 1.5), ('A5', .5), ('G5', 1), ('D5', 1), ('E5', 4)]
+s.seq(0, 0, M, 52); s.seq(0, 32, M, 54); s.seq(2, 32, [(a[:-1] + str(int(a[-1]) - 1), d) for a, d in M], 44)
+for i, c in enumerate(H * 2):
+    b = i * 4
+    if i > 3: [s.note(1, b + k * .5, 2.4, n(c[(0, 1, 2, 1, 2, 1, 2, 1)[k]]), 46 - k, jit=.02) for k in range(8)]
+    if i > 7: acorde(s, 4, b, 4.1, c[1:], 34)
+    if i > 11: acorde(s, 3, b, 4.1, c[1:], 36)
+fim('m_iris', s, 64, -26, 5., .46, 7000)
+# Ossário: xilofone de osso, contrabaixo, coro sussurrado, conta de moedas
+s = Score(63, 25); s.inst(0, 13, vol=66, pan=80); s.inst(1, 43, vol=90); s.inst(2, 52, vol=56); s.inst(3, 9, vol=34, pan=40); s.inst(4, 70, vol=60, pan=50)
+H = [('F2', 'Ab3', 'C4'), ('Gb2', 'Bb3', 'Db4'), ('F2', 'Ab3', 'Db4'), ('E2', 'G3', 'C4'), ('Db2', 'Ab3', 'F4'), ('Bb1', 'Gb3', 'Db4'), ('C2', 'G3', 'Bb3'), ('C2', 'E3', 'Bb3')]
+for i, c in enumerate(H * 2):
+    b = i * 4; s.note(1, b, 1.4, n(c[0]), 66); s.note(1, b + 2.5, 1.2, n(c[0]), 54); [s.note(0, b + t, .4, n(c[k]) + 12, 50, jit=.015, vj=10) for t, k in ((.5, 1), (1, 2), (1.25, 1), (2, 2), (3, 1), (3.5, 2))]
+    if i % 2: acorde(s, 2, b, 4.1, c[1:], 44)
+    if i % 4 == 3: [s.note(3, b + 2 + k * .16, .6, n('C6') + (k % 3), 34) for k in range(6)]
+s.seq(4, 16, [('C4', 3), ('Db4', 1), ('Bb3', 2), ('Ab3', 2), ('G3', 4), ('F3', 4)], 54); s.seq(4, 48, [('F4', 2), ('Eb4', 2), ('Db4', 3), ('C4', 1), ('Bb3', 2), ('Gb3', 2), ('E3', 4)], 56); fim('m_ossario', s, 64, -26, 6., .5, 5200)
+# duelo (Jardineira, Capitão, Cobrador): cordas em sete, percussão seca, trompas
+s = Score(138, 26); s.inst(0, 47, vol=108); s.inst(1, 116, vol=100); s.inst(2, 48, vol=92, pan=44); s.inst(3, 60, vol=92, pan=80); s.inst(4, 43, vol=104); s.inst(5, 6, vol=62, pan=56); s.inst(6, 52, vol=78); s.inst(7, 40, vol=76, pan=84)
+H = [('E2', 'G3 B3 E4'), ('E2', 'G3 C4 E4'), ('F2', 'A3 C4 F4'), ('D#2', 'F#3 B3 D#4'), ('E2', 'G3 B3 E4'), ('A1', 'A3 C4 E4'), ('C2', 'G3 C4 E4'), ('B1', 'F#3 A3 D#4')]; L7 = 3.5
+for r_ in range(4):
+    for i, (g, a) in enumerate(H):
+        a = a.split()
+        for m in (0, 1):
+            b = (r_ * 16 + i * 2 + m) * L7; [s.note(4, b + t, .45, n(g) + (12 if t == 1.5 else 0), 84, vj=6) for t in (0, 1, 1.5, 2, 3)]; [s.note(2, b + k * .5, .42, n(a[(0, 1, 2, 1, 0, 2, 1)[k]]) + 12 * (k in (2, 5)), 68 + 12 * (k in (0, 4)), vj=8) for k in range(7)]
+            s.note(0, b, .7, n('E2') if n(g) != 33 else n('A2'), 92); s.note(0, b + 2, .6, n('B2'), 74); s.note(1, b, .5, 48, 92)
+            if r_: s.note(1, b + 2, .5, 48, 74); s.note(1, b + 3, .4, 52, 66)
+            if r_ in (1, 3): [s.note(5, b + k * .5, .4, n(a[(2, 1, 0, 1, 2, 0, 1)[k]]) + 12, 54, vj=6) for k in range(7)]
+        if r_ > 1: acorde(s, 6, (r_ * 16 + i * 2) * L7, 7, a, 72)
+for o in (1, 3): s.seq(3 if o == 1 else 7, o * 16 * L7, [('B4', 4.5), ('C5', 2.5), ('A4', 4.5), ('G4', 2.5), ('A4', 4.5), ('C5', 2.5), ('F#4', 7), ('G4', 4.5), ('B4', 2.5), ('E5', 4.5), ('D5', 2.5), ('C5', 4.5), ('B4', 2.5), ('A4', 3.5), ('F#4', 3.5)], 82)
+fim('m_duelo', s, 224, -19, 2.4, .22, 8000, tail=4.)
+# A Maré (Rei de Prego e o fim): coro cheio, órgão, a cantiga de Íris em menor por cima
+s = Score(96, 27); s.inst(0, 47, vol=112); s.inst(1, 52, vol=104); s.inst(2, 48, vol=92, pan=44); s.inst(3, 19, vol=80); s.inst(4, 43, vol=108); s.inst(5, 60, vol=92, pan=78); s.inst(6, 8, vol=84, pan=60); s.inst(7, 116, vol=100); s.inst(8, 14, vol=80); s.inst(9 + 1, 46, vol=70)
+H = [('D2', 'D3 F3 A3'), ('Bb1', 'D3 F3 Bb3'), ('G1', 'D3 G3 Bb3'), ('A1', 'C#3 E3 A3'), ('D2', 'F3 A3 D4'), ('F2', 'F3 A3 C4'), ('Eb2', 'Eb3 G3 Bb3'), ('A1', 'E3 G3 C#4')]
+MM = [('F5', 1.5), ('G5', .5), ('A5', 1), ('F5', 1), ('D5', 3), ('E5', 1), ('Bb4', 1.5), ('D5', .5), ('E5', 1), ('D5', 1), ('C#5', 4), ('F5', 1.5), ('G5', .5), ('A5', 1), ('D6', 1), ('C6', 2), ('A5', 2), ('Bb5', 1.5), ('A5', .5), ('G5', 1), ('Eb5', 1), ('E5', 4)]
+for r_ in range(4):
+    for i, (g, a) in enumerate(H):
+        b = (r_ * 8 + i) * 4; a = a.split(); [s.note(4, b + k * .5, .42, n(g) + (12 if k % 2 else 0), 80, vj=8) for k in range(8)]; [s.note(0, b + t, .7, n(g) + (12 if n(g) < 36 else 0), 96 if t == 0 else 74, vj=6) for t in (0, 1.5, 2, 3)]; s.note(7, b, .6, 48, 96); s.note(7, b + 2, .6, 48, 78)
+        if r_: acorde(s, 1, b, 4.05, a, 82 + 6 * (r_ == 3))
+        if r_ > 1: acorde(s, 3, b, 4.05, a, 64)
+        [s.note(2, b + k * .25, .24, n(a[(0, 1, 2, 1)[k % 4]]) + 12, 60 + 10 * (k % 4 == 0), vj=8) for k in range(16)] if r_ % 2 else [s.note(2, b + k * .5, .45, n(a[(0, 1, 2, 1)[k % 4]]) + 12, 66, vj=8) for k in range(8)]
+        if i % 4 == 0: s.note(8, b, 6, n('D4'), 80)
+s.seq(6, 32, MM, 74); s.seq(5, 96, [(a[:-1] + str(int(a[-1]) - 1), d) for a, d in MM], 86); s.seq(6, 96, MM, 70); s.seq(5, 64, [('D4', 4), ('F4', 4), ('G4', 4), ('E4', 4), ('A4', 4), ('C5', 4), ('Bb4', 4), ('A4', 4)], 80); fim('m_mare3', s, 128, -19, 2.8, .26, 7800, tail=4.)
+# fim: a cantiga inteira, devagar, e acaba
+s = Score(56, 28); s.inst(0, 46, vol=80, pan=48); s.inst(1, 40, vol=66, pan=78); s.inst(2, 48, vol=56); s.inst(3, 52, vol=54); s.inst(4, 8, vol=70); H = [('D3', 'A3', 'F#4'), ('B2', 'F#3', 'D4'), ('G2', 'D3', 'B3'), ('A2', 'E3', 'C#4'), ('D3', 'A3', 'F#4'), ('F#2', 'C#4', 'A3'), ('G2', 'D3', 'B3'), ('A2', 'E3', 'G3'), ('D2', 'A3', 'F#4')]
+s.seq(1, 0, [(a[:-1] + str(int(a[-1]) - 1), d) for a, d in M] + [('D5', 6)], 56); s.seq(4, 16, M[11:], 50)
+for i, c in enumerate(H): b = i * 4; [s.note(0, b + k * .5, 2.6, n(c[(0, 1, 2, 1, 2, 1, 2, 1)[k]]), 52 - k, jit=.02) for k in range(8 if i < 8 else 3)]; acorde(s, 2, b, 4.1 + 3 * (i == 8), c[1:], 42); i > 3 and acorde(s, 3, b, 4.1 + 3 * (i == 8), c[1:], 42)
+fim('f_fim', s, 38, -23, 5., .46, 7000, False, 7.)
