@@ -6,21 +6,30 @@ from PIL import Image
 from malha import *
 TX, MD, MA, OUT = sys.argv[1:5]; so = set(sys.argv[5:]); R = 128
 L = {}; O = {}
-def foto(n, con=1.3, sat=.7, cor=(1, 1, 1), g=1., ao=.8, corte=1., pal=44, h=.0):
+from scipy.ndimage import uniform_filter as uf, gaussian_filter as gf
+def pinta(d, r): # Kuwahara: cada ponto pega a média do canto mais liso em volta. O ruído da foto vira mancha de cor com borda, como pincel
+    l = d.mean(-1); s = r + 1 | 1; M, S = [], []
+    for a in (-1, 1):
+        for b in (-1, 1): o = (a * (s // 2), b * (s // 2)); m = uf(l, s, mode='wrap', origin=o); S.append(uf(l * l, s, mode='wrap', origin=o) - m * m); M.append(np.stack([uf(d[..., c], s, mode='wrap', origin=o) for c in range(3)], -1))
+    k = np.argmin(np.stack(S), 0); return np.take_along_axis(np.stack(M), k[None, ..., None], 0)[0]
+def foto(n, con=1.3, sat=.7, cor=(1, 1, 1), g=1., ao=.8, corte=1., pal=40, h=.0, tinta=0, forma=.45, junta=.0):
     d = np.asarray(Image.open(f'{TX}/{n}/d.jpg').convert('RGB'), np.float32) / 255
     if ao and os.path.exists(f'{TX}/{n}/ao.jpg'): d = d * (1 - ao + ao * (np.asarray(Image.open(f'{TX}/{n}/ao.jpg').convert('L').resize(d.shape[1::-1]), np.float32) / 255)[..., None])
     if h and os.path.exists(f'{TX}/{n}/h.jpg'): # relevo vira luz de cima, como textura pintada
         z = np.asarray(Image.open(f'{TX}/{n}/h.jpg').convert('L').resize((R * 2, R * 2), Image.BOX), np.float32) / 255; e = (np.roll(z, -2, 0) - np.roll(z, 2, 0)) + .5 * (np.roll(z, -2, 1) - np.roll(z, 2, 1)); e = np.asarray(Image.fromarray(e).resize(d.shape[1::-1], Image.BICUBIC)); d = d * np.clip(1 + h * e, .4, 1.7)[..., None]
-    k = int(d.shape[0] * corte); d = np.asarray(Image.fromarray((np.clip(d[:k, :k], 0, 1) * 255).astype(np.uint8)).resize((R, R), Image.LANCZOS), np.float32) / 255
-    b = np.asarray(Image.fromarray((d * 255).astype(np.uint8)).resize((R, R)), np.float32) / 255; d = d + (d - (np.roll(b, 1, 0) + np.roll(b, -1, 0) + np.roll(b, 1, 1) + np.roll(b, -1, 1)) / 4) * .5
+    k = int(d.shape[0] * corte); d = np.asarray(Image.fromarray((np.clip(d[:k, :k], 0, 1) * 255).astype(np.uint8)).resize((R * 3, R * 3), Image.LANCZOS), np.float32) / 255
+    if tinta: d = d * (1 - tinta) + pinta(d, 5) * tinta
+    if junta: l = gf(d.mean(-1), 1.2, mode='wrap'); v = np.clip((gf(l, 9, mode='wrap') - l) * 9, 0, 1); q = np.clip((np.roll(v, 5, 0) + np.roll(v, 3, 1) * .5) - v, 0, 1); d = d * (1 - junta * v[..., None]) * (1 + junta * .45 * q[..., None]) # junta funda e quina de cima iluminada
+    d = np.asarray(Image.fromarray((np.clip(d, 0, 1) * 255).astype(np.uint8)).resize((R, R), Image.LANCZOS), np.float32) / 255
+    fo = d - np.stack([gf(d[..., c], 3.2, mode='wrap') for c in range(3)], -1); fi = d - np.stack([gf(d[..., c], .8, mode='wrap') for c in range(3)], -1); d = d + fo * forma + fi * .45 # reforça a forma grande e a quina, não o grão
     d = nivel(d, con, sat, cor, g); return paleta(d, pal)
 # ------------------------------------------------------------------ superfícies (média ~.40, tom frio e salgado; a luz é que dá a cor)
-def alvo(im, m): im = im.astype(np.float32) / 255; return paleta(np.clip(im * (m / im.mean()), 0, 1), 44)
-SUP = dict(areia=('damp_beach_sand_02', dict(con=1.5, sat=.55, cor=(1.02, 1, .96), h=2), .40), areia2=('coast_sand_01', dict(con=1.7, sat=.6, h=3), .46), rocha=('rock_face_04', dict(con=1.05, sat=.45, cor=(.94, 1, 1.05), h=1.5), .36), rocha2=('rock_boulder_dry', dict(con=1.25, sat=.5, cor=(.95, 1, 1.03)), .40),
-    rocha3=('mossy_rock', dict(con=1.15, sat=.75), .34), cascalho=('rock_ground_02', dict(con=1.3, sat=.6, h=2), .36), seixos=('ganges_river_pebbles', dict(con=1.15, sat=.45, corte=.5), .36), parede=('medieval_blocks_03', dict(con=1.35, sat=.7, h=3), .42), limo=('mossy_stone_wall', dict(con=1.05, sat=.8), .36),
-    lasca=('castle_wall_slates', dict(con=1.05, sat=.6), .40), reboco=('worn_mossy_plasterwall', dict(con=1.25, sat=.9), .42), piso=('monastery_stone_floor', dict(con=1.4, sat=.35, cor=(.97, 1, 1.02), h=2), .38), leque=('floor_pattern_02', dict(con=1.4, sat=.5), .40), mosaico=('old_mosaic_floor', dict(con=1.5, sat=.9, h=2), .38), xadrez=('marble_mosaic_tiles', dict(con=1.3, sat=.7), .40),
-    laje=('slab_tiles', dict(con=1.2, sat=.4, g=.8), .33), coral=('coral_fort_wall_02', dict(con=1.05, sat=.7), .44), teto=('rabdentse_ruins_wall', dict(con=1.2, sat=.5, g=.85), .32), arenito=('large_sandstone_blocks_01', dict(con=1.2, sat=.7, cor=(.95, 1, .98)), .44), tabua=('dark_wooden_planks', dict(con=1.5, sat=.8, h=2), .34), tabua2=('old_planks_02', dict(con=1.4, sat=.7), .38),
-    ferrugem=('rusty_metal_04', dict(con=1.2, sat=.8, corte=.5), .33), bronze=('green_metal_rust', dict(con=1.8, sat=.9), .34), cobre=('rust_coarse_01', dict(con=1.4, sat=.7), .30), mare=('low_tide_rocks', dict(con=1.5, sat=.7), .34))
+def alvo(im, m): im = im.astype(np.float32) / 255; return paleta(np.clip(im * (m / im.mean()), 0, 1), 36)
+SUP = dict(areia=('damp_beach_sand_02', dict(tinta=.4, con=1.5, sat=.55, cor=(1.02, 1, .96), h=2), .40), areia2=('coast_sand_01', dict(tinta=.55, con=1.7, sat=.6, h=3), .46), rocha=('rock_face_04', dict(tinta=.35, junta=.5, con=1.05, sat=.45, cor=(.94, 1, 1.05), h=1.5), .36), rocha2=('rock_boulder_dry', dict(tinta=.3, con=1.25, sat=.5, cor=(.95, 1, 1.03)), .40),
+    rocha3=('mossy_rock', dict(tinta=.6, con=1.15, sat=.75), .34), cascalho=('rock_ground_02', dict(tinta=.7, con=1.3, sat=.6, h=2), .36), seixos=('ganges_river_pebbles', dict(junta=.4, con=1.15, sat=.45, corte=.5), .36), parede=('medieval_blocks_03', dict(junta=.36, tinta=.45, con=1.35, sat=.7, h=3), .42), limo=('mossy_stone_wall', dict(junta=.4, con=1.05, sat=.8), .36),
+    lasca=('castle_wall_slates', dict(junta=.6, con=1.05, sat=.6), .40), reboco=('worn_mossy_plasterwall', dict(tinta=.35, con=1.25, sat=.9), .42), piso=('monastery_stone_floor', dict(junta=.5, con=1.4, sat=.35, cor=(.97, 1, 1.02), h=2), .38), leque=('floor_pattern_02', dict(junta=.4, con=1.4, sat=.5), .40), mosaico=('old_mosaic_floor', dict(tinta=.5, junta=.3, con=1.5, sat=.9, h=2), .38), xadrez=('marble_mosaic_tiles', dict(junta=.3, con=1.3, sat=.7), .40),
+    laje=('slab_tiles', dict(forma=.8, con=1.2, sat=.4, g=.8), .33), coral=('coral_fort_wall_02', dict(tinta=.45, junta=.2, con=1.05, sat=.7), .44), teto=('rabdentse_ruins_wall', dict(tinta=.3, junta=.5, con=1.2, sat=.5, g=.85), .32), arenito=('large_sandstone_blocks_01', dict(junta=.38, tinta=.4, con=1.2, sat=.7, cor=(.95, 1, .98)), .44), tabua=('dark_wooden_planks', dict(junta=.42, con=1.5, sat=.8, h=2), .34), tabua2=('old_planks_02', dict(junta=.42, con=1.4, sat=.7), .38),
+    ferrugem=('rusty_metal_04', dict(tinta=.4, con=1.2, sat=.8, corte=.5), .33), bronze=('green_metal_rust', dict(con=1.8, sat=.9), .34), cobre=('rust_coarse_01', dict(con=1.4, sat=.7), .30), mare=('low_tide_rocks', dict(tinta=.6, con=1.5, sat=.7), .34))
 if not so or 'sup' in so:
     for k, (n, a, m) in SUP.items(): L[k] = alvo(foto(n, **a), m)
     # paredes com a marca da maré: pedra que escurece e ganha limo embaixo (2 m de altura por textura)
