@@ -4,6 +4,7 @@ import { carregarMundo, pistas, caminhos, altura, projetar, agua, M, relevoRapid
 import { prepararTerreno, Terreno, G } from './terreno.js';
 import { Ceu, CLIMAS } from './ceu.js';
 import { Mata } from './mata.js';
+import { Detalhe } from './detalhe.js';
 import { Construcoes } from './construcoes.js';
 import { Pos } from './pos.js';
 import { Corredor, Particulas, rastro, estouro } from './jogador.js';
@@ -22,20 +23,20 @@ const movel = matchMedia('(pointer:coarse)').matches || innerWidth < 1000;
 const QUAL = [{ dpr: 1, som: 1024, mata: 0, aa: 0, ter: 256 }, { dpr: 1.35, som: 1536, mata: 1, aa: 1, ter: 512 }, { dpr: 2, som: 2048, mata: 1, aa: 1, ter: 512 }];
 J.q = P.has('q') ? +P.get('q') : J.S.aj.q >= 0 ? J.S.aj.q : movel ? 1 : 2; const Q = QUAL[J.q]; J.esc = 1;
 const ren = J.ren = new T.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: P.has('foto') }); ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap; ren.toneMapping = T.NoToneMapping; ren.info.autoReset = true;
-const cena = J.cena = new T.Scene(), cam = J.cam = new T.PerspectiveCamera(52, 2, .12, 9000); let ceu, ter, mata, con, pos, par, eu;
+const cena = J.cena = new T.Scene(), cam = J.cam = new T.PerspectiveCamera(52, 2, .12, 9000); let ceu, ter, det, mata, con, pos, par, eu;
 function tamanho() { const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, Q.dpr) * J.esc; ren.setPixelRatio(1); ren.setSize(Math.round(w * d), Math.round(h * d), false); cv.style.width = w + 'px'; cv.style.height = h + 'px'; cam.aspect = w / h; cam.updateProjectionMatrix(); pos?.tam(Math.round(w * d), Math.round(h * d)); if (par) par.u.esc.value = h * d; }
 addEventListener('resize', tamanho); addEventListener('orientationchange', () => setTimeout(tamanho, 300));
 // ------------------------------------------------ carga
 async function iniciar() {
   J.UI = window.UI = UI; window.D = id => D.EVENTOS.find(e => e.id === id); UI.iniciar(J); const pr = (v, t) => UI.carga(v, t); pr(.04, 'Abrindo o mapa'); await Promise.all([carregarMundo(), document.fonts.load('900 40px "Big Shoulders Display"'), document.fonts.load('600 16px "Barlow Semi Condensed"')]); pr(.25, 'Espalhando terra'); await esp(0);
-  await prepararTerreno(Q.ter); pr(.45, 'Plantando a floresta'); ceu = J.ceu = new Ceu(cena, ren); ceu.sol.shadow.mapSize.set(Q.som, Q.som); if (!J.q) ceu.raio(28); ter = J.ter = new Terreno(); cena.add(ter); con = J.con = await Construcoes.criar(); cena.add(con); mata = J.mata = await Mata.criar(Q.mata); mata.proibido = (x, z) => con.proibido(x, z); cena.add(mata); pr(.7, 'Regulando a suspensão');
+  await prepararTerreno(Q.ter); pr(.45, 'Plantando a floresta'); ceu = J.ceu = new Ceu(cena, ren); ceu.sol.shadow.mapSize.set(Q.som, Q.som); if (!J.q) ceu.raio(28); ter = J.ter = new Terreno(); cena.add(ter); con = J.con = await Construcoes.criar(); cena.add(con); mata = J.mata = await Mata.criar(Q.mata); mata.proibido = (x, z) => con.proibido(x, z); cena.add(mata); det = J.det = await Detalhe.criar(J.q); det.proibido = mata.proibido; cena.add(det); pr(.7, 'Regulando a suspensão');
   par = new Particulas(J.q ? 900 : 400); cena.add(par); pos = J.pos = new Pos(ren, J.q); tamanho(); eu = J.eu = await Corredor.criar(J.S.cfg || PADRAO, J.S.bike, D.atributos(J.S), evento); cena.add(eu); eu.f.ass = J.S.aj.ajuda; pr(.85, 'Chamando a torcida'); await menu(true); pr(1, 'Pronto'); await esp(P.has('foto') ? 0 : 250); requestAnimationFrame(quadro); UI.pronto(); J.ok = true; window.ok = !P.has('ir');
 }
 /* leva a câmera/mundo para um lugar (carrega terreno em volta) */
 async function levar(x, z, clima, az, pista) {
   const y0 = pista ? pistas[pista].y.reduce((a, b) => Math.min(a, b)) : altura(x, z) - 45, ch = clima + az + (pista || '');
-  if (J.climaN !== ch) { await ceu.clima(clima, az, y0); J.climaN = ch; const c = ceu.c, U = pos.U; pos.mE.uniforms.ev.value = c.ev; U.bloom.value = c.bloom; U.frio.value = c.frio; U.quente.value = clima === 'tarde' || clima === 'por' || clima === 'deserto' ? .35 : 0; J.solVis = c.sI > 4; par.u.luz.value.set(c.cor).multiplyScalar(c.sI * .20).addScalar(.75); }
-  pos.novo = true; const y = altura(x, z); ter.atualizar(x, y, z, Infinity); mata.ult.set(1e9, 0, 0); mata.ultS.set(1e9, 0, 0); mata.pend = false; const v = new V(x, y, z); mata.atualizar(v, Infinity); con.ut.set(1e9, 0, 0); con.atualizar(v); }
+  G.uNeve.value = pista === 'mega' ? 0 : 640; if (J.climaN !== ch) { await ceu.clima(clima, az, y0); J.climaN = ch; const c = ceu.c, U = pos.U; pos.mE.uniforms.ev.value = c.ev; U.bloom.value = c.bloom; U.frio.value = c.frio; U.quente.value = clima === 'tarde' || clima === 'por' || clima === 'deserto' ? .35 : 0; J.solVis = c.sI > 4; par.u.luz.value.set(c.cor).multiplyScalar(c.sI * .20).addScalar(.75); }
+  pos.novo = true; const y = altura(x, z); ter.atualizar(x, y, z, Infinity); mata.ult.set(1e9, 0, 0); mata.ultS.set(1e9, 0, 0); mata.pend = false; const v = new V(x, y, z); mata.atualizar(v, Infinity); mata.uR0.value = det.R2; if (J.solVis) mata.sombras(v, ceu.dir); else G.uSAo.value.w = 0; det.ult.set(1e9, 0, 0); det.ultS.set(1e9, 0, 0); con.ut.set(1e9, 0, 0); con.atualizar(v); }
 J.levar = levar;
 // ------------------------------------------------ menu / vitrine
 const CENA_MENU = { p: 'ness', i: 60, lat: -2, clima: 'tarde', az: -2.6, g: 3.1 }; if (P.has('mn')) { const [p, i, lat, clima, az, g] = P.get('mn').split(','); Object.assign(CENA_MENU, { p, i: +i, lat: +lat, clima, az: +az, g: +g }); }
@@ -124,7 +125,7 @@ J.passo = (real, semVer) => {
   const dt = Math.min(real, .05) * J.lento; if (!J.pausa) { J.t += dt; G.uTempo.value = J.t; } const jogando = J.est === 'prova';
   if (jogando && !J.pausa) { simular(dt); regras(dt); if (semVer) return; eu.visual(dt); const f = eu.f; for (const r of J.ias) { const d = r.c.f.pos.distanceTo(f.pos), vis = d < 150; r.c.visible = vis; if (vis && (d < 45 || (J.quadros & 1))) r.c.visual(d < 45 ? dt : dt * 2); if (d < 35) rastro(par, r.c, dt, .35); } rastro(par, eu, dt, J.q ? 1 : .4); par.passo(dt); camera(dt); mata.uPis.value.set(f.pos.x, f.pos.y, f.pos.z); const ch = G.uChuva.value; if (ch && Math.random() < dt * 7) pos.pingo('agua'); if (f.lamaR > 6 && !f.noAr && Math.random() < dt * (f.sup === 5 ? 2.6 : .5)) pos.pingo('lama'); pos.passo(dt); pos.U.vel.value = cl((f.v - 9) / 13, 0, 1) * (E.sprint ? 1.1 : .8); let ge = 0; if (con.nGente) for (const p of con.gente) { const d = Math.abs(p.x - f.pos.x) + Math.abs(p.z - f.pos.z); if (d < 26) ge += .10 * (1 - d / 26); } Som.mover(f, ch, ge); if ((tHud += dt) > .05) { tHud = 0; UI.hud(f, J.prova); } }
   else if (J.est === 'menu') { camVitrine(dt); pos.U.vel.value = 0; pos.passo(1); par.passo(dt); } if (semVer || J.est === 'carga') return; J.quadros = (J.quadros || 0) + 1;
-  const fo = jogando ? eu.f.pos : cam.position; ter.atualizar(fo.x, cam.position.y, fo.z, 2.6); mata.atualizar(cam.position, 2.2); con.atualizar(fo); ceu.seguir(_a.copy(jogando ? (eu.bon ? eu.bon.p.hips : eu.f.pos) : cam.position).add(_b.set(0, 0, -1).applyQuaternion(cam.quaternion).multiplyScalar(jogando ? ceu.R * .45 : 4)), cam, jogando ? eu.f.vel : null); pos.render(cena, cam, J.solVis ? ceu.dir : null);
+  const fo = jogando ? eu.f.pos : cam.position; ter.atualizar(fo.x, cam.position.y, fo.z, 2.6); mata.atualizar(cam.position, 2.2); det.uPis.value.copy(jogando ? eu.f.pos : _c.set(0, -99, 0)); det.atualizar(cam.position, Math.atan2(-cam.matrixWorld.elements[8], -cam.matrixWorld.elements[10]), mata, jogando ? pistas[J.prova.ev.pista] : null, 2); if (J.solVis && mata.uS && Math.hypot(fo.x - mata.uS.x, fo.z - mata.uS.z) > 55) mata.sombras(fo, ceu.dir); con.atualizar(fo); ceu.seguir(_a.copy(jogando ? (eu.bon ? eu.bon.p.hips : eu.f.pos) : cam.position).add(_b.set(0, 0, -1).applyQuaternion(cam.quaternion).multiplyScalar(jogando ? ceu.R * .45 : 4)), cam, jogando ? eu.f.vel : null); pos.render(cena, cam, J.solVis ? ceu.dir : null);
 };
 // ------------------------------------------------ ações
 acao.pausa = () => { if (J.est === 'prova') UI.pausar(!J.pausa); }; acao.camera = () => { J.S.aj.cam = (J.S.aj.cam + 1) % 3; salvar(); UI.aviso(['Câmera perto', 'Câmera longe', 'Câmera no guidão'][J.S.aj.cam]); C.novo = true; }; J.trocarCam = acao.camera; acao.voltar = () => J.voltar(); acao.ok = () => UI.confirmar?.();
