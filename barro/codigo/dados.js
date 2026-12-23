@@ -16,6 +16,7 @@ export const ITENS = {
   espada: { t: 'arma', n: 'Estoque da regente', d: 'Fina, comprida e sem fio dos lados. Só serve para furar, e fura tudo.', dano: 21, alc: 2.55, dur: .46, bate: .17, rec: 1.0, peso: 1, kg: 2.5, tipo: 'ponta', esc: 'folego', v: 190 },
   arpao: { t: 'arma', n: 'Arpão de baleeiro', d: 'O maior alcance que existe aqui embaixo. Pede braço e paciência.', dano: 27, alc: 3.15, dur: .72, bate: .30, rec: 1.45, peso: 2, kg: 6, tipo: 'ponta', esc: 'folego', v: 260 },
   vazante: { t: 'arma', n: 'A Vazante', d: 'Não é aço. É água que esqueceu de cair. O golpe cheio solta uma onda que corta de longe e gasta 6 de magia.', dano: 25, alc: 2.4, dur: .55, bate: .20, rec: 1.05, arco: 1, peso: 1, kg: 2, tipo: 'corte', esc: 'saber', onda: 1, v: 0 },
+  tridente: { t: 'arma', n: 'Tridente do porto', d: 'Os vigias do bairro de baixo andavam com um destes. As três pontas prendem e a haste empurra.', dano: 32, alc: 2.95, dur: .68, bate: .28, rec: 1.35, peso: 1.6, kg: 5, tipo: 'ponta', esc: 'forca', v: 280 },
   broquel: { t: 'escudo', n: 'Tampa de barril', d: 'Alguém pregou uma alça atrás. Segura mais do que parece.', bloq: .60, gasto: 1.25, def: 1, kg: 2, v: 18 },
   escudo: { t: 'escudo', n: 'Escudo da guarda', d: 'Madeira grossa com as cores da fortaleza. Segura quase tudo que vem de frente.', bloq: .80, gasto: 1, def: 2, kg: 5, v: 110 },
   escsino: { t: 'escudo', n: 'Meio sino', d: 'Metade de um sino, com correia de couro. Nada passa. Aparar com ele faz o inimigo cambalear por mais tempo.', bloq: .94, gasto: .8, def: 4, kg: 9, sino: 1, v: 240 },
@@ -25,6 +26,7 @@ export const ITENS = {
   camisa: { t: 'corpo', n: 'Camisa de bordo', d: 'Encharcada e fria.', def: 1, kg: 1, v: 2 },
   couro: { t: 'corpo', n: 'Colete de couro salgado', d: 'Duro como casca de árvore. Range quando você respira.', def: 6, kg: 4, v: 60 },
   manto: { t: 'corpo', n: 'Manto da escrivã', d: 'Os bolsos ainda têm areia de secar tinta. Saber +2 e proteção contra magia.', def: 3, res: 9, saber: 2, kg: 2, v: 130 },
+  escamado: { t: 'corpo', n: 'Cota de escamas', d: 'Feita de moreia, peça por peça. Leve, e a água passa por ela sem segurar você.', def: 10, res: 6, agua: .4, kg: 6, v: 260 },
   couraca: { t: 'corpo', n: 'Couraça verde', d: 'Bronze comido pelo sal. O dono anterior continua de pé em algum lugar, sem ela.', def: 13, res: 2, kg: 10, v: 230 },
   luvas: { t: 'maos', n: 'Luvas de corda', d: 'Palma reforçada. O braço cansa menos.', def: 1, rec: .06, kg: .5, v: 25 },
   manoplas: { t: 'maos', n: 'Manoplas da guarda', d: 'Cada dedo é uma peça. Alguém teve muita paciência.', def: 4, kg: 2.5, v: 90 },
@@ -33,6 +35,8 @@ export const ITENS = {
   anel: { t: 'anel', n: 'Anel de coral', d: 'Aperta como se estivesse vivo. Vida +20.', vida: 20, v: 90 },
   anelsal: { t: 'anel', n: 'Anel de sal', d: 'Nunca derrete. A magia volta duas vezes mais rápido.', regen: 1, v: 140 },
   anelmare: { t: 'anel', n: 'Anel da meia-maré', d: 'Cada inimigo vencido devolve um pouco de vida.', suga: 6, v: 200 },
+  sinete: { t: 'anel', n: 'Sinete do rei', d: 'O brasão foi raspado com um prego. Força +2 e Saber +2.', forca: 2, saber: 2, v: 260 },
+  buzio: { t: 'colar', n: 'Búzio do afinador', d: 'Encoste no ouvido e escute a cidade cheia de gente. O braço recupera 15% mais rápido.', rec: .15, v: 170 },
   dente: { t: 'colar', n: 'Dente de moreia', d: 'Pendurado num cordão. Golpes ferem 10% a mais.', dano: .10, v: 120 },
   lagrima: { t: 'colar', n: 'Lágrima da regente', d: 'Uma gota que não seca. Feitiços ferem e curam 15% a mais.', mag: .15, v: 160 },
   figa: { t: 'colar', n: 'Figa do contramestre', d: 'Os mortos deixam mais luas para quem a usa.', sorte: .5, v: 75 },
@@ -49,6 +53,8 @@ export const ITENS = {
   ressaca: { t: 'magia', n: 'Ressaca', d: 'O chão vira onda. Fere e empurra tudo em volta.', custo: 24, cor: [.5, .8, 1], v: 0 },
   lume: { t: 'magia', n: 'Lume', d: 'Uma brasa fria que acompanha você por um minuto e meio. Perto de parede falsa, ela treme e muda de cor.', custo: 8, cor: [1, .85, .5], v: 55 },
   geada: { t: 'magia', n: 'Sal branco', d: 'Lança de sal que atravessa quem estiver na frente e deixa todos lentos.', custo: 28, cor: [.9, .95, 1], v: 170 },
+  guelra: { t: 'poder', n: 'Guelra de coral', d: 'Um colar vivo que se prende ao pescoço. Você respira debaixo d’água, e o fundo deixa de ser parede. Segure o botão de subir para nadar.' },
+  salto: { t: 'poder', n: 'Salto da maré', d: 'O mar puxa e depois empurra. Agora ele empurra você: um impulso para o alto, sempre que quiser.' },
   chave: { t: 'chave', n: 'Chave do carcereiro', d: 'Bronze verde, do tamanho de um palmo. Abre a porta grande do átrio e as celas da guarda.' },
   contas: { t: 'chave', n: 'Livro de contas', d: 'Capa de couro de arraia. As últimas páginas só repetem a mesma dívida.' },
   martelo: { t: 'chave', n: 'Martelo de Tomé', d: 'O cabo tem a marca de uma mão que não é a sua.' },
@@ -61,6 +67,9 @@ export const ITENS = {
   c_sinos: { t: 'carta', n: 'Aviso na porta', d: 'Por ordem da Regente, quem ouvir o sino para onde está.\n\nQuem ouvir duas vezes ajoelha.\n\nQuem ouvir três vezes já não precisa obedecer a mais nada.' },
   c_canal: { t: 'carta', n: 'Bilhete molhado', d: 'Não ande rente ao canal. Elas sentem o passo pela pedra.\n\nSe a água ferver, dê dois passos para trás e espere a cabeça sair. Fora da água elas são só peixe.' },
   c_valvula: { t: 'carta', n: 'Nota do cisterneiro', d: 'A capela fecha com o peso da água. São duas rodas: uma na cisterna, outra na casa dos livros, atrás da estante que não encosta na parede.\n\nGiradas as duas, a grade sobe sozinha.\n\nPediram que eu jogasse as rodas no canal. Não joguei. Alguém um dia vai precisar entrar.' },
+  c_fundo: { t: 'carta', n: 'Lousa do vigia', d: 'Quando a água subiu, o bairro de baixo não quis sair.\n\nA Regente mandou coral vivo para quem ficasse, e eles aprenderam a respirar. Acenderam as janelas de novo, embaixo d’água.\n\nNinguém contou para eles que era só por uma noite.' },
+  c_afinador: { t: 'carta', n: 'Caderno do afinador', d: 'Do telhado dá para ver a torre do rei. A janela mais alta continua acesa, e a luz se mexe.\n\nEle não morreu com a cidade. Trancou a porta por dentro e jogou a chave para cima, não para baixo.\n\nQuem quiser falar com ele vai ter que subir.' },
+  c_vigia: { t: 'carta', n: 'Partitura da capela', d: 'Três toques param a cidade.\n\nDois toques, ela ajoelha.\n\nUm toque só, tão baixo que ninguém ouve, e o mar abaixa mais um palmo. Nunca me deixaram tocar esse.' },
   c_regente: { t: 'carta', n: 'Última ata da Regente', d: 'O rei assinou a troca e escondeu o rosto. Fiquei eu para explicar às pessoas.\n\nMandei fundir todos os sinos em um só e coloquei na cabeça, para não ouvir quando elas chamassem.\n\nAinda ouço. Agora só ouço.' } };
 export const NIVEIS_DOM = [12, 32, 65, 110, 170], MELHORA = [[1, 40], [2, 80], [3, 140], [4, 220], [5, 340, 1]]; // escamas, luas, pérola
 export const TIPOS = { corte: 'corte', ponta: 'ponta', peso: 'pancada' };
@@ -83,4 +92,6 @@ export const NOTAS = [
   { id: 'chegada', n: 'A fortaleza acesa', tx: S => S.fim2 ? 'A Regente calou. O mar já faz barulho lá fora, e a cidade ficou para trás com as janelas acesas.' : S.fim ? 'A comporta abriu. A cidade está lá embaixo, com um sino que não para de tocar.' : S.chefe ? 'O Guardião caiu e a comporta subiu. Há uma varanda do outro lado.' : S.porta ? 'A porta grande está aberta. Do outro lado, alguma coisa segura o mar.' : S.itens.chave ? 'Tenho a chave do carcereiro. Ela tem o desenho de duas portas.' : 'Acordei numa praia que não devia existir. Tem luz lá em cima.' },
   { id: 'tome', n: 'O ferreiro preso', quando: S => S.gente.tome || S.itens.c_guarda, feito: S => S.mart, tx: S => S.mart ? 'Tomé está com o martelo dele de volta. Pode levar uma arma até o quinto ponto.' : S.itens.martelo ? 'Achei o martelo de Tomé na cisterna. Preciso levar para ele no largo.' : S.solto ? 'Tomé voltou para a forja, na Cidade Baixa. O martelo dele ficou na cisterna.' : 'Tem um homem vivo na primeira cela da guarda. A chave deve ser a do carcereiro.' },
   { id: 'mirra', n: 'O livro de Mirra', quando: S => S.gente.mirra2, feito: S => S.livro, tx: S => S.livro ? 'Devolvi o livro de contas. Mirra agora vende tudo o que tem.' : S.itens.contas ? 'Achei o livro de capa de arraia. Preciso levar para Mirra no largo.' : 'Mirra procura um livro com capa de couro de arraia, em algum lugar da cidade.' },
+  { id: 'poco', n: 'O poço do canal', quando: S => S.poco || S.itens.guelra, feito: S => S.itens.salto, tx: S => S.itens.salto ? 'Voltei do bairro afundado com o Salto da maré.' : S.itens.guelra ? 'Com a guelra de coral posso descer pelo poço no meio do canal da Rua dos Sinos.' : 'No meio do canal há um poço que desce no escuro. Sem ar, não chego ao fundo.' },
+  { id: 'alto', n: 'Lugares altos', quando: S => S.itens.salto, feito: S => ['alto1', 'alto2', 'alto3', 'alto4', 'alto5', 'alto6'].every(k => S.pegos[k]), tx: S => `Com o salto alcanço o que antes só via de baixo: sacadas, muros, pedras altas na praia. ${['alto1', 'alto2', 'alto3', 'alto4', 'alto5', 'alto6'].filter(k => S.pegos[k]).length} de 6 guardados encontrados.` },
   { id: 'rodas', n: 'As duas rodas', quando: S => S.fim, feito: S => S.roda1 && S.roda2, tx: S => S.roda1 && S.roda2 ? 'As duas rodas giraram. A grade da capela está aberta.' : S.roda1 || S.roda2 ? `Uma roda já girou. Falta a ${S.roda1 ? 'da casa dos livros' : 'da cisterna'}.` : S.itens.c_valvula ? 'A capela abre com duas rodas: uma na cisterna, outra na casa dos livros.' : 'A capela no largo está fechada por uma grade. Alguém deve saber como abrir.' } ];

@@ -50,3 +50,4 @@ html.mouse .bt:not(.p){display:none}html.mouse #b_curar{display:grid;right:var(-
 @media(max-width:700px){.corpo.tres{grid-template-columns:38% 0 1fr;gap:0 12px}.corpo.tres .vit{display:none}.corpo.dois{grid-template-columns:52% 1fr}}
 .achou .faz.outro{background:#070d0ecc;color:var(--osso);border:1px solid #8b8a74;font-weight:500}
 .menu .li em,.menu .li.esp span,.atr p,.num dt,.fim,.nada{color:#bdb594}.menu nav button{color:#a9a285}
+#b_pular{right:calc(var(--r) + 206px);bottom:calc(var(--b) + 26px);width:56px;height:56px;border-color:#7fc9d8aa}
