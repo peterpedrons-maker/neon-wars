@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Corpos (base CC0 do MakeHuman) reduzidos a ~1000 triângulos com textura 128 assada: afogado, guardião, velho e as mãos do jogador.
+uso: gente.py <makehuman/data> <pasta skins> <texturas> <saida int>  -> gente.npz + camadas em tex.npz"""
+import sys, json, re, numpy as np
+from PIL import Image
+from scipy.spatial import cKDTree
+from malha import *
+MH, SK, TX, OUT = sys.argv[1:5]
+V0 = []; UV0 = []; FB = []; g = None
+for l in open(MH + '/3dobjs/base.obj'):
+    p = l.split()
+    if not p: continue
+    if p[0] == 'v': V0.append([float(x) for x in p[1:4]])
+    elif p[0] == 'vt': UV0.append([float(x) for x in p[1:3]])
+    elif p[0] == 'g': g = p[1]
+    elif p[0] == 'f' and g == 'body': FB.append([[int(y) - 1 for y in x.split('/')[:2]] for x in p[1:]])
+V0 = np.array(V0); UV0 = np.array(UV0); FB = np.array(FB); NV = len(V0)
+def tg(f, k=1.):
+    D = np.zeros_like(V0)
+    for l in open(f'{MH}/targets/{f}.target'):
+        if l[0] not in '#\n': p = l.split(); D[int(p[0])] = [float(x) for x in p[1:4]]
+    return D * k
+sk = json.load(open(MH + '/rigs/default.mhskel')); wj = json.load(open(MH + '/rigs/default_weights.mhw'))['weights']
+B = ['hips', 'spine', 'chest', 'neck', 'head', 'clavL', 'armL', 'foreL', 'handL', 'clavR', 'armR', 'foreR', 'handR', 'thighL', 'calfL', 'footL', 'thighR', 'calfR', 'footR']; ib = B.index
+PAR = [-1, 0, 1, 2, 3, 2, 5, 6, 7, 2, 9, 10, 11, 0, 13, 14, 0, 16, 17]
+HEAD = dict(hips='spine05', spine='spine04', chest='spine02', neck='neck01', head='head', clav='clavicle', arm='upperarm01', fore='lowerarm01', hand='wrist', thigh='upperleg01', calf='lowerleg01', foot='foot')
+def red(b):
+    s = b[-1] if b[-2:] in ('.L', '.R') else ''; n = b[:-2] if s else b
+    for k, r in [('root|pelvis|spine05', 'hips'), ('spine04|spine03', 'spine'), ('spine02|spine01|breast', 'chest'), ('neck', 'neck'), ('clavicle|shoulder', 'clav'), ('upperarm', 'arm'), ('lowerarm', 'fore'), ('wrist|metacarpal|finger', 'hand'), ('upperleg', 'thigh'), ('lowerleg', 'calf'), ('foot|toe', 'foot')]:
+        if re.match(k, n): return ib(r + (s if r in ('clav', 'arm', 'fore', 'hand', 'thigh', 'calf', 'foot') else ''))
+    return 4
+W0 = np.zeros((NV, len(B)))
+for b, L in wj.items():
+    a = np.array(L)
+    if len(a): W0[a[:, 0].astype(int), red(b)] += a[:, 1]
+W0 /= np.maximum(W0.sum(1, keepdims=True), 1e-6)
+J = lambda P, b, e='head': P[sk['joints'][sk['bones'][b][e]]].mean(0)
+def ossos(P): return np.array([J(P, HEAD[b.rstrip('LR') if b[-1] in 'LR' else b] + (('.' + b[-1]) if b[-1] in 'LR' else '')) for b in B])
+def rot(ax, a): ax = ax / np.linalg.norm(ax); K = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]]); return np.eye(3) + np.sin(a) * K + (1 - np.cos(a)) * K @ K
+FECHA = ((2, (52, 72, 48)), (3, (60, 76, 50)), (4, (66, 78, 50)), (5, (70, 78, 50)), (1, (22, 30, 34)))
+GARRA = ((2, (14, 34, 30)), (3, (22, 38, 34)), (4, (28, 44, 36)), (5, (30, 48, 40)), (1, (6, 14, 22)))
+def mao(P, s, dedos):
+    P0 = P.copy(); P = P.copy(); j = lambda b, e='head': J(P0, f'{b}.{s}', e); w0 = j('metacarpal2'); across = j('finger2-1') - j('finger5-1'); along = j('finger3-1') - w0; palm = np.cross(along, across) * (1 if s == 'L' else -1)
+    for f, ang in dedos:
+        M = np.eye(4); 
+        for k in range(3):
+            b = f'finger{f}-{k + 1}'; h = j(b); d = j(b, 'tail') - h; ax = np.cross(d, palm if f > 1 else palm * .25 - across); R = rot(ax, np.radians(ang[k])); T = np.eye(4); T[:3, :3] = R; T[:3, 3] = h - R @ h; M = M @ T; a = np.array(wj[f'{b}.{s}']); i = a[:, 0].astype(int); P[i] += a[:, 1:2] * ((P0[i] @ M[:3, :3].T + M[:3, 3]) - P0[i])
+    return P
+def punho(P, s): # onde o cabo passa: centro e eixo (do mínimo ao indicador), e o lado da palma
+    a = np.mean([J(P, f'finger{f}-1.{s}') for f in (2, 3, 4, 5)], 0); b = np.mean([J(P, f'finger{f}-3.{s}') for f in (2, 3, 4, 5)], 0); c = (a + b) / 2; e = J(P, f'finger2-1.{s}') - J(P, f'finger5-1.{s}'); return c, e / np.linalg.norm(e)
+def nrm(P, Q): n = np.zeros_like(P); fn = np.cross(P[Q[:, 2]] - P[Q[:, 0]], P[Q[:, 3]] - P[Q[:, 1]]); [np.add.at(n, Q[:, i], fn) for i in range(4)]; return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+def ruido(P, f, seed=1):
+    r = np.random.default_rng(seed); o = 0
+    for k in range(7): d = r.normal(size=3); d /= np.linalg.norm(d); o = o + np.sin(P @ d * f * r.uniform(.6, 1.7) + r.uniform(0, 6.28))
+    return o / 7
+tex = lambda n: np.asarray(Image.open(f'{TX}/{n}/d.jpg').convert('RGB').resize((512, 512), Image.LANCZOS), np.float32) / 255
+def tri3(im, p, n, e): # foto projetada pelos três lados
+    k = np.abs(n).argmax(1); a = np.where(k == 0, p[:, 2], p[:, 0]); b = np.where(k == 1, p[:, 2], p[:, 1]); h = im.shape[0]; return im[(np.floor(-b * e % 1 * h).astype(int)) % h, (np.floor(a * e % 1 * h).astype(int)) % h]
+Q3 = FB[:, :, 0]; T3 = FB[:, :, 1]
+class Corpo:
+    def __init__(s, P): s.P = P; s.y0 = P[:13380, 1].min(); s.P = (P - [0, s.y0, 0]) / 10; s.R = ossos(s.P); s.N = nrm(s.P, Q3); s.L = []
+    def lado(s): # 0 no ombro/quadril .. 1 punho/tornozelo
+        X = s.P * 1.; X[:, 0] = np.abs(X[:, 0]); r = lambda b: s.R[ib(b)]
+        def al(a, b, c): l1, l2 = np.linalg.norm(b - a), np.linalg.norm(c - b); t1 = (X - a) @ (b - a) / l1; t2 = (X - b) @ (c - b) / l2; return np.where(t2 > 0, l1 + t2, np.minimum(t1, l1)) / (l1 + l2)
+        return al(r('armL'), r('foreL'), r('handL')), al(r('thighL'), r('calfL'), r('footL')), W0[:, [6, 7, 8, 10, 11, 12]].sum(1), W0[:, 13:19].sum(1)
+    def casca(s, sel, d, cor, tri, liso=0, extra=None):
+        """camada de roupa/armadura: corpo empurrado para fora na região sel (vértices)"""
+        f = Q3[sel[Q3].all(1)]; X = s.P + s.N * (d if np.isscalar(d) else d[:, None])
+        for _ in range(liso):
+            A = np.zeros_like(X); c = np.zeros(NV)
+            for i in range(4): a, b = f[:, i], f[:, (i + 1) % 4]; np.add.at(A, a, X[b]); np.add.at(A, b, X[a]); np.add.at(c, a, 1); np.add.at(c, b, 1)
+            k = c > 0; X[k] = X[k] * .4 + (A[k] / c[k][:, None]) * .6
+        if extra is not None: X = extra(X)
+        s.L.append((X, np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]), W0, cor, tri, None))
+    def pele(s, sel, im, cor, tri):
+        m = sel[Q3].all(1); f, t = Q3[m], T3[m]; k = np.unique(np.stack([f.ravel(), t.ravel()], 1), axis=0, return_inverse=True); q = k[1].reshape(-1, 4); s.L.append((s.P[k[0][:, 0]], np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]), W0[k[0][:, 0]], cor, tri, (UV0[k[0][:, 1]], im)))
+    def peca(s, V, F, osso, cor, tri): W = np.zeros((len(V), len(B))); W[:, ib(osso)] = 1; s.L.append((np.asarray(V, float), np.asarray(F, int), W, cor, tri, None))
+    def fecha(s, nome, con=1.15, sat=1., cor=(1, 1, 1), Rz=128, pag=1):
+        VV, FF, WW, PP, CC, NN = [], [], [], [], [], []; o = 0
+        for V, F, W, cf, tri, uv in s.L:
+            u, i = np.unique(F, return_inverse=True); V, W, F = V[u], W[u], i.reshape(-1, 3); im = np.zeros((2, 2, 3), np.float32) if uv is None else uv[1]; t = np.zeros((len(V), 2)) if uv is None else np.stack([uv[0][u, 0], 1 - uv[0][u, 1]], 1)
+            p, n, c = pontos([(V, t, F, im)], 130000); c = cf(p, n, c); lz = np.clip(.82 + .28 * n[:, 1], .55, 1.12)[:, None]; v2, f2 = reduz([(V, t, F, im)], tri, 6) if len(F) > tri else (V, F); w2 = W[cKDTree(V).query(v2, k=3)[1]].mean(1)
+            VV.append(v2); FF.append(f2 + o); WW.append(w2); o += len(v2); PP.append(p); CC.append(np.clip(c * lz, 0, 1)); 
+        V, F, W, P, C = np.concatenate(VV), np.concatenate(FF), np.concatenate(WW), np.concatenate(PP), np.concatenate(CC); vm, I, U, PG = desdobra(V, F, Rz, pag); T = nivel(assa(V[vm], I, U, PG, pag, P, C, Rz), con, sat, cor)
+        W = W[vm]; i = np.argsort(-W, 1)[:, :2]; w = np.take_along_axis(W, i, 1); w /= w.sum(1, keepdims=True)
+        SAI.update({nome + '.v': V[vm], nome + '.f': I, nome + '.u': U, nome + '.p': PG, nome + '.i': i, nome + '.w': w, nome + '.r': s.R}); TEX.update({nome if pag == 1 else f'{nome}{k}': paleta(t, 60) for k, t in enumerate(T)}); print(nome, len(I), 'tri', len(vm), 'vert', np.round(np.ptp(V, axis=0), 2), flush=True)
+SAI = {}; TEX = {}
+def torno(perfil, n=12, a0=0, a1=2 * np.pi, ex=1., ez=1.): # sólido de revolução em volta de y
+    p = np.array(perfil, float); m = len(p); an = np.linspace(a0, a1, n + 1); V = np.array([[r * np.sin(a) * ex, y, r * np.cos(a) * ez] for a in an for r, y in p]); F = []
+    for i in range(n):
+        for j in range(m - 1): a, b, c, d = i * m + j, (i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1; F += [[a, b, c], [a, c, d]]
+    return V, np.array(F)
+def sub(V, F, k=2): # afina a malha para a cor assar bem
+    for _ in range(k):
+        E = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1); u, i = np.unique(E, axis=0, return_inverse=True); i = i.ravel().reshape(3, -1) + len(V); V = np.concatenate([V, V[u].mean(1)]); F = np.concatenate([np.stack([F[:, 0], i[0], i[2]], 1), np.stack([F[:, 1], i[1], i[0]], 1), np.stack([F[:, 2], i[2], i[1]], 1), i.T])
+    return V, F
+pele_m = np.asarray(Image.open(f'{SK}/middleage_caucasian_male/textures/middleage_lightskinned_male_diffuse.png').convert('RGB').resize((1024, 1024), Image.LANCZOS), np.float32) / 255
+ferr, limo, plan, coral, bron, rocha = tex('rusty_metal_04'), tex('mossy_rock'), tex('dark_wooden_planks'), tex('coral_fort_wall_02'), tex('green_metal_rust'), tex('rock_boulder_dry')
+pano = tex('medieval_wall_02')
+corpo_mask = np.zeros(NV, bool); corpo_mask[np.unique(Q3)] = True
+mix = lambda a, b, t: a * (1 - t[:, None]) + b * t[:, None]; lim = lambda x: np.clip(x, 0, 1)
+# ================================================================== afogado: marujo magro, inchado de sal, com couraça enferrujada
+P = V0 + tg('macrodetails/caucasian-male-old') + tg('macrodetails/universal-male-old-minmuscle-minweight', .9) + tg('head/head-fat-decr', .9) + tg('head/head-invertedtriangular', .5) + tg('head/head-age-incr', .6)
+P = mao(mao(P, 'R', FECHA), 'L', GARRA); c = Corpo(P); br, pn, eb, ep = c.lado(); y = c.P[:, 1]; cint = c.R[ib('spine')][1]; X = c.P; cab = W0[:, 3] + W0[:, 4]
+rasgo = ruido(X, 34, 4) * .10; cal = (ep > .25) & (pn < .66 + rasgo) | ((y < cint + .02) & (y > c.R[ib('thighL')][1] - .02) & (eb < .1)); tor = (y > cint - .06) & (eb < .3) & (cab < .35) & (ep < .2)
+olho = np.stack([c.R[ib('head')] + [.031 * s, .078, .085] for s in (1, -1)]); olho[:, :] = [J(c.P, f'eye.{s}') for s in 'LR']
+def cor_pele(p, n, q):
+    g = q.mean(1, keepdims=True); a = (g * .62 + q * .38) * [.70, .86, .76] * 1.02; z = ruido(p, 26, 2); a = mix(a, a * [.45, .62, .52], lim(z * 2.4 - .2) * .8); a = mix(a, tri3(limo, p, n, 2.2) * [.7, .9, .8], lim(ruido(p, 17, 9) * 3 - 1.1) * .8); d = np.min(np.linalg.norm(p[:, None] - olho[None], axis=2), 1); a = mix(a, a * .05, lim(2.0 - d / .019)); r = np.abs(np.sin(p[:, 1] * 105 + np.abs(p[:, 0]) * 30)); to = (np.abs(p[:, 0]) < .16) & (p[:, 1] > cint) & (p[:, 1] < c.R[ib('neck')][1] - .06) & (p[:, 2] > 0); a = a * lim(.80 + .55 * ruido(p, 70, 12) + .35 * ruido(p, 130, 13) + .0)[:, None]; a = mix(a, tri3(coral, p, n, 7) * [.8, .82, .74], lim(ruido(p, 12, 44) * 5 - 2.0) * (p[:, 1] > cint)); ve = np.abs(ruido(p, 42, 15)); a = mix(a, a * [.42, .55, .60], lim(1 - ve * 14) * .75); return mix(a, a * .42, lim(1 - r * 2.5) * to)
+c.pele(corpo_mask & ~(cal & (pn < .55)) & ~(tor & (y < c.R[ib('neck')][1] - .10)), pele_m, cor_pele, 620)
+c.casca(cal, .016 + .01 * lim(pn), lambda p, n, q: tri3(pano, p, n, 3.) * np.array([.62, .66, .74]) * lim(1.05 + ruido(p, 40, 3) * .5)[:, None], 190, 2, lambda X_: X_ + c.N * (ruido(X, 30, 6) * .012)[:, None])
+c.casca(tor & (y > cint + rasgo * .4) & (y < c.R[ib('neck')][1] + .0), .024, lambda p, n, q: mix(tri3(ferr, p, n, 2.6) * [.95, .92, .9], tri3(limo, p, n, 3.) * .8, lim(ruido(p, 14, 5) * 3 - .7)) * lim(1.1 - .7 * (np.abs((p[:, 1] * 9) % 1 - .5) < .05))[:, None], 170, 3)
+ce, cx = punho(c.P, 'R'); SAI['afogado.g'] = np.array([ce, cx]); c.fecha('afogado', 1.45, .8, (.86, .92, .88))
+# ================================================================== guardião da comporta: enorme, placas de bronze comidas de craca
+P = V0 + tg('macrodetails/caucasian-male-old') + tg('macrodetails/universal-male-young-maxmuscle-maxweight', .75) + tg('macrodetails/universal-male-young-maxmuscle-averageweight', .25); P = mao(mao(P, 'R', FECHA), 'L', FECHA); c = Corpo(P); br, pn, eb, ep = c.lado(); y = c.P[:, 1]; X = c.P; cint = c.R[ib('spine')][1]; cab = W0[:, 3] + W0[:, 4]; neck = c.R[ib('neck')][1]
+def bronze(k=1., e=2.):
+    def f(p, n, q):
+        v = ruido(p * [1, .35, 1], 30, 21); z = ruido(p, 9, 22); a = np.array([.36, .52, .47])[None] * lim(.72 + .5 * ruido(p, 55, 23) + .3 * ruido(p, 120, 24))[:, None]; a = mix(a, np.array([.36, .25, .13])[None] * lim(.8 + .7 * ruido(p, 38, 25))[:, None], lim(z * 3.4 + .35)); a = mix(a, a * .28, lim(v * 3.2 - .9)); a = mix(a, np.array([.62, .84, .74])[None] * np.ones_like(a), lim(ruido(p * [1, .5, 1], 24, 26) * 4 - 2.1)); a = mix(a, tri3(coral, p, n, 4.5) * [1.0, 1.0, .9], lim(ruido(p, 10, 33) * 5 - 1.7)); return a * k
+    return f
+c.pele(corpo_mask & ((eb > .5) & (br > .42) & (br < .86) | (cab > .5)), pele_m, lambda p, n, q: (q.mean(1, keepdims=True) * [.46, .58, .56]) * lim(1 + ruido(p, 24, 2) * .5)[:, None], 260)
+c.casca((ep > .3) & (pn < .62) | ((y < cint + .02) & (eb < .1) & (ep > .02)), .03, lambda p, n, q: tri3(pano, p, n, 3) * [.42, .46, .52] * lim(.7 + .6 * (np.sin(p[:, 0] * 240) * np.sin(p[:, 1] * 240) > 0))[:, None], 200, 2)
+c.casca((y > cint - .10) & (eb < .35) & (cab < .3) & (ep < .3), .055, lambda p, n, q: bronze(1.)(p, n, q) * lim(1.1 - .75 * (np.abs((p[:, 1] * 6.2) % 1 - .5) < .045) - .5 * (np.abs(p[:, 0]) < .012))[:, None], 330, 4)
+c.casca((eb > .5) & (br > .62) & (br < .97), .032, bronze(.95, 3), 110, 2); c.casca((ep > .8) & (pn > .55), .034, bronze(.85, 3), 260, 2); c.casca(corpo_mask & (W0[:, 8] + W0[:, 12] > .6), .012, lambda p, n, q: tri3(ferr, p, n, 4) * [.5, .55, .6], 240, 0)
+for s in (1, -1): # ombreiras: calotas em camadas com pontas de craca
+    o = c.R[ib('armL' if s > 0 else 'armR')] + [s * .045, .055, .0]
+    for k, (r, h, dy) in enumerate(((.215, .15, .02), (.235, .12, -.055), (.225, .10, -.125))): V, F = sub(*torno([(r, -.06), (r * .97, 0), (r * .8, h * .6), (r * .45, h * .92), (.0, h)], 10), 2); V = V @ rot(np.array([0, 0, 1.]), -s * (.5 + .22 * k)).T + o + [s * .035 * k, dy, 0]; V += (ruido(V, 60, 5 + k) * .008)[:, None] * [1, 1, 1]; c.peca(V, F, 'armL' if s > 0 else 'armR', bronze(1.05 - .1 * k, 2.5), 60)
+    for (a, b, h) in ((.0, .2, .15), (.10, -.9, .12), (.10, 1.4, .13), (.16, .1, .11), (.15, 2.6, .10)): V, F = sub(*torno([(.034, -.02), (.024, h * .5), (.0, h)], 5), 2); V = V @ rot(np.array([0, 0, 1.]), -s * (.35 + a * 4)).T + o + [s * a, .15 - a * .5, np.sin(b) * .11]; c.peca(V, F, 'armL' if s > 0 else 'armR', lambda p, n, q: tri3(coral, p, n, 4) * [1.05, 1.05, .95], 10)
+# elmo de escafandro: domo com grade, coleira e chama fria lá dentro
+h = c.R[ib('head')] + [0, .085, .022]
+gr = lambda p, n, q: bronze(1.05, 3)(p, n, q)
+V, F = sub(*torno([(.205, -.21), (.17, -.155), (.150, -.13), (.158, -.05), (.160, .03), (.146, .10), (.10, .155), (.04, .178), (0, .18)], 14, ex=.98, ez=1.08), 2)
+def viseira(p, n, q):
+    a = gr(p, n, q); x, yy, z = (p - h).T; v = (z > .06) & (np.abs(x) < .098) & (yy > -.085) & (yy < .055); b = v & (np.abs((x / .042) % 1 - .5) > .19); bd = (z > .05) & (np.abs(x) < .118) & (yy > -.105) & (yy < .075) & ~v; a[bd] *= 1.35; a[b] = [.03, .05, .06]; k = v & ~b; a[k] = a[k] * .9; e = np.minimum(np.hypot(x - .042, yy + .005), np.hypot(x + .042, yy + .005)); f = b & (e < .03); a[f] = [.70, 1.25, 1.1]; return a
+c.peca(V + h, F, 'head', viseira, 190)
+for k in range(7): a = (k - 3) * .30; V, F = sub(*torno([(.022, 0), (.016, .06), (0, .13 - abs(k - 3) * .016)], 5), 2); V = V @ rot(np.array([0, 0, 1.]), -a).T + h + [np.sin(a) * .135, np.cos(a) * .160, -.01 - .02 * abs(a)]; c.peca(V, F, 'head', lambda p, n, q: tri3(coral, p, n, 4) * [1.05, 1., .9], 10)
+SAI['guardiao.g'] = np.array(punho(c.P, 'R')); SAI['guardiao.h'] = np.array(punho(c.P, 'L')); c.fecha('guardiao', 1.4, 1., pag=2)
+# ================================================================== o velho: pescador cego de manto
+P = V0 + tg('macrodetails/caucasian-male-old') + tg('macrodetails/universal-male-old-averagemuscle-minweight') + tg('head/head-age-incr', .8) + tg('head/head-invertedtriangular', .3); P = mao(mao(P, 'R', GARRA), 'L', GARRA); c = Corpo(P); br, pn, eb, ep = c.lado(); y = c.P[:, 1]; X = c.P; cint = c.R[ib('spine')][1]; cab = W0[:, 4]; hd = c.R[ib('head')]; olho = np.stack([J(c.P, f'eye.{s}') for s in 'LR'])
+velha = np.asarray(Image.open(f'{SK}/old_asian_male/textures/old_lightskinned_male_diffuse2.png').convert('RGB').resize((1024, 1024), Image.LANCZOS), np.float32) / 255
+face = (cab > .4) & (X[:, 2] > hd[2] - .02); barba = face & (y < olho[0, 1] - .062) & (X[:, 2] > hd[2] + .0)
+manto = lambda p, n, q: tri3(pano, p, n, 2.6) * np.array([.62, .60, .66]) * lim(1. + ruido(p * [3, .6, 3], 14, 8) * .7)[:, None]
+def rosto(p, n, q): d = np.min(np.linalg.norm(p[:, None] - olho[None], axis=2), 1); return mix(mix(q * .92, q * .5, lim(2 - d / .016) * .5), np.array([.80, .84, .84]) * np.ones_like(q), lim(1.25 - d / .0125) * (p[:, 2] > olho[0, 2]))
+c.pele(corpo_mask & ((cab > .3) & (X[:, 2] > hd[2] - .05) | (W0[:, 8] + W0[:, 12] > .55) | (W0[:, 15] + W0[:, 18] > .6) | (pn > .9) & (ep > .5)), velha, rosto, 420)
+c.casca(barba, .012, lambda p, n, q: np.array([.74, .73, .69]) * lim(.8 + .5 * np.sin(p[:, 0] * 420 + np.sin(p[:, 1] * 60) * 2))[:, None], 60, 1, lambda Z: Z + (lim((olho[0, 1] - .07 - y) / .06) * .05)[:, None] * [0, -1.7, .55])
+c.casca(corpo_mask & (eb < 2) & (br < .9) & (cab < .2) & (pn < .85) & (W0[:, 8] + W0[:, 12] < .3), .030 + .02 * lim(pn) + .018 * lim(br) * (eb > .4), manto, 300, 6)
+c.casca((W0[:, 3] + cab > .35) & (X[:, 2] < hd[2] + .035) & (y > hd[1] - .09), .034, manto, 130, 5)
+c.fecha('velho', 1.15, .95)
+# ================================================================== mãos do jogador (antebraço + mão), origem no punho, dedos para -z
+P = V0 + tg('macrodetails/caucasian-male-young') + tg('macrodetails/universal-male-young-averagemuscle-averageweight', .6) + tg('macrodetails/universal-male-young-maxmuscle-averageweight', .4)
+for nome, s, dedos in (('mao_d', 'R', FECHA), ('mao_e', 'L', ((2, (4, 16, 14)), (3, (8, 20, 16)), (4, (13, 24, 20)), (5, (16, 28, 22)), (1, (-4, 6, 10))))):
+    c = Corpo(mao(P, s, dedos)); br, pn, eb, ep = c.lado(); lad = (c.P[:, 0] > 0) == (s == 'L'); m = corpo_mask & lad & (eb > .5)
+    c.pele(m & (br > .80), pele_m, lambda p, n, q: q * [.96, .92, .9] * lim(1 + ruido(p, 60, 4) * .22)[:, None], 330)
+    pu = c.R[ib('hand' + s)]; el = c.R[ib('fore' + s)]; e = (pu - el) / np.linalg.norm(pu - el)
+    c.casca(m & (br > .56) & (br < .955), .010, lambda p, n, q: (lambda t: np.where(((t > .955) | (np.abs(t - .80) < .02))[:, None], np.array([.30, .21, .13]) * .8, tri3(plan, p, n, 5) * [1.05, .82, .62] * lim(1.05 - .6 * (np.abs((t * 14) % 1 - .5) < .06))[:, None]))((np.linalg.norm(p - el, axis=1) / np.linalg.norm(pu - el)) * .5 + .5), 90, 2)
+    c.casca(m & (br > .30) & (br < .72), .021, lambda p, n, q: tri3(pano, p, n, 4) * [.70, .62, .55] * lim(1 + ruido(p, 50, 8) * .4)[:, None], 70, 3, lambda Z: Z + c.N * (ruido(c.P, 45, 6) * .006)[:, None])
+    # base: z = para o cotovelo, y = costas da mão
+    kn = J(c.P, f'finger3-1.{s}'); k = np.mean([J(c.P, f'finger{f}-1.{s}') for f in (2, 5)], 0); ac = J(c.P, f'finger2-1.{s}') - J(c.P, f'finger5-1.{s}'); z = -e; yv = np.cross(ac, e) * (-1 if s == 'L' else 1); yv -= z * (yv @ z); yv /= -np.linalg.norm(yv); M = np.stack([np.cross(yv, z), yv, z]); ce, cx = punho(c.P, s); SAI[nome + '.g'] = np.array([(ce - pu) @ M.T, cx @ M.T]); 
+    c.fecha(nome, 1.15, .95); SAI[nome + '.v'] = (SAI[nome + '.v'] - pu) @ M.T; print(np.round(SAI[nome + '.g'], 3), np.round(SAI[nome + '.v'].min(0), 2), np.round(SAI[nome + '.v'].max(0), 2))
+np.savez(f'{OUT}/gente.npz', **SAI); a = dict(np.load(f'{OUT}/tex.npz')); a.update(TEX); np.savez(f'{OUT}/tex.npz', **a)

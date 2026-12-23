@@ -1,50 +1,60 @@
 #!/usr/bin/env python3
-"""Sons da bike a partir de gravações CC0 (OpenGameArt), sem síntese: cascalho, areia, pancadas, vento, metal, torcida.
-Loops de rolagem = milhares de grãos curtos de passos em cascalho/areia sobrepostos. uso: python3 -I sons.py <pasta snd> <saida>"""
+"""Sons de VAZANTE a partir de gravações CC0 (OpenGameArt/Kenney), só recorte, mistura, tom e eco. uso: sons.py <pasta snd> <lendas audio_src> <lendas sfx> <saida>"""
 import sys, subprocess, numpy as np
-from scipy.signal import butter, sosfiltfilt, resample
-I, O = sys.argv[1:3]; SR = 32000; r = np.random.default_rng(4)
+from scipy.signal import butter, sosfiltfilt, resample, fftconvolve
+I, A, LS, O = sys.argv[1:5]; SR = 32000; r = np.random.default_rng(4)
 def le(f):
-    a = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{I}/{f}', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).astype(float); assert len(a) > 200, f; return a / (np.abs(a).max() + 1e-9)
-def filt(a, t, f): return sosfiltfilt(butter(3, f, t, fs=SR, output='sos'), a)
-def tom(a, k): return resample(a, max(8, int(len(a) / k)))   # k<1 = mais grave e lento
-def fade(a, i=.002, f=.05): a = a.copy(); n, m = int(i * SR), int(f * SR); a[:n] *= np.linspace(0, 1, n); a[-m:] *= np.linspace(1, 0, m) ** 1.5; return a
-def mix(n, *L):
+    f = f if f[0] == '/' else f'{I}/{f}'; a = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).astype(float); assert len(a) > 200, f; return a / (np.abs(a).max() + 1e-9)
+filt = lambda a, t, f: sosfiltfilt(butter(3, f, t, fs=SR, output='sos'), a); tom = lambda a, k: resample(a, max(8, int(len(a) / k)))
+def ap(a, l=.03): i = np.flatnonzero(np.abs(a) > l); return a[max(0, i[0] - 60):i[-1] + 400] if len(i) else a
+def fade(a, i=.003, f=.08): a = a.copy(); n, m = min(len(a) // 2, int(i * SR)), min(len(a) // 2, int(f * SR)); a[:n] *= np.linspace(0, 1, n); a[-m:] *= np.linspace(1, 0, m) ** 1.5; return a
+def cola(n, *L):
     s = np.zeros(int(n * SR))
     for t, a, g in L: i = int(t * SR); a = a[:max(0, len(s) - i)]; s[i:i + len(a)] += a * g
     return s
-def grava(n, a, pico=.9, loop=False, k=56):
-    a = np.tanh(a / (np.abs(a).max() + 1e-9) * 1.25) / np.tanh(1.25) * pico
-    if loop: e = int(.15 * SR); a = np.concatenate([a[-e:], a, a[:e]])   # toca de .15 a .15+dur
-    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', f'{k}k', f'{O}/{n}.mp3'], input=a.astype(np.float32).tobytes(), check=True); print(n, round(len(a) / SR, 2), 's rms', round(float(np.sqrt((a ** 2).mean())), 3))
-def graos(fontes, dur, dens, tam, k=(.8, 1.2), pot=.0):
-    """tapete contínuo: pedacinhos das gravações, sorteados onde há energia, em volta (loop sem emenda)"""
-    N = int(dur * SR); s = np.zeros(N); E = []
-    for a in fontes: b = 640; e = np.sqrt((a[:len(a) // b * b].reshape(-1, b) ** 2).mean(1)); E.append(np.flatnonzero(e > np.percentile(e, 62)) * b)
-    for _ in range(int(dur * dens)):
-        j = r.integers(len(fontes)); a = fontes[j]; q = r.uniform(*k); n = int(r.uniform(*tam) * SR); i = int(np.clip(E[j][r.integers(len(E[j]))] - n * q / 2, 0, max(0, len(a) - n * q - 2))); g = np.interp(np.arange(n) * q, np.arange(len(a) - i), a[i:]); g = g * np.hanning(n); m = np.sqrt((g ** 2).mean()); g = g / (m + 1e-4) * r.lognormal(0, .35 + pot); p = r.integers(N); s[(p + np.arange(n)) % N] += g
-    return s / np.sqrt((s ** 2).mean())
-casc, areia = le('grv/g.mp3'), le('are/s.mp3'); fo = [le('pas/x/leaves01.ogg'), le('pas/x/leaves02.ogg')]; pedr = [le(f'rpg/x/item_stone_0{i}.ogg') for i in (1, 2, 3, 4)] + [le(f'bfh/x/bfh1_rock_falling_0{i}.ogg') for i in (4, 7, 8)]; rol = le('lop/x/rolling.ogg'); pan = le('bfh/x/bfh1_hit_02.ogg')
-ticks = lambda d, n, v: sum((lambda s, a, p, g: (s.__setitem__((p + np.arange(len(a))) % len(s), s[(p + np.arange(len(a))) % len(s)] + a * g), s)[1])(np.zeros(int(d * SR)), fade(filt(pedr[r.integers(len(pedr))], 'high', 900)[:int(.09 * SR)], .001, .04), r.integers(int(d * SR)), r.lognormal(0, .6)) for _ in range(int(n * d))) * v
-gr = graos([rol, pan], 3, 26, (.12, .24), (.55, .8)); grava('rola_terra', filt(graos([areia, areia, *fo], 3, 95, (.04, .11), (.45, .75)), 'low', 2600) * .8 + filt(gr, 'low', 420) * .9 + ticks(3, 7, .35), .8, True)
-grava('rola_casc', filt(graos([casc], 3, 80, (.03, .09), (.7, 1.05), .2), 'high', 160) + filt(gr, 'low', 300) * .5 + ticks(3, 16, .7), .8, True)
-rasp = np.concatenate([le('scr/s1.ogg')[int(.35 * SR):int(.95 * SR)], le('scr/s2.ogg')[int(.4 * SR):int(1. * SR)]]); grava('derrapa', graos([casc, areia], 2.4, 190, (.02, .06), (.75, 1.15), .15) + filt(graos([rasp], 2.4, 40, (.10, .2), (.7, .9)), 'low', 1500) * .7 + ticks(2.4, 26, .7), .85, True)
-v = le('ven/v1.ogg'); x = int(.8 * SR); v = v[:len(v) // 1]; c = v[:-x].copy(); w = np.linspace(0, 1, x); c[:x] = c[:x] * np.sqrt(w) + v[-x:] * np.sqrt(1 - w); grava('vento', c + filt(graos([v], len(c) / SR, 14, (.3, .6), (1.4, 2.2)), 'high', 700) * np.sqrt((c ** 2).mean()) * .5, .85, True)
-cl = [filt(le('rpk/x/OGG/metalClick.ogg'), 'high', 1500), filt(le('rpk/x/OGG/metalLatch.ogg'), 'high', 1700)]; cl = [a[max(0, np.abs(a).argmax() - 40):][:int(.022 * SR)] for a in cl]; cl = [fade(a, .0006, .014) / np.abs(a).max() for a in cl]
-for n, h in (('catraca_0', 16), ('catraca_1', 40), ('catraca_2', 96)):
-    N = 2 * SR; s = np.zeros(N); q = 2 * h
-    for i in range(q): a = cl[0] * (.8 + .4 * (i % 3 == 0)) * r.uniform(.75, 1) + (tom(cl[1], 1.2)[:len(cl[0])] * .35 if i % 2 else 0) * 1. if i % 2 == 0 else cl[0] * r.uniform(.55, .8); s[(int(i * N / q + r.normal(0, 14)) + np.arange(len(a))) % N] += a
-    grava(n, s, .7, True, 64)
-cor = [le(f'rpg/x/chain_0{i}.ogg') for i in (1, 2, 3)]; grava('corrente', filt(graos(cor, 2, 34, (.03, .08), (1.1, 1.5)), 'high', 900), .6, True)
-H = lambda i: le(f'bfh/x/bfh1_hit_{i:02d}.ogg'); T = lambda i: le(f'thw/x/PCM/thwack-{i:02d}.wav'); g = lambda t, n: casc[int(t * SR):int((t + n) * SR)]; em = np.argsort([-np.sqrt((casc[i:i + 3200] ** 2).mean()) for i in range(0, len(casc) - 9600, 3200)])[:12] * .1
-for k in range(3): grava(f'pouso_{k}', mix(.7, (0, filt(tom(H(2), .8 + .1 * k), 'low', 500), .8), (0, filt(tom(T([3, 5, 8][k]), .75), 'low', 700), .6), (.012, fade(g(em[k], .32), .002, .2), .75), (.05, fade(tom(cor[k], 1.1)[:int(.25 * SR)], .002, .12), .13)))
-for k in range(2): grava(f'pousao_{k}', mix(1.1, (0, filt(tom(H(7), .6), 'low', 420), 1), (0, tom(T([5, 8][k]), .55), .8), (.01, fade(g(em[4 + k], .3), .002, .2), 1), (.03, fade(tom(pedr[4 + k], .8), .002, .1), .5), (.10, fade(g(em[7 + k], .3), .01, .25), .5), (.04, fade(tom(cor[k], .9), .002, .15), .22)))
-M = lambda i: le(f'bfh/x/bfh1_metal_falling_0{i}.ogg')
-for k in range(2): grava(f'queda_{k}', mix(2.2, (0, tom(H(7), .6), 1), (0, tom(T(8), .7), .7), (.02, tom(M(1 + k), .75), .5), (.10, fade(g(em[k], .3), .01, .2), .9), (.28, tom(H(2), .9), .8), (.30, tom(M(5 - k), .7), .32), (.34, fade(np.concatenate([g(em[2 + k], .3), g(em[6], .3), g(em[7], .3)]), .02, .6), .75), (.62, tom(H(6), .7), .4), (.80, tom(cor[k], .8), .25)))
-w = le('who/w.wav'); e = np.convolve(w ** 2, np.ones(3200) / 3200, 'same'); pk = int(e.argmax()); wh = lambda a, b: w[max(0, pk - int(a * SR)):pk + int(b * SR)]; env = lambda a, s=1.6: a * np.hanning(len(a)) ** s
-sw = [le(f'swi/x/swishes/swish-{i}.wav') for i in (4, 9, 7)]
-for k in range(3): grava(f'passa_{k}', env(filt(tom(wh(.35, .35), 1.25 + .18 * k), 'high', 220)) + 0, .8)
-grava('turbo', mix(1.3, (0, env(tom(wh(.6, .9), .85), .9), 1), (.02, env(tom(v[:int(1.2 * SR)], 1.5), .8), .7), (0, filt(tom(H(2), .6), 'low', 260), .55)))
-grava('salto', mix(.5, (0, filt(tom(H(2), 1.2), 'low', 600), .5), (0, fade(g(em[9], .18), .001, .14), .5), (.03, env(tom(le('rpk/x/OGG/cloth2.ogg'), .9)), .6), (.02, env(tom(wh(.2, .2), 1.2)), .5)))
-for k in range(2): grava(f'manobra_{k}', mix(.6, (0, env(tom(sw[k], .5), .8), .5), (0, env(tom(wh(.25, .25), 1. + .15 * k)), .8), (.06, tom(le(f'rpk/x/OGG/cloth{k + 3}.ogg'), 1), .5)))
-grava('ooo', le('ooo/o.ogg'), .8); grava('raspa', fade(np.concatenate([rasp]), .01, .3)[:int(.7 * SR)], .8)
+def eco(a, seg=1.4, m=.3, lp=3200): n = int(seg * SR); ir = r.standard_normal(n) * np.exp(-np.arange(n) / SR * 6.9 / seg); ir = filt(ir, 'low', lp); ir /= np.sqrt((ir ** 2).sum()); a = np.concatenate([a, np.zeros(n)]); return a * (1 - m) + fftconvolve(a, ir)[:len(a)] * m
+def grava(n, a, pico=.9, loop=False, k=64):
+    a = np.tanh(a / (np.abs(a).max() + 1e-9) * 1.2) / np.tanh(1.2) * pico
+    if loop: e = int(.15 * SR); a = np.concatenate([a[-e:], a, a[:e]])
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', f'{k}k', f'{O}/{n}.mp3'], input=a.astype(np.float32).tobytes(), check=True); print(f'{n}:{len(a) / SR:.1f}', end=' ')
+def volta(a, dur, x=1.5): # loop sem emenda
+    n, m = int(dur * SR), int(x * SR); a = np.tile(a, int(np.ceil((n + m) / len(a))) + 1)[:n + m]; t = np.linspace(0, 1, m); b = a[:n].copy(); b[:m] = b[:m] * np.sqrt(t) + a[n:n + m] * np.sqrt(1 - t); return b
+rp = lambda n: le(f'rpg/x/{n}.ogg'); bf = lambda n: le(f'bfh/x/bfh1_{n}.ogg'); kn = lambda n: le(f'rpk/x/OGG/{n}.ogg'); sw = lambda n: ap(le(f'swi/x/swishes/swish-{n}.wav')); tw = lambda n: ap(le(f'thw/x/Vorbis/thwack-{n:02d}.oga')); ma = lambda n: le(f'{A}/mare/{n}'); ce = lambda n: le(f'{A}/cervo/{n}'); ls = lambda n: le(f'{LS}/{n}.ogg')
+norm = lambda a: a / (np.abs(a).max() + 1e-9)
+# ---------------- ambiente
+w = [ma(f) for f in ('wave_01_cc0-11505__transitking__wavesound.flac', 'wave_01_cc0-18363__jasinski__alkaibeach.flac', 'wave_02_cc0-11505__transitking__wavesound.flac')]; s = np.zeros(26 * SR)
+for i, t in enumerate(np.arange(0, 26, 4.3)): a = norm(tom(w[i % 3], r.uniform(.8, 1.))); a = fade(a[:int(9 * SR)], .8, 1.5); k = (int(t * SR) + np.arange(len(a))) % len(s); np.add.at(s, k, a * r.uniform(.6, 1))
+grava('mar', s, .8, True, 72); ven = le('ven/v1.ogg'); grav = volta(filt(tom(ma('deep_rumble_6s.ogg'), .7), 'low', 260), 16, 2)
+def gotas(dur, n): 
+    s = np.zeros(int(dur * SR)); b = [ap(ma(f'bubble_0{i}.ogg')) for i in (1, 2)]
+    for _ in range(n): a = eco(fade(tom(b[r.integers(2)][:int(.12 * SR)], r.uniform(1.6, 3.2)), .001, .03), 1.6, .55, 5000); k = (int(r.uniform(0, dur) * SR) + np.arange(len(a))) % len(s); np.add.at(s, k, a * r.uniform(.15, .8))
+    return s
+grava('caverna', norm(gotas(20, 17)) * .8 + np.resize(norm(grav), 20 * SR) * 0 + volta(norm(grav), 20, 2)[:20 * SR] * .35 + volta(filt(tom(ven, .6), 'low', 500), 20, 2) * .10, .7, True); grava('forte', volta(filt(tom(ven, .5), 'band', (90, 620)), 24, 3) * .8 + volta(norm(grav), 24, 2) * .40 + norm(gotas(24, 8)) * .35, .7, True)
+est = [ap(kn('chop')), ap(rp('wood_01')), ap(rp('stones_01'))]; s = volta(filt(tom(le('lop/x/rain.ogg'), .45), 'band', (120, 900)), 6, 1) * .25
+for _ in range(80): a = fade(tom(est[r.integers(3)][:int(.03 * SR)], r.uniform(1.4, 3.4)), .0005, .01); k = (int(r.uniform(0, 6) * SR) + np.arange(len(a))) % len(s); np.add.at(s, k, a * r.uniform(.04, .5) ** 1.5)
+grava('fogo', s, .7, True, 56)
+# ---------------- passos
+ar_ = le('are/s.mp3'); pe = le('grv/g.mp3')
+def pedacos(a, n, d): e = np.convolve(np.abs(a), np.ones(800) / 800, 'same'); o = []; e = e.copy(); [o.append(int(e.argmax())) or e.__setitem__(slice(max(0, o[-1] - int(d * SR)), o[-1] + int(d * SR)), 0) for _ in range(n)]; return [fade(a[max(0, i - int(.05 * SR)):i + int((d - .05) * SR)], .01, .08) for i in o]
+for i, a in enumerate(pedacos(ar_, 4, .32)): grava(f'areia_{i}', filt(a, 'low', 5000), .6)
+for i in range(4): grava(f'pedra_{i}', eco(filt(ap(kn(f'footstep0{i + 2}')), 'low', 5200), .5, .16), .6)
+for i, n in enumerate(('04', '07', '09', '11')): grava(f'agua_{i}', fade(tom(ma(f'splash_{n}.ogg'), 1.1)[:int(.7 * SR)], .004, .3), .55)
+for i, a in enumerate(pedacos(pe, 3, .28)): grava(f'cascalho_{i}', a, .6)
+# ---------------- jogador
+for i, (n, k) in enumerate(((1, .95), (4, .9), (8, .85))): grava(f'lamina_{i}', fade(tom(sw(n), k)), .8)
+grava('pega', cola(.9, (0, kn('handleSmallLeather'), .7), (.06, rp('item_gem_02'), .5)), .7); grava('nota', kn('bookFlip2'), .7); grava('abre', kn('cloth2'), .5); grava('clique', kn('metalClick'), .5); grava('bebe', cola(1.1, (0, kn('handleSmallLeather2'), .5), (.15, tom(ma('bubble_01.ogg'), 1.1)[:SR // 2], .8), (.45, tom(ma('bubble_02.ogg'), 1.2)[:SR // 2], .8)), .7)
+grava('tranca', eco(cola(1.4, (0, rp('lock_01'), .9), (.45, rp('lock_03'), 1), (.7, kn('metalLatch'), .9)), 1., .25), .8); grava('fechada', cola(.6, (0, rp('lock_02'), .8), (.1, kn('doorClose_4'), .5)), .7)
+grava('porta', eco(cola(3.4, (0, tom(kn('creak1'), .5), .7), (.7, tom(kn('creak3'), .45), .8), (.1, fade(tom(bf('rock_falling_04'), .45)[:int(2.6 * SR)], .2, .8), .9), (2.4, tom(kn('doorClose_2'), .5), 1.)), 1.8, .3), .9)
+ch = cola(3., *[(t, tom(rp(f'chain_0{1 + i % 3}'), r.uniform(.7, .95)), .8) for i, t in enumerate(np.arange(0, 2.4, .42))]); grava('grade', eco(ch + cola(3., (0, tom(kn('creak2'), .5), .5), (2.4, tom(bf('metal_hit_02'), .6), 1.)), 1.5, .28), .9); grava('corrente', fade(tom(rp('chain_02'), .8)), .8)
+grava('comporta', eco(cola(7., *[(t, tom(rp(f'chain_0{1 + i % 3}'), r.uniform(.45, .6)), .5) for i, t in enumerate(np.arange(.3, 5.6, .55))], (0, fade(tom(ma('deep_rumble_6s.ogg'), .95), .5, 1.5), 1.), (.5, fade(np.tile(tom(ma('loop_water_02.ogg'), .7), 3)[:int(6 * SR)], 1.5, 2), .55), (5.8, tom(bf('metal_hit_04'), .45), .9)), 2.4, .35), .95)
+grava('bau', cola(1.6, (0, rp('lock_03'), .7), (.25, tom(kn('creak2'), .8), .9), (1.0, kn('doorOpen_1'), .5)), .8); grava('segredo', eco(cola(3., (0, fade(tom(bf('rock_falling_02'), .55)[:int(2.4 * SR)], .1, .8), 1), (.3, tom(rp('stones_03'), .6), .8)), 1.6, .3), .9); grava('oco', eco(tom(tw(6), .6), .7, .4), .9)
+for i in range(2): grava(f'dor_{i}', fade(tom(ls('mob_humano_hurt'), (.92, 1.02)[i])), .7)
+grava('morte', eco(cola(2., (0, tom(ls('mob_humano_die'), .85), .9), (.5, tom(bf('falling_03'), .7), .6)), 1.4, .3), .8); grava('coracao', cola(.5, (0, filt(tom(tw(2), .32), 'low', 130), 1), (.22, filt(tom(tw(2), .36), 'low', 130), .7)), .9)
+grava('carga', fade(tom(rp('spell_01'), 1.1), .05, .2), .7); grava('raio', eco(cola(1.2, (0, rp('spell_02'), .8), (0, tom(rp('spell_fire_03'), 1.5), .5)), .8, .25), .8); grava('raio_bate', eco(cola(1., (0, tom(rp('spell_fire_05'), 1.3), .9), (0, bf('glass_breaking_03')[:SR // 2], .3)), .9, .3), .8)
+# ---------------- bichos
+grava('pedra_mexe', tom(rp('item_stone_02'), .7), .8); grava('garra', cola(.5, (0, tom(sw(6), 1.2), .5), (.06, tom(bf('wood_breaking_02'), 1.5)[:SR // 3], .9)), .8); grava('casca', cola(.5, (0, tom(tw(3), 1.1), .8), (0, tom(bf('rock_hit_01'), 1.2)[:SR // 3], .7)), .85); grava('casca_quebra', cola(1.4, (0, tom(bf('rock_breaking_02'), 1.), .9), (0, tom(bf('wood_breaking_03'), 1.2), .6)), .9)
+grava('medusa', cola(.9, (0, tom(rp('creature_slime_02'), 1.3), .9), (.05, tom(ma('bubble_02.ogg'), 1.4)[:SR // 2], .5)), .8); grava('afogado_v', eco(cola(1.8, (0, fade(tom(ls('mob_morto_atk'), .82)), .9), (.1, tom(ma('bubble_01.ogg'), .7)[:SR], .45)), .9, .22), .85); grava('afogado_m', eco(cola(2.4, (0, tom(ls('mob_morto_die'), .78), 1), (.5, np.tile(tom(ma('loop_bubbles_1.ogg'), .8), 2)[:SR], .3)), 1.2, .25), .9); grava('passo_agua', fade(tom(ma('splash_09.ogg'), .9)[:int(.5 * SR)], .004, .3), .6)
+grava('carne', cola(.5, (0, tom(tw(7), .9), .9), (0, tom(rp('creature_slime_03'), 1.1)[:SR // 3], .5)), .9); grava('corpo', cola(1.1, (0, tom(bf('falling_05'), .8), .9), (.05, tom(ma('splash_02.ogg'), .9)[:SR // 2], .4)), .85); grava('golpe', fade(tom(sw(10), .8)), .85); grava('metal_chao', cola(.8, (0, tom(rp('metal_02'), .9), .8), (0, tom(rp('item_stone_03'), .9), .5)), .8)
+grava('metal_bate', eco(cola(.8, (0, tom(bf('metal_hit_03'), .8), .9), (0, tw(5), .5)), .7, .22), .9); grava('metal_range', eco(tom(kn('creak3'), .38), 1.8, .35), .9); grava('golpe_g', cola(1.1, (0, fade(tom(sw(11), .48)), 1), (.05, fade(tom(rp('chain_01'), .8)), .35)), .95)
+im = cola(2.2, (0, tom(bf('hit_07'), .5), 1), (0, tom(bf('rock_falling_03'), .6), .5), (.02, tom(ma('splash_10.ogg'), .7), .7), (0, filt(tom(ma('deep_rumble_6s.ogg'), 1.2)[:int(1.6 * SR)], 'low', 160), .8)); grava('impacto', eco(im, 1.6, .28), .95); grava('chefe_passo', cola(.9, (0, tom(bf('hit_02'), .5), .8), (.02, tom(ma('splash_04.ogg'), .75)[:int(.7 * SR)], .6), (0, tom(rp('metal_03'), .7), .3)), .9)
+grava('chefe_urro', eco(cola(3.4, (0, tom(ce('troll-roars_0.ogg')[:int(3 * SR)], .62), .9), (.1, tom(ce('silent_beast_growl_2.mp3'), .6)[:int(3 * SR)], .7), (.2, np.tile(tom(ma('bubbles-loop1.ogg'), .6), 3)[:int(2.4 * SR)], .25)), 2.2, .38), .95); grava('chefe_v', eco(fade(tom(ce('silent_beast_growl_1.mp3'), .62)[:int(1.6 * SR)], .02, .3), 1.2, .3), .85); grava('chefe_m', eco(cola(5., (0, tom(ce('troll-roars_0.ogg')[:int(3 * SR)], .5), .9), (1.4, tom(ce('gorilla_roar.ogg'), .42)[:int(3 * SR)], .6), (3., np.tile(tom(ma('bubbles-loop1.ogg'), .5), 3)[:int(2 * SR)], .5)), 2.6, .4), .95); print()
