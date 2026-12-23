@@ -35,8 +35,8 @@ const DEC = 'vec3 dec(vec3 t){return t/max(vec3(1.02)-t,vec3(.02))*1.02;}';
 /* sI = sol; irr = quanto do sol da foto; fa = extinção por metro; fh = neblina baixa [densidade, queda com a altura]; el/cor sobrescrevem a foto */
 export const CLIMAS = {
   claro: { ceu: 'claro', sI: 9.6, cor: '#fff3e2', fa: 1.15e-4, fe: [.62, .95, 1.5], fh: [2e-4, .012], ceuK: 1, molha: 0, chuva: 0, bloom: .16, ev: 1, frio: 0 },
-  tarde: { ceu: 'tarde', el: 15, sI: 10.5, cor: '#ffd9a6', fa: 1.7e-4, fe: [.7, .95, 1.35], fh: [5e-4, .012], ceuK: 1, molha: 0, chuva: 0, bloom: .22, ev: 1, frio: 0 },
-  por: { ceu: 'por', el: 9.5, sI: 7.2, cor: '#ffb070', fa: 1.9e-4, fe: [.8, .95, 1.25], fh: [7e-4, .012], ceuK: 1, molha: 0, chuva: 0, bloom: .28, ev: .95, frio: 0 },
+  tarde: { ceu: 'tarde', el: 15, sI: 10.5, cor: '#ffd9a6', fa: 1.2e-4, fe: [.7, .95, 1.35], fh: [3.2e-4, .012], ceuK: 1, molha: 0, chuva: 0, bloom: .22, ev: 1, frio: 0 },
+  por: { ceu: 'por', el: 9.5, sI: 7.2, cor: '#ffb070', fa: 1.25e-4, fe: [.8, .95, 1.25], fh: [4e-4, .012], ceuK: 1, molha: 0, chuva: 0, bloom: .28, ev: .95, frio: 0 },
   deserto: { ceu: 'deserto', el: 12, sI: 8.2, cor: '#ffbd82', fa: 1.5e-4, fe: [.75, .95, 1.3], fh: [3e-4, .010], ceuK: 1, molha: 0, chuva: 0, bloom: .22, ev: 1, frio: 0 },
   nublado: { ceu: 'nublado', sI: 1.5, cor: '#fff6ea', fa: 3.2e-4, fe: [.85, 1, 1.15], fh: [6e-4, .014], ceuK: .95, molha: .3, chuva: 0, bloom: .14, ev: .95, frio: .3 },
   chuva: { ceu: 'chuva', sI: .55, cor: '#e6eef8', fa: 9.5e-4, fe: [.94, 1, 1.06], fh: [1.3e-3, .012], ceuK: .9, molha: 1, chuva: 1, bloom: .2, ev: .86, frio: .6 },
