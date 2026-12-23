@@ -68,5 +68,9 @@ grava('salto', cola(.9, (0, fade(tom(sw(11), .75)), .9), (.0, tom(ma('splash_04.
 grava('corte', fade(cola(.5, (0, tom(rp('blade_01'), .95), .45), (0, tom(tw(7), 1.1), .95), (.012, tom(rp('creature_slime_03'), 1.4)[:SR // 5], .55), (0, filt(tom(bf('hit_02'), .55), 'low', 260), .6))), .92)
 grava('pancada', fade(cola(.7, (0, filt(tom(bf('hit_07'), .62), 'low', 1400), .9), (0, tom(tw(2), .62), .9), (0, filt(tom(bf('hit_02'), .42), 'low', 200), 1.))), .95)
 grava('fim', eco(cola(.9, (0, tom(bf('hit_04'), .6), .9), (0, filt(tom(tw(6), .4), 'low', 170), 1.), (.02, tom(bf('breaking_01'), .8)[:SR // 2], .45)), .8, .22), .95)
+# ---------------- arco: a corda range, estala na soltura (gravação CC0 do Hearthblade) e a ponta entra na pedra ou na madeira
+grava('arco_puxa', fade(cola(.85, (0, filt(tom(ap(kn('creak1')), 1.5)[:int(.55 * SR)], 'band', (300, 5200)), .8), (.10, filt(tom(ap(kn('handleSmallLeather')), 1.1)[:int(.5 * SR)], 'high', 250), .5)), .02, .2), .7)
+grava('arco_solta', fade(cola(.6, (0, ap(le(f'{LS}/bow.ogg')), .95), (0, filt(tom(tw(3), 1.3), 'band', (180, 2600))[:int(.10 * SR)], .35)), .001, .15), .9)
+grava('flecha_crava', fade(cola(.45, (0, tom(tw(8), 1.25), .8), (0, tom(ap(kn('chop')), 1.6)[:int(.2 * SR)], .7), (.02, filt(tom(ap(kn('creak2')), 2.4)[:int(.16 * SR)], 'high', 700), .16)), .001, .12), .85)
 grava('submerso', volta(filt(tom(np.tile(ma('loop_water_02.ogg'), 3), .45), 'low', 420), 16, 2) * .9 + volta(norm(grav), 16, 2) * .35, .75, True)
 print()

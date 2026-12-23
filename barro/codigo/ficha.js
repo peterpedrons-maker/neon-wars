@@ -1,8 +1,8 @@
 // Ficha do personagem: estado salvo, atributos, equipamento, domínio e contas de combate
 import { ITENS, ORIGENS, PERTENCES, NIVEIS_DOM } from './dados.js'; import { CONJ } from './arsenal.js'; import { PRATOS } from './dados3.js';
 const CHV = 'vazante1'; export const nova = (o = 'marujo', arma = 'punhal', pert = '') => { // origem, primeira arma e o que salvou do naufrágio
-  const O = ORIGENS[o] || ORIGENS.marujo, Q = PERTENCES[pert] || {}, eq = { arma, ...O.eq, ...(Q.eq || {}) }, qt = { alga: 1, sal: 0 }; for (const m of [O.qt, Q.qt]) for (const k in m || {}) qt[k] = (qt[k] || 0) + m[k];
-  return { v: 2, origem: ORIGENS[o] ? o : 'marujo', vida: 70, mvida: 70, mag: 40, mmag: 40, nv: 1, xp: 0, pts: Q.pts || 0, at: { ...O.at }, eq, itens: { ...Object.fromEntries(Object.values(eq).map(k => [k, 1])), ...(O.itens || {}) }, qt, luas: O.luas + (Q.luas || 0), feit: O.itens ? Object.keys(O.itens)[0] : '', rap: 'alga', dom: {}, mel: {}, best: {}, jar: {}, ja: {}, azar: {}, eco: {}, gente: {}, comp: {}, mapa: {}, ven: 0, imune: 0, oleo: 0, lume: 0, pegos: {}, conchas: {}, concha: 0, fala: 0, seg: 0, porta: 0, portao: 0, chefe: 0, fim: 0, h: {}, ciclo: 0, t: 0, mortes: 0, abat: 0 }; };
+  const O = ORIGENS[o] || ORIGENS.marujo, Q = PERTENCES[pert] || {}, eq = { arma, ...O.eq, ...(Q.eq || {}) }, /* quem salva o arco leva também a faca do cinto */ faca = ITENS[arma].tiro ? { punhal: 1 } : {}, qt = { alga: 1, sal: 0, ...(ITENS[arma].tiro ? { flecha: 16 } : {}) }; for (const m of [O.qt, Q.qt]) for (const k in m || {}) qt[k] = (qt[k] || 0) + m[k];
+  return { v: 2, origem: ORIGENS[o] ? o : 'marujo', vida: 70, mvida: 70, mag: 40, mmag: 40, arma2: ITENS[arma].tiro ? 'punhal' : '', nv: 1, xp: 0, pts: Q.pts || 0, at: { ...O.at }, eq, itens: { ...Object.fromEntries(Object.values(eq).map(k => [k, 1])), ...faca, ...(O.itens || {}) }, qt, luas: O.luas + (Q.luas || 0), feit: O.itens ? Object.keys(O.itens)[0] : '', rap: 'alga', dom: {}, mel: {}, best: {}, jar: {}, ja: {}, azar: {}, eco: {}, gente: {}, comp: {}, mapa: {}, ven: 0, imune: 0, oleo: 0, lume: 0, pegos: {}, conchas: {}, concha: 0, fala: 0, seg: 0, porta: 0, portao: 0, chefe: 0, fim: 0, h: {}, ciclo: 0, t: 0, mortes: 0, abat: 0 }; };
 export let S = nova(); export const F = {};
 export function troca(s) { S = s; calc(); return S; }
 export function migra(d) { // jogo salvo da primeira versão vira ficha nova, sem perder nada
@@ -18,11 +18,13 @@ export function conta(eq = S.eq, at = S.at) { // tudo que nasce de nível, atrib
   r.arma = eq.arma || 'punhal'; r.dano = danoDe(r.arma, a, r.bonus); r.duas = ITENS[r.arma].duas; r.cj = cj; r.esc = !r.duas && eq.escudo && ITENS[eq.escudo]; r.guarda = 1 + (a.folego - 5) * .05 + so('firme'); return r; }
 export const danoDe = (k, a = F.at, bonus = F.bonus || 0) => { const w = ITENS[k]; return w.dano * (1 + ((a[w.esc] || 5) - 5) * .055 + (S.nv - 1) * .03 + (S.mel[k] || 0) * .11 + dominio(k) * .04 + bonus); };
 export function calc() { Object.assign(F, conta()); S.mvida = F.vida; S.mmag = F.mag; S.vida = Math.min(S.vida, S.mvida); S.mag = Math.min(S.mag, S.mmag); return F; }
+export const ALJAVA = 40, temArco = () => Object.keys(S.itens).some(k => ITENS[k]?.tiro); // a outra arma fica à mão: trocar não pede o menu
+export const outra = () => { const k = S.arma2; return k && k !== S.eq.arma && S.itens[k] ? k : ''; };
 export const tem = k => ITENS[k].t === 'usa' || ITENS[k].t === 'material' ? S.qt[k] || 0 : S.itens[k] ? 1 : 0;
-export const da = (k, n = 1) => { const t = ITENS[k].t; if (t === 'usa' || t === 'material') S.qt[k] = (S.qt[k] || 0) + n; else S.itens[k] = 1; if (t === 'magia' && !S.feit) S.feit = k; };
+export const da = (k, n = 1) => { const t = ITENS[k].t; if (t === 'usa' || t === 'material') S.qt[k] = k === 'flecha' ? Math.max(S.qt[k] || 0, Math.min(ALJAVA, (S.qt[k] || 0) + n)) : (S.qt[k] || 0) + n; else S.itens[k] = 1; if (t === 'magia' && !S.feit) S.feit = k; };
 export const tira = (k, n = 1) => { const t = ITENS[k].t; if (t === 'usa' || t === 'material') S.qt[k] = Math.max(0, (S.qt[k] || 0) - n); else { delete S.itens[k]; for (const e in S.eq) if (S.eq[e] === k) S.eq[e] = e === 'arma' ? Object.keys(S.itens).find(q => ITENS[q]?.t === 'arma') || 'punhal' : ''; } calc(); };
 export const veste = k => { // arma de duas mãos guarda o escudo; voltar para uma de uma mão devolve
-  S.eq = vestido(k); calc(); };
+  const a = S.eq.arma; S.eq = vestido(k); if (S.eq.arma !== a) S.arma2 = a; calc(); };
 export const vestido = (k, eq = S.eq) => { const e = ITENS[k].t, n = { ...eq, [e]: eq[e] === k && e !== 'arma' ? '' : k }; if (e === 'arma') { if (ITENS[k].duas) { if (n.escudo) n.esc0 = n.escudo; n.escudo = ''; } else if (n.esc0) { if (S.itens[n.esc0]) n.escudo = n.esc0; delete n.esc0; } } return n; }; export const nome = k => ITENS[k].n + (S.mel[k] ? ` +${S.mel[k]}` : ''); export const feiticos = () => Object.keys(ITENS).filter(k => ITENS[k].t === 'magia' && S.itens[k]);
 export const custo = k => Math.max(4, Math.round(ITENS[k].custo * F.barato - dominio(k)));
 export const armadura = d => d * 60 / (60 + Math.max(0, F.def)), contraMagia = d => d * 60 / (60 + Math.max(0, F.def * .4 + F.res * 1.6)); calc();
