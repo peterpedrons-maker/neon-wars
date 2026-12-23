@@ -64,5 +64,9 @@ grava('chefe_urro', eco(cola(3.4, (0, tom(ce('troll-roars_0.ogg')[:int(3 * SR)],
 grava('moeda', fade(cola(.55, (0, kn('handleCoins'), .8), (.03, tom(rp('item_coins_02'), 1.1), .5)), .001, .2), .6); grava('escudo', eco(cola(.6, (0, tom(rp('item_wood_02'), .7), .9), (0, tom(tw(5), .8), .8), (.01, tom(bf('metal_hit_02'), .9)[:SR // 4], .35)), .5, .15), .9)
 grava('apara', eco(cola(1.0, (0, tom(bf('metal_hit_04'), 1.25), 1), (0, tom(rp('blade_02'), 1.1), .6), (.02, tom(kn('metalPot1'), 1.6), .4)), 1.1, .3, 8000), .9); grava('forja', eco(cola(.9, (0, tom(bf('metal_hit_05'), 1.05), 1), (.005, tom(kn('metalPot3'), 1.2), .6)), .8, .22, 7000), .85)
 grava('salto', cola(.9, (0, fade(tom(sw(11), .75)), .9), (.0, tom(ma('splash_04.ogg'), 1.2)[:int(.6 * SR)], .5)), .8); grava('gole', fade(tom(ma('bubble_02.ogg'), .8)[:int(.8 * SR)], .01, .3), .6); ag = le('lop/x/rain.ogg')
+# ---------------- golpe que pega: estalo + corpo + grave
+grava('corte', fade(cola(.5, (0, tom(rp('blade_01'), .95), .45), (0, tom(tw(7), 1.1), .95), (.012, tom(rp('creature_slime_03'), 1.4)[:SR // 5], .55), (0, filt(tom(bf('hit_02'), .55), 'low', 260), .6))), .92)
+grava('pancada', fade(cola(.7, (0, filt(tom(bf('hit_07'), .62), 'low', 1400), .9), (0, tom(tw(2), .62), .9), (0, filt(tom(bf('hit_02'), .42), 'low', 200), 1.))), .95)
+grava('fim', eco(cola(.9, (0, tom(bf('hit_04'), .6), .9), (0, filt(tom(tw(6), .4), 'low', 170), 1.), (.02, tom(bf('breaking_01'), .8)[:SR // 2], .45)), .8, .22), .95)
 grava('submerso', volta(filt(tom(np.tile(ma('loop_water_02.ogg'), 3), .45), 'low', 420), 16, 2) * .9 + volta(norm(grav), 16, 2) * .35, .75, True)
 print()

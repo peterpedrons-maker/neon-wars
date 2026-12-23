@@ -73,6 +73,8 @@ else:
                 if k % 2 == 0: porta_c(x, zz, a)
                 else: janela_c(x, PB + 1.7, zz, a, q.random() < .5)
     lado_rua(CASAS_O, 22, 1); lado_rua(CASAS_L, 36, -1)
+    # costas das casas do lado da varanda: quem olha lá de cima não pode ver a rua por dentro delas
+    caixa((14.7, -26, -121.4), (21.9, PB + 3.45, -114.6), 'lasca', 2.5, faces='xzZY', col=False); caixa((18., PB + 3.4, -122.), (21.9, 1.5, -115.), 'lasca', 2.5, faces='xz', col=False); caixa((18., -1., -115.), (21.9, 3.3, -106.), 'lasca', 2.5, faces='xZz', col=False)
     # fundo da rua: muro com arco cego e lua
     moldura(29, -121.8, 5., PB, 4.2, p=.5, s=.6); quads([[[26.5, PB, -121.9], [31.5, PB, -121.9], [31.5, PB + 5.5, -121.9], [26.5, PB + 5.5, -121.9]]], [[[0, 1], [1, 1], [1, 0], [0, 0]]], 'porta'); caixa((21.6, 2.6, -122.4), (36.4, 3.3, -121.6), 'arenito', 1.6, col=False)
     # portas que abrem para dentro: molduras
