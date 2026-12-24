@@ -136,7 +136,7 @@ for k_ in range(3): sala(-31 + k_ * 4, -66, -28 + k_ * 4, -62, 4., 6.8, 'laje', 
 sala(-6, -67, -2, -66, 4., 8.6, 'xadrez', 'arenito', 'arenito', 'arenito_m'); sala(-8, -74, 0, -67, 4., lambda x, z: 8.6 - 2. * (abs(x + 4) / 4) ** 2, 'piso', 'arenito', 'teto', 'arenito_m'); sala(-6, -79, -2, -74, 4., lambda x, z: 8. - 1.6 * (abs(x + 4) / 2) ** 2, 'xadrez', 'arenito', 'teto', 'arenito_m')
 sala(-7, -106, -1, -101, 4., 11., 'leque', 'arenito', 'arenito', 'arenito_m')
 FECHA = set(); ABRE = {}; CAMADA = 'base' # ABRE: (camada, i, j, di, dj) -> (y0, y1), vão na parede. FECHA: parede entre duas salas vizinhas da mesma camada
-ETAPA = 'celas'; exec(open(AQUI + '/cidade.py').read()); exec(open(AQUI + '/paco.py').read()); ETAPA = 'v_celas'; exec(open(AQUI + '/voltas.py').read()); ETAPA = 'w_celas'; exec(open(AQUI + '/voltas2.py').read())
+ETAPA = 'celas'; exec(open(AQUI + '/cidade.py').read()); exec(open(AQUI + '/paco.py').read()); ETAPA = 'v_celas'; exec(open(AQUI + '/voltas.py').read()); ETAPA = 'w_celas'; exec(open(AQUI + '/voltas2.py').read()); ETAPA = 'r_celas'; exec(open(AQUI + '/rodas.py').read())
 AR = (-4., 4., -90., 13.) # arena: centro x, piso, z, raio
 def alvenaria():
     fu = lambda p: [p[0] / 2, p[2] / 2]
@@ -177,6 +177,7 @@ FURO_1 = FURO
 for E_ in ('fundo', 'alto'): CEL = {}; ETAPA = E_; FURO = set() if E_ == 'fundo' else FURO_1; exec(open(AQUI + '/fundo.py').read()); alvenaria()
 CEL = {}; ETAPA = CAMADA = 'sup'; FURO = set(); exec(open(AQUI + '/voltas.py').read()); alvenaria()
 CEL = {}; ETAPA = 'w_sup'; CAMADA = 'sup2'; FURO = set(); exec(open(AQUI + '/voltas2.py').read()); alvenaria()
+CEL = {}; ETAPA = 'r_sup'; CAMADA = 'rod'; FURO = set(); exec(open(AQUI + '/rodas.py').read()); alvenaria()
 for E_ in ('f1', 'f2', 'f3', 'f4', 'topo'):
     CEL = {}; ETAPA = E_; FURO = set(); exec(open(AQUI + '/paco.py').read())
     if E_ in ('f1', 'f4'): ETAPA = 'w_' + E_; exec(open(AQUI + '/voltas2.py').read())
@@ -361,6 +362,8 @@ ETAPA = 'coisas2'; exec(open(AQUI + '/fundo.py').read())
 ETAPA = 'coisas3'; exec(open(AQUI + '/paco.py').read())
 ETAPA = 'v_coisas'; exec(open(AQUI + '/voltas.py').read())
 ETAPA = 'w_coisas'; exec(open(AQUI + '/voltas2.py').read())
+ETAPA = 'r_coisas'; exec(open(AQUI + '/rodas.py').read())
+ETAPA = 'cenario'; exec(open(AQUI + '/cenario.py').read())
 ETAPA = 'm_ilha'; exec(open(AQUI + '/mare.py').read())
 # ================================================================== água (malha com profundidade)
 def agua(nome, x0, z0, x1, z1, y, passo=1., tipo='poca', dentro=None):
@@ -371,6 +374,7 @@ _tri = None; PISO(0, 20)
 if tipo_mar := True:
     xs, zs = np.arange(-44, 44.1, 2.), np.arange(6, 70.1, 2.); X_, Z_ = np.meshgrid(xs, zs, indexing='ij'); AGUA.append(dict(n='mar', t='mar', y=0., x0=-44, z0=6, p=2., nx=len(xs), nz=len(zs), d=[round(float(v), 2) for v in (-praia(X_, Z_)).ravel()]))
 agua('poça', 11, -25, 25, -12, .22, .8); agua('salão', 13, -42, 26, -28, 1.75, .8); agua('átrio', -7, -62, -1, -50, 3.42, 1.); agua('canal', 26.6, -121, 31.4, -86.2, PB - .5, .8); agua('subida', 61.6, -99.6, 71.2, -95.4, -11.6, .8); agua('cisterna', 3, -105, 17, -85, -8.3, 1.); agua('fonte', 26, -77, 32, -71, PB + .38, .5, dentro=lambda x, z: np.hypot(x - 29, z + 74) < 2.62); agua('presos', -30, -41, -22, -34, 1.42, 1.); agua('gruta', 45, 16, 75, 44, 0., 1.); [agua('jardim%d' % k, x - 1.6, z - 1.6, x + 1.6, z + 1.6, JM + .32, .4, dentro=lambda a, b, x=x, z=z: np.hypot(a - x, b - z) < 1.36) for k, (x, z) in enumerate(((94.4, -73.8), (112.8, -73.9)))]; agua('arena', -17.6, -103.6, 9.6, -76.4, 4.07, 1.7, 'raso')
+ETAPA = 'r_agua'; exec(open(AQUI + '/rodas.py').read())
 ETAPA = 'm_agua'; exec(open(AQUI + '/mare.py').read())
 # ================================================================== LUZ
 print('triângulos', {k: sum(len(a[0]) for a in v) for k, v in G.items()}, 'luzes', len(LUZ))
