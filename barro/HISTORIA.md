@@ -11,7 +11,7 @@
 
 ## Gente
 - **Velho cego / Amaro**: gentil e mentiroso. Com três provas dá para dizer o nome dele.
-- **Mirra**: veio cobrar ou pagar a dívida da avó. Você escolhe contar a verdade ou não.
+- **Mirra**: vive num abrigo com fogo e cama ao lado do Átrio, junto da concha, onde os de pé não entram (nem perto do fogo do velho; ninguém sabe por quê). Veio cobrar ou pagar a dívida da avó. Você escolhe contar a verdade ou não.
 - **Tomé**: culpado pela coroa. A mulher dele, **Zulmira**, virou sal no jardim.
 - **Capitão Valença**: o seu capitão. Encantador, perdeu trinta e um marinheiros, quer assinar para tê-los de volta. Ajuda, depois vira inimigo.
 - **Duarte, o imediato**: no porão do navio, com a lista dos mortos. Sabe que você está nela.
@@ -59,3 +59,12 @@ Textos em `codigo/dados4.js` e `codigo/parte4.js`.
 - A maré daqui não vem de fora: sobe por dentro das pedras cada vez que alguém abre uma porta que estava fechada. Sobe, para e espera.
 - **Nicolau, o barqueiro**, espera na Ilhota da Lanterna. Na última noite levou embora um homem só, de mão lisa, que prometeu mandar buscar os outros. Era o **rei Amaro**. Os outros cansaram de esperar e entraram na água; ficou a bagagem em fila, virada para o cais.
 - Quem conta a verdade a Nicolau (depois de saber o nome do velho cego) ganha a sineta, e ele para de esperar. O velho, se perguntado, nega conhecer barqueiro.
+
+## O caminho de baixo (12ª rodada): da Goela ao Salão das Lanternas
+O corredor curto desabou. Quem sai da praia desce, e a pedra vai virando construção aos poucos.
+1. **As Gargantas:** pedra, água e bichos. Costelas de baleia, o escaler do naufrágio preso entre as paredes (carta dos seis que desceram; "o Matias correu"), o ninho da **Mãe dos Eremitas** (dá para contornar) e uma galeria de cima com um baú.
+2. **Jardim Cego:** cogumelos do tamanho de árvores, um lago parado e **Dita** (Benedita), catadora e vendedora. Ela desceu menina para levar o almoço do pai mineiro, pegou a curva errada e acha que foi hoje de manhã. Dois cogumelos de caule largo devolvem o pulo; com um deles se chega à gota do jardim.
+3. **Mina de Sal:** o rei pediu sal para a comporta e mandou ninguém subir enquanto a cota não fechasse. Os mineiros continuam cavando. **O Capataz** pôs a cabeça numa gaiola de lanterna e guarda a chave da vila no bolso.
+4. **Vila dos Salineiros:** três andares de casas, a Santa do Sal (sem rosto: ninguém lembrava como era o rosto de quem espera), a capelinha com dois mineiros que rezam e só acordam se feridos, a casa do cartógrafo (planta da mina) e a mesa posta da última família. O **prato coberto** é da mãe de Dita: levar a ela dá dois pontos e abre o resto da loja.
+5. **Escada das Lanternas:** sai no salão. De lá se derruba a escora do desabamento, e a praia volta a ficar perto.
+Zulmira (mulher do Tomé, virada em sal no jardim do paço) não é Dita. O corpo da Dita nos arquivos se chama `zulmira` por descuido.

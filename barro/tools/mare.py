@@ -35,7 +35,7 @@ if ETAPA == 'm_agua':
     AGUA[:] = [w for w in AGUA if w['n'] != 'mar']
     for m, y in ((0, 0.), (1, MAR1)):
         grade('mar', -44, 6, 44, 76, 2., y, m, MAR1, 'mar', lambda x, z: y - fundoM(x, z)); grade('mar', -164, 76, 156, 196, 20., y, m, MAR1, 'mar', lambda x, z: 9. + 0 * x); grade('mar', -164, 6, -44, 76, 10., y, m, MAR1, 'mar', lambda x, z: 9. + 0 * x); grade('mar', 44, 46, 164, 76, 10., y, m, MAR1, 'mar', lambda x, z: 9. + 0 * x)
-    n0 = len(AGUA); agua('gruta', 45, 16, 75, 44, MAR1, 1.); agua('poça', 5, -26, 25, -5, GOELA1, .7); agua('goela', -6, -31, 6.4, -21, GOELA1, .7); agua('salão', 11, -43, 26, -28.4, LANT1, .8); agua('presos', -31, -46, -19, -32, PRESOS1, .8)
+    n0 = len(AGUA); agua('gruta', 45, 16, 75, 44, MAR1, 1.); agua('poça', 5, -26, 25, -5, GOELA1, .7, dentro=lambda x, z: (21.6 - x) * .25); agua('goela', -6, -31, 6.4, -21, GOELA1, .7); agua('salão', 11, -43, 26, -28.4, LANT1, .8, dentro=lambda x, z: (22.4 - x) * .10); agua('presos', -31, -46, -19, -32, PRESOS1, .8)
     for w in AGUA[n0:]: w['m'] = 1; w['de'] = dict(gruta=MAR1, salão=.16).get(w['n'], .8)
     w = next(w for w in AGUA[n0:] if w['n'] == 'salão'); w['d'] = [round(v * float(lim((-28.2 - .5 * np.sin(k // w['nz'] * 1.9) - (w['z0'] + (k % w['nz']) * w['p'])) / 2.4)), 2) if v > 0 else v for k, v in enumerate(w['d'])] # na beirada ela vira fio e escorre
     # a fortaleza alaga pelo chão: tudo que está na altura do átrio e se liga a ele a pé

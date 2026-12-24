@@ -48,8 +48,8 @@ export function iniciar4(c) { C = c; J = c.J; P = J.pl; const { INT, item, bau, 
   olha(62.2, 1.8, 32.6, 'Olhar pela janela da cabine', () => ['Desta janela o capitão via o mundo ficando para trás.', H().duarte ? 'Agora ela dá para a fogueira do imediato. Duarte acampou onde pudesse vigiar a cabine vazia.' : 'Do outro lado da água há uma fogueira acesa. Alguém sobreviveu.'], 1.9);
   // coisas soltas, baús e jarros
   for (const a of [['c_convite', 114.6, 3, -80.2, 'c_convite'], ['c_estufa', 76.8, 2.4, -77.0, 'c_estufa', 1.86], ['c_varal', 103.7, 13, -99.2, 'c_varal'], ['c_relojoeiro', 102.3, 24, -108.6, 'c_relojoeiro', 23.21], ['c_letras', 111.5, 35, -114.4, 'c_letras'], ['c_fila', -58, 0, -37.9, 'c_fila'], ['c_ajudante', -66.0, 4, -45.8, 'c_ajudante', 3.20], ['c_rancho', 60.6, -3.8, 31.7, 'c_rancho', -4.24], ['c_filho', 59.2, 2., 34.8, 'c_filho', 1.53],
-    ['algarainha', 96.0, 5.6, -54.9, 'w4'], ['flecha', 110, 5.6, -55, 'w5', undefined, 8], ['luas', 109.4, 13, -99.0, 'w10', undefined, 80],
-    ['oleo', -45, 3.4, -43, 'w11'], ['escama', -60.9, 0, -31.0, 'w15'], ['algarainha', 57.0, 2, 32.0, 'w18']]) item(a[0], a[1], a[2], a[3], a[4], a[5], a[6] || 1);
+    ['luas', 109.4, 13, -99.0, 'w10', undefined, 80],
+    ]) item(a[0], a[1], a[2], a[3], a[4], a[5], a[6] || 1);
   bau(75.0, 1, -60.7, 2.6, 'b43', [['perola', 1]]); bau(118.4, 5.4, -56.2, .7, 'b44', [['perola', 1]]); bau(115.9, 13, -98.9, -2.4, 'b45', [['perola', 1]]); bau(103.0, 23.4, -110.6, 3.14, 'b46', [['escama', 3]]); bau(112.4, 35, -116.0, -1.57, 'b47', [['perola', 3]]);
   bau(-50.5, 3.4, -42.6, 3.14, 'b48', [['escama', 2]]); bau(-49.0, 0, -31.8 - .9, -1.57, 'b49', [['perola', 1]]); bau(53.0, -4, 30.9 + 2.4, 1.57, 'b50', [['escama', 2]]); bau(57.2, 2, 35.2 - .9, 1.57, 'b51', [['perola', 2]]);
   for (const [i, [x, y, z]] of [[83.2, 2, -70.6], [74.7, .4, -62.6], [90.2, 5.6, -54.8], [103.0, 5.6, -54.8], [123.9, 5.6, -53.2], [95.8, 13, -106.0], [116.2, 13, -103.6], [99.6, 23.4, -111.0], [-39.6, 3.4, -42.6], [-64.4, 3.4, -45.4 - 1.2], [-61.5, 0, -39.6], [-48.5, 0, -39.4], [52.4, 1.6, 35.4], [58.6, 1.6, 29.4]].entries()) jarro(90 + i, x, y, z);

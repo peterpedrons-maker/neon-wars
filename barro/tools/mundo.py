@@ -88,7 +88,7 @@ def enseada(x, z): # >0 dentro da enseada
     a = 1 - np.sqrt((x / 25.) ** 2 + ((z - 20) / 21.) ** 2); w = np.where(z > 20, 1 - np.abs(x) / (25 + (z - 20) * .55), a); return np.maximum(np.where(z > 20, w, a) * 21, 4.6 - np.hypot(x + 22.8, z - 5.))
 # trechos da caverna: (a, b, raio, altura) nos pés
 TR = [((18, -2.6, 31.5), (38, -3.1, 31.5), 1.75, 2.7), ((15.5, -1.5, 29.6), (20.5, -2.6, 31.3), 2.5, 3.6), ((6, 1.7, 4), (8, 1.2, -6), 1.9, 3.4), ((8, 1.2, -6), (11, .7, -12), 1.7, 3.0), ((11, .7, -12), (13, .55, -17), 3.4, 4.2), ((13, .55, -17), (15.5, .55, -20), 5.6, 6.0),
-      ((12, .6, -21), (5, 1.0, -24), 1.45, 2.7), ((5, 1.0, -24), (0, 1.05, -26), 3.6, 3.7), ((16, .7, -23), (18.5, 1.6, -29), 1.7, 3.2), ((18.5, 1.6, -29), (16, 2.6, -36), 4.6, 9.5), ((16, 2.6, -36), (13.2, 3.0, -39), 4.2, 8.), ((13.2, 3.0, -39), (7.2, 3.95, -43.2), 1.75, 3.3), ((7.2, 3.95, -43.2), (5.6, 4.0, -48), 1.75, 3.1)]
+      ((12, .6, -21), (5, 1.0, -24), 1.45, 2.7), ((5, 1.0, -24), (0, 1.05, -26), 3.6, 3.7), ((16, .7, -23), (18.5, 1.6, -29), 1.7, 3.2), ((18.5, 1.6, -29), (16, 2.6, -36), 4.6, 9.5), ((16, 2.6, -36), (13.2, 3.0, -39), 4.2, 8.), ((13.2, 3.0, -39), (6.6, 3.95, -43.0), 2.5, 4.1), ((6.6, 3.95, -43.0), (4.5, 4.0, -48), 2.35, 3.8)]
 SEG = [((0, 1.05, -26), (-6.2, 1.05, -27.4), 1.25, 2.3), ((-6.2, 1.05, -27.4), (-9.5, 1.0, -28), 2.7, 3.2)]
 POCAS = [(17.8, -17.6, 3.6, 1.35), (20.2, -34.5, 3.4, 1.5), (-10.8, -28.6, 1.2, .5)]
 def capsulas(P, lista):
@@ -98,13 +98,15 @@ def capsulas(P, lista):
         for x, z, R, f in POCAS: piso = piso - f * lim(1.25 - np.hypot(P[:, 0] - x, P[:, 2] - z) / R) ** 1.0
         k = h * .30; e = np.sqrt((P[:, 0] - c[:, 0]) ** 2 + (P[:, 2] - c[:, 2]) ** 2 + ((P[:, 1] - c[:, 1] - k) * r / (h - k)) ** 2); q = np.minimum(r - e + ruido(P, .95, 5) * .55 * min(1, r / 2.2) + ruido(P, 2.3, 6) * .22, P[:, 1] - piso + ruido(P * [1, 0, 1], 1.3, 8) * .10); m = 5.; d = np.maximum(d, q)
     return d
+MOLA = [(83.6, 3.0, .7, 1.0), (78.6, -17.6, .7, 1.1)]; CHAPEU = (82.4, -20.4, 3.3, 2.2, .5) # cogumelos-mola (iguais em codigo/entranhas.js) e o chapéu que se alcança com eles
+AQUI = __file__.rsplit('/', 1)[0] if '/' in __file__ else '.'; ETAPA = 'e_campo'; exec(open(AQUI + '/entranhas.py').read())
 def ar(P, segredo=True):
     x, y, z = P.T; b = praia(x, z) + ruido(P * [1, 0, 1], .9, 2) * .16; e = enseada(x, z) + ruido(P, .33, 3) * 2.6 + ruido(P, .95, 4) * .9 - lim(y, 0, 16) * -.10; e = np.maximum(e, 4.3 - np.hypot(x + 22.9, z - 4.8) + ruido(P, .95, 4) * .5); topo = 12.5 + ruido(P * [1, 0, 1], .22, 9) * 3.2 + suave(4, -8, z) * 3
     fora = np.minimum(y - b, np.maximum(e, y - topo))
     for x_, z_, r_, h_ in PEDROES: fora = np.minimum(fora, np.maximum(np.hypot(x - x_, z - z_) - r_ * (1.12 - .5 * lim(y / h_, 0, 1.2)) + ruido(P, 1.1, 14) * .42, (y - h_) * .8 + ruido(P, .9, 15) * .3))
     a_, b_ = np.array([10.8, 5.3, 15.2]), np.array([10.3, 4.7, 8.4]); t_ = lim((P - a_) @ (b_ - a_) / ((b_ - a_) @ (b_ - a_))); fora = np.minimum(fora, np.linalg.norm(P - (a_ + t_[:, None] * (b_ - a_)) - np.stack([0 * t_, .9 * np.sin(np.pi * t_), 0 * t_], 1), axis=1) - 1.0 + ruido(P, 1.1, 16) * .3)
-    return np.maximum(fora, capsulas(P, TR + (SEG if segredo else [])))
-H = .86; gx, gy, gz = np.arange(-37, 37.1, H), np.arange(-3.6, 21, H), np.arange(-50, 48.1, H); X = np.stack(np.meshgrid(gx, gy, gz, indexing='ij'), -1); fo = X.shape[:3]
+    return np.maximum(np.maximum(fora, capsulas(P, TR + (SEG if segredo else []))), entranhas(P))
+H = .86; gx, gy, gz = np.arange(-37, 106, H), np.arange(-3.6 - 21 * H, 21, H), np.arange(-50, 48.1, H); X = np.stack(np.meshgrid(gx, gy, gz, indexing='ij'), -1); fo = X.shape[:3]
 def cubos(seg):
     S = ar(X.reshape(-1, 3), seg).reshape(fo); V, F, N, _ = marching_cubes(S, 0.); V = V * H + [gx[0], gy[0], gz[0]]; g = [RGI((gx, gy, gz), q, bounds_error=False, fill_value=0) for q in np.gradient(S, H)]; N = np.stack([q(V) for q in g], 1); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9); c = V[F]; k = np.cross(c[:, 1] - c[:, 0], c[:, 2] - c[:, 0]); s = (k * N[F].mean(1)).sum(1) < 0; F[s] = F[s][:, ::-1]; return V, N, F
 def pedra(V, N, F, g='mundo', col=True, luz=1.):
@@ -113,7 +115,7 @@ def pedra(V, N, F, g='mundo', col=True, luz=1.):
     alt = m[:, 1]; L = np.where(fora, 200, 201); degrau = fora & (alt > praia(m[:, 0], m[:, 2]) + 1.0); Lc = np.where(fora, np.where(degrau, 204, 202), 203); poe(P, U, np.where(ch, Lc, L), N[F], col, g, luz)
 V, N, F = cubos(True); m = V[F].mean(1)
 SAL = (-16, 8, -66, -46) # átrio
-some = ((m[:, 2] < -46.05) & (m[:, 0] < 9)) | ((np.abs(m[:, 0] + 23.5) < 1.75) & (m[:, 2] < 2.2) & (m[:, 1] > 1.55) & (m[:, 1] < 6)) | (m[:, 1] > 19.6) | (m[:, 2] > 46) | ((m[:, 2] < -14) & (m[:, 1] > 13)) | ((enseada(m[:, 0], m[:, 2]) < -11) & (m[:, 1] > 11)) | (np.abs(m[:, 0]) > 35.8) | ((m[:, 0] > 11.7) & (m[:, 0] < 14.3) & (m[:, 1] > 7.7) & (m[:, 1] < 10.2) & (m[:, 2] > -44) & (m[:, 2] < -39.4))
+some = ((m[:, 2] < -46.05) & (m[:, 0] < 9)) | ((np.abs(m[:, 0] + 23.5) < 1.75) & (m[:, 2] < 2.2) & (m[:, 1] > 1.55) & (m[:, 1] < 6)) | (m[:, 1] > 19.6) | (m[:, 2] > 46) | ((m[:, 2] < -14) & (m[:, 1] > 13)) | ((enseada(m[:, 0], m[:, 2]) < -11) & (m[:, 1] > 11)) | (np.abs(m[:, 0]) > 35.8) & ((m[:, 2] > 9) | (m[:, 1] > 3)) | (m[:, 1] < -3.3) & (m[:, 2] > 9) | cortaE(m) | ((m[:, 0] > 11.7) & (m[:, 0] < 14.3) & (m[:, 1] > 7.7) & (m[:, 1] < 10.2) & (m[:, 2] > -44) & (m[:, 2] < -39.4))
 pedra(V, N, F[~some])
 # parede falsa: o que existe na caverna fechada e não existe na aberta
 V2, N2, F2 = cubos(False); m2 = V2[F2].mean(1); from scipy.spatial import cKDTree; d = cKDTree(m).query(m2)[0]; k = (d > .02) & (m2[:, 0] > -5) & (m2[:, 0] < -1.) & (np.abs(m2[:, 2] + 26.6) < 3.2) & (m2[:, 1] < 5); pedra(V2, N2, F2[k], g='segredo', col=True); print('caverna', len(F) - some.sum(), 'tri; parede falsa', k.sum(), np.round(m2[k].mean(0), 1)); SEGREDO = m2[k].mean(0)
@@ -127,7 +129,7 @@ def abob(eixo, c0, meia, h, f): # abóbada: baixa nas beiradas
     return lambda x, z: f(x, z) + h - 1.15 * (abs((x if eixo == 'x' else z) - c0) / meia) ** 2.2
 # átrio afundado
 sala(-16, -66, 8, -46, 4., 7.4, 'piso', 'arenito', 'teto', 'arenito_m'); sala(-9, -66, 1, -46, 4., 11., 'xadrez', 'arenito', 'teto', 'arenito_m'); sala(-7, -62, -1, -50, 2.7, 11., 'mosaico', 'limo', 'teto')
-sala(8, -58, 11, -54, 4., lambda x, z: 7.0 - .0 * x, 'mosaico', 'reboco', 'reboco', 'arenito_m')                               # nicho do altar (leste)
+sala(8, -57, 9, -55, 4., 6.4, 'laje', 'arenito', 'teto', 'arenito_m'); sala(9, -60, 15, -53, 4., 7., 'laje', 'reboco', 'teto', 'arenito_m')   # abrigo da concha (leste): porta estreita, onde a Mirra se esconde
 # guarda
 sala(-19, -58, -16, -55, 4., 6.8, 'piso', 'parede', 'teto', 'parede_m'); sala(-31, -62, -19, -50, 4., 8.2, 'laje', 'parede', 'tabua', 'parede_m')
 for k_ in range(3): sala(-31 + k_ * 4, -66, -28 + k_ * 4, -62, 4., 6.8, 'laje', 'limo', 'teto')                                  # celas ao norte
@@ -136,7 +138,7 @@ for k_ in range(3): sala(-31 + k_ * 4, -66, -28 + k_ * 4, -62, 4., 6.8, 'laje', 
 sala(-6, -67, -2, -66, 4., 8.6, 'xadrez', 'arenito', 'arenito', 'arenito_m'); sala(-8, -74, 0, -67, 4., lambda x, z: 8.6 - 2. * (abs(x + 4) / 4) ** 2, 'piso', 'arenito', 'teto', 'arenito_m'); sala(-6, -79, -2, -74, 4., lambda x, z: 8. - 1.6 * (abs(x + 4) / 2) ** 2, 'xadrez', 'arenito', 'teto', 'arenito_m')
 sala(-7, -106, -1, -101, 4., 11., 'leque', 'arenito', 'arenito', 'arenito_m')
 FECHA = set(); ABRE = {}; CAMADA = 'base' # ABRE: (camada, i, j, di, dj) -> (y0, y1), vão na parede. FECHA: parede entre duas salas vizinhas da mesma camada
-ETAPA = 'celas'; exec(open(AQUI + '/cidade.py').read()); exec(open(AQUI + '/paco.py').read()); ETAPA = 'v_celas'; exec(open(AQUI + '/voltas.py').read()); ETAPA = 'w_celas'; exec(open(AQUI + '/voltas2.py').read()); ETAPA = 'r_celas'; exec(open(AQUI + '/rodas.py').read())
+ETAPA = 'celas'; exec(open(AQUI + '/cidade.py').read()); exec(open(AQUI + '/paco.py').read()); ETAPA = 'v_celas'; exec(open(AQUI + '/voltas.py').read()); ETAPA = 'w_celas'; exec(open(AQUI + '/voltas2.py').read()); ETAPA = 'r_celas'; exec(open(AQUI + '/rodas.py').read()); ETAPA = 'e_celas'; exec(open(AQUI + '/entranhas.py').read())
 AR = (-4., 4., -90., 13.) # arena: centro x, piso, z, raio
 def alvenaria():
     fu = lambda p: [p[0] / 2, p[2] / 2]
@@ -178,6 +180,7 @@ for E_ in ('fundo', 'alto'): CEL = {}; ETAPA = E_; FURO = set() if E_ == 'fundo'
 CEL = {}; ETAPA = CAMADA = 'sup'; FURO = set(); exec(open(AQUI + '/voltas.py').read()); alvenaria()
 CEL = {}; ETAPA = 'w_sup'; CAMADA = 'sup2'; FURO = set(); exec(open(AQUI + '/voltas2.py').read()); alvenaria()
 CEL = {}; ETAPA = 'r_sup'; CAMADA = 'rod'; FURO = set(); exec(open(AQUI + '/rodas.py').read()); alvenaria()
+CEL = {}; ETAPA = 'e_min2'; CAMADA = 'min2'; FURO = set(); exec(open(AQUI + '/entranhas.py').read()); alvenaria()
 for E_ in ('f1', 'f2', 'f3', 'f4', 'topo'):
     CEL = {}; ETAPA = E_; FURO = set(); exec(open(AQUI + '/paco.py').read())
     if E_ in ('f1', 'f4'): ETAPA = 'w_' + E_; exec(open(AQUI + '/voltas2.py').read())
@@ -216,7 +219,7 @@ def moldura(x, z, larg, y0, alt, eixo='x', L='arenito', p=.55, s=.45, arq=True):
         for zz, o in ((p / 2, 1), (-p / 2, -1)): q = [f(a, r0, zz), f(a, r1, zz), f(b, r1, zz), f(b, r0, zz)]; Q.append(q if o > 0 else q[::-1]); u = [[a * w / 2, .3], [a * w / 2, 0], [b * w / 2, 0], [b * w / 2, .3]]; U.append(u if o > 0 else u[::-1])
         q = [f(a, r0, -p / 2), f(a, r0, p / 2), f(b, r0, p / 2), f(b, r0, -p / 2)]; Q.append(q); U.append([[a * w / 2, 0], [a * w / 2, .3], [b * w / 2, .3], [b * w / 2, 0]])
     quads(np.array(Q) @ M.T + t, U, L if L != 'arenito_m' else 'arenito')
-moldura(-4, -65.9, 4., 4., 3.2); moldura(-15.9, -56.5, 3., 4., 2., 'z', p=.6); moldura(-19., -56.5, 3., 4., 2., 'z', p=.5); moldura(-23.5, -50., 3., 4., 2.2, p=.5); moldura(8.1, -56, 4., 4., 2.2, 'z', p=.4); moldura(-4, -74., 4., 4., 2.8, p=.5); moldura(-4, -77.2, 4., 4., 2.9, p=.9)
+moldura(-4, -65.9, 4., 4., 3.2); moldura(-15.9, -56.5, 3., 4., 2., 'z', p=.6); moldura(-19., -56.5, 3., 4., 2., 'z', p=.5); moldura(-23.5, -50., 3., 4., 2.2, p=.5); moldura(8.05, -56, 2., 4., 1.75, 'z', p=.4, s=.34); moldura(-4, -74., 4., 4., 2.8, p=.5); moldura(-4, -77.2, 4., 4., 2.9, p=.9)
 # tímpano que fecha a porta grande acima da altura das folhas
 caixa((-6, 7.2, -66.4), (-2, 8.6, -66.1), 'arenito', faces='zZy')
 # fachada da passagem na praia
@@ -321,8 +324,8 @@ altar(1.2, 8.6, .4, 'Praia dos Ossos'); luz(6.6, 3.0, 5.2, FOGO, 0.01)
 objeto('lampiao', (8.9, ch(8.9, 4.4), 4.4), ry(.6), 1.3); luz(8.8, ch(8.9, 4.4) + .7, 4.7, FOGO, 7.5, 1.0, 1); CHAMA.append(dict(t='brasa', p=[8.9, ch(8.9, 4.4) + .28, 4.4], s=.12))
 # --- caverna
 luz(13.2, 3.4, -16.4, LUA, 8, .55)
-for x, z in ((9.6, -7.4), (10.2, -14.6), (18.6, -14.8), (17.0, -22.6), (9.0, -21.0), (20.6, -30.5), (12.6, -33.), (19.9, -38.2), (11.4, -40.6), (-9.0, -30.0)): y = ch(x, z); fungo(x, y, z)
-for x, z, n_, a, e in ((9.4, -17, 'pedra3', 1., .9), (19.9, -21.4, 'pedra5', .3, .8), (13.6, -23.2, 'pedra3', 2., .7), (12.0, -35.2, 'pedra5', 2., .8), (21, -28.6, 'pedra3', .2, 1.), (3.8, -45., 'pedra3', .7, .5)): prop(n_, x, z, a, e, -.12)
+for x, z in ((9.6, -7.4), (10.2, -14.6), (18.6, -14.8), (17.0, -22.6), (9.0, -21.0), (21.6, -34.2), (12.6, -33.), (19.9, -38.2), (11.4, -40.6), (-9.0, -30.0)): y = ch(x, z); fungo(x, y, z)
+for x, z, n_, a, e in ((9.4, -17, 'pedra3', 1., .9), (19.9, -21.4, 'pedra5', .3, .8), (13.6, -23.2, 'pedra3', 2., .7), (12.0, -35.2, 'pedra5', 2., .8), (12.2, -29.6, 'pedra3', .2, 1.), ): prop(n_, x, z, a, e, -.12)
 for k in range(26): # estalactites
     t = TR[rng.integers(2, len(TR) - 1)]; x, y, z = np.array(t[0]) + (np.array(t[1]) - np.array(t[0])) * rng.random() + [rng.uniform(-.6, .6) * t[2], 0, rng.uniform(-.6, .6) * t[2]]; l = _tri.intersects_location([[x, y + 1.2, z]], [[0, 1, 0]], multiple_hits=False)[0]
     if len(l) and l[0][1] - y > 2.6 and not (10.5 < x < 17 and -42 < z < -36): h = rng.uniform(.5, 1.5) * min(1.6, (l[0][1] - y) / 4); torno([(0, -h), (h * .09, -h * .5), (h * .2, .15)], 5, x, l[0][1], z, 'rocha2', col=False)
@@ -334,11 +337,20 @@ yf = ch(13.4, -37.2); torno([(.8, -.1), (.8, .5), (.62, .55), (.62, .7), (0, .7)
 # --- átrio
 for x, y, z, a in ((-15.9, 5.9, -52.4, np.pi / 2), (-15.9, 5.9, -61.5, np.pi / 2), (7.9, 5.9, -50.8, -np.pi / 2), (7.9, 5.9, -61.5, -np.pi / 2), (-9.2, 6.1, -65.9, 0), (1.2, 6.1, -65.9, 0)): tocha(x, y, z, a)
 luz(-4, 3.4, -56, MAR, 7.5, .8); luz(-4, 9.4, -56, LUA, 12, .7); FEIXE.append(dict(p=[-4, 3.4, -56], h=8, r0=.9, r1=2.1, c=LUA))
-for x, z, n_, a, e in ((-12.6, -48.2, 'barris', 1.2, .72), (5.8, -64.2, 'caixa', .3, 1.7), (6.3, -63.2, 'barril', .3, 1.), (-14.6, -64.6, 'busto', .8, 1.6), (6.8, -47.4, 'pedra3', .7, .8), (3.6, -46.9, 'pedra3', 2.4, .55), (-14.8, -47.4, 'anfora', 0, 1.6), (-14.2, -47.1, 'anfora', 2, 1.3)): prop(n_, x, z, a, e)
+for x, z, n_, a, e in ((-12.6, -48.2, 'barris', 1.2, .72), (5.8, -64.2, 'caixa', .3, 1.7), (6.3, -63.2, 'barril', .3, 1.), (-14.6, -64.6, 'busto', .8, 1.6), (2.4, -46.8, 'pedra3', 2.4, .55), (-14.8, -47.4, 'anfora', 0, 1.6), (-14.2, -47.1, 'anfora', 2, 1.3)): prop(n_, x, z, a, e)
 for x in (-8.6, .6):
     for z in (-51.2, -60.6): prop('estatua', x, z, np.pi / 2 if x < -4 else -np.pi / 2, .9)
-altar(9.9, -56, -np.pi / 2, 'Átrio Afundado', 6.)
-for x, y, z, w, h, a in ((-8.6, 10.2, -51.3, 1.9, 1.5, 1.57), (.6, 10.2, -55.9, 1.9, 1.3, 1.57), (-4, 10.9, -47.2, 4, 3.2, 0), (-13, 7.3, -58.2, 2.4, 1.7, 0), (4.6, 7.3, -53.6, 2.4, 1.6, 0), (8.5, 6.9, -54.6, 1.2, 1.7, 1.57), (6.2, 7.2, -46.3, 2.6, 1.8, 0)): carta((x, y, z), w, h, a, 'alga')
+altar(13.6, -56, -np.pi / 2, 'Átrio Afundado', 6.)
+caixa((2.8, 3.5, -46.6), (9.4, 4.02, -45.3), 'laje', 1.2) # soleira onde a caverna arrombou a parede
+caixa((7.6, 3.5, -46.75), (10.2, 9., -45.7), 'arenito_m', 1.2) # o que sobrou da parede, de um lado do rombo
+# abrigo: fogo, cama, mercadoria na esteira; duas tochas e lenha empilhada marcam a porta por fora
+for z in (-54.1, -57.9): tocha(7.9, 5.9, z, -np.pi / 2, r=7)
+objeto('fogueira', (11.3, 4.05, -58.2), e=.8); luz(11.3, 4.9, -58.1, FOGO, 7.5, 1.7, 1); CHAMA.append(dict(t='fogueira', p=[11.3, 4.3, -58.2], s=.45))
+caixa((9.15, 4., -59.9), (10.2, 4.34, -57.9), 'tabua2', 1.2); caixa((9.2, 4.34, -59.85), (10.15, 4.42, -58.0), 'linho', 1.2, col=False); caixa((9.3, 4.42, -59.8), (10.05, 4.54, -59.4), 'pano', 1., col=False)
+caixa((9.7, 4., -54.1), (12.5, 4.025, -53.2), 'damasco', 1.4, faces='Y', col=False)
+for x, z, n_, a, e in ((14.4, -53.6, 'barris', .4, .7), (9.6, -53.5, 'caixa', .2, 1.5), (13.2, -53.5, 'caixa2', .4, 1.), (14.5, -59.4, 'barril', .1, 1.), (13.5, -59.5, 'anfora', 0, 1.5), (12.6, -57.7, 'banco', 1.5, .9), (7.3, -59.3, 'barris', 1.2, .7), (7.4, -52.6, 'caixa', .3, 1.6), (7.2, -51.7, 'barril', 0, .95)): prop(n_, x, z, a, e)
+objeto('lampiao', (12.2, 4., -53.5), ry(.4), 1.1); luz(12.1, 4.7, -54., FOGO, 4.5, .9, 1); CHAMA.append(dict(t='brasa', p=[12.2, 4.24, -53.5], s=.11)); carta((9.1, 6.9, -57.6), 1.6, 1.8, np.pi / 2, 'rede', incl=.1)
+for x, y, z, w, h, a in ((-8.6, 10.2, -51.3, 1.9, 1.5, 1.57), (.6, 10.2, -55.9, 1.9, 1.3, 1.57), (-4, 10.9, -47.2, 4, 3.2, 0), (-13, 7.3, -58.2, 2.4, 1.7, 0), (4.6, 7.3, -53.6, 2.4, 1.6, 0), (6.2, 7.2, -46.3, 2.6, 1.8, 0)): carta((x, y, z), w, h, a, 'alga')
 for x, z in ((-6.4, -53.6), (-1.6, -58.2)): carta((x, 11., z), .55, 5., .3, 'corrente', 1, 5)
 # --- casa da guarda
 for x, y, z, a in ((-30.9, 6., -56, np.pi / 2), (-20.5, 6., -61.9, 0)): tocha(x, y + (.7 if x < -28 else 0), z, a, r=8)
@@ -364,17 +376,20 @@ ETAPA = 'v_coisas'; exec(open(AQUI + '/voltas.py').read())
 ETAPA = 'w_coisas'; exec(open(AQUI + '/voltas2.py').read())
 ETAPA = 'r_coisas'; exec(open(AQUI + '/rodas.py').read())
 ETAPA = 'cenario'; exec(open(AQUI + '/cenario.py').read())
+ETAPA = 'e_coisas'; exec(open(AQUI + '/entranhas.py').read())
 ETAPA = 'm_ilha'; exec(open(AQUI + '/mare.py').read())
+ETAPA = 'e_conchas'; exec(open(AQUI + '/entranhas.py').read())
 # ================================================================== água (malha com profundidade)
 def agua(nome, x0, z0, x1, z1, y, passo=1., tipo='poca', dentro=None):
     xs, zs = np.arange(x0, x1 + 1e-6, passo), np.arange(z0, z1 + 1e-6, passo); X_, Z_ = np.meshgrid(xs, zs, indexing='ij'); o = np.stack([X_.ravel(), np.full(X_.size, y + .02), Z_.ravel()], 1); l, ir, _ = _tri.intersects_location(o, np.tile([0, -1., 0], (len(o), 1)), multiple_hits=False); D = np.full(len(o), 9. if tipo == 'mar' else -1.); D[ir] = y + .02 - l[:, 1]
-    if dentro: D = np.where(dentro(o[:, 0], o[:, 2]), D, -1.)
+    if dentro: v_ = dentro(o[:, 0], o[:, 2]); D = np.where(v_, D, -1.) if v_.dtype == bool else np.minimum(D, v_) # número = teto de fundura (a água vai rareando até ali)
     D = D.reshape(X_.shape); AGUA.append(dict(n=nome, t=tipo, y=y, x0=x0, z0=z0, p=passo, nx=len(xs), nz=len(zs), d=[round(float(v), 2) for v in D.ravel()]))
 _tri = None; PISO(0, 20)
 if tipo_mar := True:
     xs, zs = np.arange(-44, 44.1, 2.), np.arange(6, 70.1, 2.); X_, Z_ = np.meshgrid(xs, zs, indexing='ij'); AGUA.append(dict(n='mar', t='mar', y=0., x0=-44, z0=6, p=2., nx=len(xs), nz=len(zs), d=[round(float(v), 2) for v in (-praia(X_, Z_)).ravel()]))
-agua('poça', 11, -25, 25, -12, .22, .8); agua('salão', 13, -42, 26, -28, 1.75, .8); agua('átrio', -7, -62, -1, -50, 3.42, 1.); agua('canal', 26.6, -121, 31.4, -86.2, PB - .5, .8); agua('subida', 61.6, -99.6, 71.2, -95.4, -11.6, .8); agua('cisterna', 3, -105, 17, -85, -8.3, 1.); agua('fonte', 26, -77, 32, -71, PB + .38, .5, dentro=lambda x, z: np.hypot(x - 29, z + 74) < 2.62); agua('presos', -30, -41, -22, -34, 1.42, 1.); agua('gruta', 45, 16, 75, 44, 0., 1.); [agua('jardim%d' % k, x - 1.6, z - 1.6, x + 1.6, z + 1.6, JM + .32, .4, dentro=lambda a, b, x=x, z=z: np.hypot(a - x, b - z) < 1.36) for k, (x, z) in enumerate(((94.4, -73.8), (112.8, -73.9)))]; agua('arena', -17.6, -103.6, 9.6, -76.4, 4.07, 1.7, 'raso')
+agua('poça', 11, -25, 25, -12, .22, .8, dentro=lambda x, z: x < 20.4); agua('salão', 13, -42, 26, -28, 1.75, .8, dentro=lambda x, z: (21.6 - x) * .09); agua('átrio', -7, -62, -1, -50, 3.42, 1.); agua('canal', 26.6, -121, 31.4, -86.2, PB - .5, .8); agua('subida', 61.6, -99.6, 71.2, -95.4, -11.6, .8); agua('cisterna', 3, -105, 17, -85, -8.3, 1.); agua('fonte', 26, -77, 32, -71, PB + .38, .5, dentro=lambda x, z: np.hypot(x - 29, z + 74) < 2.62); agua('presos', -30, -41, -22, -34, 1.42, 1.); agua('gruta', 45, 16, 75, 44, 0., 1.); [agua('jardim%d' % k, x - 1.6, z - 1.6, x + 1.6, z + 1.6, JM + .32, .4, dentro=lambda a, b, x=x, z=z: np.hypot(a - x, b - z) < 1.36) for k, (x, z) in enumerate(((94.4, -73.8), (112.8, -73.9)))]; agua('arena', -17.6, -103.6, 9.6, -76.4, 4.07, 1.7, 'raso')
 ETAPA = 'r_agua'; exec(open(AQUI + '/rodas.py').read())
+ETAPA = 'e_agua'; exec(open(AQUI + '/entranhas.py').read())
 ETAPA = 'm_agua'; exec(open(AQUI + '/mare.py').read())
 # ================================================================== LUZ
 print('triângulos', {k: sum(len(a[0]) for a in v) for k, v in G.items()}, 'luzes', len(LUZ))
@@ -402,7 +417,7 @@ def hemis(o, n, S, amb, NR=72, mx=60.):
     for s in range(NR):
         d = r.normal(size=(len(o), 3)); d /= np.linalg.norm(d, axis=1, keepdims=True)
         if n is not None: d = n + d * .98; d /= np.linalg.norm(d, axis=1, keepdims=True)
-        h = R_.intersects_first(o, d); k = h >= 0; c = np.zeros((len(o), 3)); fr = (TN[h] * d).sum(1) < 0; c[k] = (S[h] * fr[:, None])[k]; ceu = ~k & ((o[:, 2] > -4) | (o[:, 2] < -104) | CID(o)) & (d[:, 1] > -.1); c[ceu] = np.array([.13, .20, .33]) * (.6 + .8 * lim(d[ceu, 1:2])); C += c
+        h = R_.intersects_first(o, d); k = h >= 0; c = np.zeros((len(o), 3)); fr = (TN[h] * d).sum(1) < 0; c[k] = (S[h] * fr[:, None])[k]; ceu = ~k & ((o[:, 2] > -4) | (o[:, 2] < -104) | CID(o)) & ~naE(o) & (d[:, 1] > -.1); c[ceu] = np.array([.13, .20, .33]) * (.6 + .8 * lim(d[ceu, 1:2])); C += c
         t = np.full(len(o), 9.); t[k] = np.abs(((TP[h[k], 0] - o[k]) * TN[h[k]]).sum(1) / np.where(np.abs((d[k] * TN[h[k]]).sum(1)) < 1e-6, 1e-6, (d[k] * TN[h[k]]).sum(1))); A += lim(t / 2.2) ** .7
     return C / NR, A / NR
 ALB = np.concatenate([ALB, np.zeros((205 - len(ALB),) + ALB.shape[1:])]); ALB[200:205] = [(ALB[cam[p]] + ALB[cam[q]]) / 2 for p, q in (('rocha', 'rocha2'), ('rocha', 'rocha2'), ('areia', 'areia2'), ('seixos', 'cascalho'), ('rocha3', 'rocha2'))]; ce = TP.mean(1) + TN * .04; D0, _ = direta(ce, TN, 1); S = D0 * ALB[TL] * 1.5; I1, _ = hemis(ce, TN, S, 0, 24); S2 = (D0 + I1 * 1.3) * ALB[TL] * 1.5; print('luz base pronta', flush=True)
@@ -420,7 +435,7 @@ for k in J:
 # sondas para objetos móveis
 from scipy.ndimage import uniform_filter
 SONDAS = []
-for sx, sy, sz in ((np.arange(-33, 82, 2.), np.arange(-17.2, 12, 2.2), np.arange(-124, 42, 2.)), (np.arange(71, 127, 2.), np.arange(-1.6, 46, 2.2), np.arange(-127, -49, 2.)), (np.arange(-85, -33, 2.), np.arange(-3.4, 9, 2.2), np.arange(-77, -28, 2.)), (np.arange(37, 77, 2.), np.arange(-12.2, 6, 2.2), np.arange(15, 46, 2.))):
+for sx, sy, sz in ((np.arange(-33, 82, 2.), np.arange(-17.2, 12, 2.2), np.arange(-124, 42, 2.)), (np.arange(71, 127, 2.), np.arange(-1.6, 46, 2.2), np.arange(-127, -49, 2.)), (np.arange(-85, -33, 2.), np.arange(-3.4, 9, 2.2), np.arange(-77, -28, 2.)), (np.arange(37, 77, 2.), np.arange(-12.2, 6, 2.2), np.arange(15, 46, 2.)), (np.arange(20, 126, 2.), np.arange(-23.4, 4, 2.2), np.arange(-54, 11, 2.))):
     pg = np.stack(np.meshgrid(sx, sy, sz, indexing='ij'), -1).reshape(-1, 3); C, _ = direta(pg, None, 1); I, A = hemis(pg, None, S2, 0, 40); SO = C * 1.0 + I * 1.5 + np.array([.02, .026, .034]) * 1.4
     # espalha para fora das paredes (sonda dentro da pedra = escura)
     h = R_.intersects_first(pg, np.tile([0, -1., 0], (len(pg), 1))); ruim = (h >= 0) & (TN[h] @ [0, 1, 0] < 0) | (h < 0); g3 = SO.reshape(len(sx), len(sy), len(sz), 3); w = (~ruim).astype(float).reshape(g3.shape[:3])
@@ -448,7 +463,7 @@ def solto(nome, V, F, U, lay, i=None, w=None):
     if i is not None: put(nome + '.bi', i, 'u1'); put(nome + '.bw', np.round(w * 255), 'u1')
 OBJ = dict(OBJ); OBJ['punhal.f'] = OBJ['punhal.f'][OBJ['punhal.v'][OBJ['punhal.f']][:, :, 0].min(1) < .035] # sem a bainha
 for n_ in ('sabre', 'punhal', 'maca', 'espada', 'bau', 'bau_t', 'concha', 'busto', 'chifre', 'chapeu', 'jarro', 'escudo', 'anfora', 'lampiao', 'vaso', 'castical'): solto(n_, OBJ[n_ + '.v'], OBJ[n_ + '.f'], OBJ[n_ + '.u'], np.full(len(OBJ[n_ + '.v']), cam[n_]))
-for n_ in ('afogado', 'guardiao', 'velho', 'mirra', 'tome', 'sineiro', 'mao_d', 'mao_e', 'iris', 'cortesa', 'cortesao', 'ama', 'alabardeiro', 'valenca', 'duarte', 'quiteria', 'prego', 'cobrador', 'ossada', 'jardineira', 'mare3'): pg_ = GEN[n_ + '.p']; m_ = pg_.max() > 0; solto(n_, GEN[n_ + '.v'], GEN[n_ + '.f'], GEN[n_ + '.u'], np.array([cam[f'{n_}{p}'] if m_ or f'{n_}0' in cam else cam[n_] for p in pg_]), GEN[n_ + '.i'], GEN[n_ + '.w']); put(n_ + '.osso', GEN[n_ + '.r'], 'f4')
+for n_ in ('afogado', 'guardiao', 'velho', 'mirra', 'tome', 'sineiro', 'mao_d', 'mao_e', 'iris', 'cortesa', 'cortesao', 'ama', 'alabardeiro', 'valenca', 'duarte', 'quiteria', 'prego', 'cobrador', 'ossada', 'jardineira', 'mare3', 'mineiro', 'capataz', 'zulmira'): pg_ = GEN[n_ + '.p']; m_ = pg_.max() > 0; solto(n_, GEN[n_ + '.v'], GEN[n_ + '.f'], GEN[n_ + '.u'], np.array([cam[f'{n_}{p}'] if m_ or f'{n_}0' in cam else cam[n_] for p in pg_]), GEN[n_ + '.i'], GEN[n_ + '.w']); put(n_ + '.osso', GEN[n_ + '.r'], 'f4')
 PG = {k[:-2]: np.round(GEN[k], 4).tolist() for k in GEN if k.endswith('.g')}
 json.dump(dict(cam=CAM, a=man, bl=BL, chama=[{**c, 'p': [round(float(x), 2) for x in c['p']]} for c in CHAMA], ent=[{**e, 'p': [round(float(x), 2) for x in e['p']]} for e in ENT], agua=AGUA, feixe=[{**f, 'p': [round(float(x), 2) for x in f['p']]} for f in FEIXE], sonda=[[float(a[0]), float(b[0]), float(c[0]), 2., 2.2, 2., len(a), len(b), len(c)] for a, b, c, _ in SONDAS], punho=PG, segredo=[round(float(x), 2) for x in SEGREDO], arena=AR), open(OUT + '/mundo.json', 'w'), separators=(',', ':')); open(OUT + '/mundo.bin', 'wb').write(buf)
 W = 12; H_ = -(-len(CAM) // W); A = np.zeros((H_ * 128, W * 128, 4), np.uint8); A[..., 3] = 255
