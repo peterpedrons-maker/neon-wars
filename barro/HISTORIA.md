@@ -11,7 +11,7 @@
 
 ## Gente
 - **Velho cego / Amaro**: gentil e mentiroso. Com três provas dá para dizer o nome dele.
-- **Mirra**: veio cobrar ou pagar a dívida da avó. Você escolhe contar a verdade ou não.
+- **Mirra**: vive num abrigo com fogo e cama ao lado do Átrio, junto da concha, onde os de pé não entram (nem perto do fogo do velho; ninguém sabe por quê). Veio cobrar ou pagar a dívida da avó. Você escolhe contar a verdade ou não.
 - **Tomé**: culpado pela coroa. A mulher dele, **Zulmira**, virou sal no jardim.
 - **Capitão Valença**: o seu capitão. Encantador, perdeu trinta e um marinheiros, quer assinar para tê-los de volta. Ajuda, depois vira inimigo.
 - **Duarte, o imediato**: no porão do navio, com a lista dos mortos. Sabe que você está nela.

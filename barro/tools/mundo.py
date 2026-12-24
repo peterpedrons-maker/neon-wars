@@ -88,7 +88,7 @@ def enseada(x, z): # >0 dentro da enseada
     a = 1 - np.sqrt((x / 25.) ** 2 + ((z - 20) / 21.) ** 2); w = np.where(z > 20, 1 - np.abs(x) / (25 + (z - 20) * .55), a); return np.maximum(np.where(z > 20, w, a) * 21, 4.6 - np.hypot(x + 22.8, z - 5.))
 # trechos da caverna: (a, b, raio, altura) nos pés
 TR = [((18, -2.6, 31.5), (38, -3.1, 31.5), 1.75, 2.7), ((15.5, -1.5, 29.6), (20.5, -2.6, 31.3), 2.5, 3.6), ((6, 1.7, 4), (8, 1.2, -6), 1.9, 3.4), ((8, 1.2, -6), (11, .7, -12), 1.7, 3.0), ((11, .7, -12), (13, .55, -17), 3.4, 4.2), ((13, .55, -17), (15.5, .55, -20), 5.6, 6.0),
-      ((12, .6, -21), (5, 1.0, -24), 1.45, 2.7), ((5, 1.0, -24), (0, 1.05, -26), 3.6, 3.7), ((16, .7, -23), (18.5, 1.6, -29), 1.7, 3.2), ((18.5, 1.6, -29), (16, 2.6, -36), 4.6, 9.5), ((16, 2.6, -36), (13.2, 3.0, -39), 4.2, 8.), ((13.2, 3.0, -39), (7.2, 3.95, -43.2), 1.75, 3.3), ((7.2, 3.95, -43.2), (5.6, 4.0, -48), 1.75, 3.1)]
+      ((12, .6, -21), (5, 1.0, -24), 1.45, 2.7), ((5, 1.0, -24), (0, 1.05, -26), 3.6, 3.7), ((16, .7, -23), (18.5, 1.6, -29), 1.7, 3.2), ((18.5, 1.6, -29), (16, 2.6, -36), 4.6, 9.5), ((16, 2.6, -36), (13.2, 3.0, -39), 4.2, 8.), ((13.2, 3.0, -39), (6.6, 3.95, -43.0), 2.5, 4.1), ((6.6, 3.95, -43.0), (4.5, 4.0, -48), 2.35, 3.8)]
 SEG = [((0, 1.05, -26), (-6.2, 1.05, -27.4), 1.25, 2.3), ((-6.2, 1.05, -27.4), (-9.5, 1.0, -28), 2.7, 3.2)]
 POCAS = [(17.8, -17.6, 3.6, 1.35), (20.2, -34.5, 3.4, 1.5), (-10.8, -28.6, 1.2, .5)]
 def capsulas(P, lista):
@@ -129,7 +129,7 @@ def abob(eixo, c0, meia, h, f): # abóbada: baixa nas beiradas
     return lambda x, z: f(x, z) + h - 1.15 * (abs((x if eixo == 'x' else z) - c0) / meia) ** 2.2
 # átrio afundado
 sala(-16, -66, 8, -46, 4., 7.4, 'piso', 'arenito', 'teto', 'arenito_m'); sala(-9, -66, 1, -46, 4., 11., 'xadrez', 'arenito', 'teto', 'arenito_m'); sala(-7, -62, -1, -50, 2.7, 11., 'mosaico', 'limo', 'teto')
-sala(8, -58, 11, -54, 4., lambda x, z: 7.0 - .0 * x, 'mosaico', 'reboco', 'reboco', 'arenito_m')                               # nicho do altar (leste)
+sala(8, -57, 9, -55, 4., 6.4, 'laje', 'arenito', 'teto', 'arenito_m'); sala(9, -60, 15, -53, 4., 7., 'laje', 'reboco', 'teto', 'arenito_m')   # abrigo da concha (leste): porta estreita, onde a Mirra se esconde
 # guarda
 sala(-19, -58, -16, -55, 4., 6.8, 'piso', 'parede', 'teto', 'parede_m'); sala(-31, -62, -19, -50, 4., 8.2, 'laje', 'parede', 'tabua', 'parede_m')
 for k_ in range(3): sala(-31 + k_ * 4, -66, -28 + k_ * 4, -62, 4., 6.8, 'laje', 'limo', 'teto')                                  # celas ao norte
@@ -219,7 +219,7 @@ def moldura(x, z, larg, y0, alt, eixo='x', L='arenito', p=.55, s=.45, arq=True):
         for zz, o in ((p / 2, 1), (-p / 2, -1)): q = [f(a, r0, zz), f(a, r1, zz), f(b, r1, zz), f(b, r0, zz)]; Q.append(q if o > 0 else q[::-1]); u = [[a * w / 2, .3], [a * w / 2, 0], [b * w / 2, 0], [b * w / 2, .3]]; U.append(u if o > 0 else u[::-1])
         q = [f(a, r0, -p / 2), f(a, r0, p / 2), f(b, r0, p / 2), f(b, r0, -p / 2)]; Q.append(q); U.append([[a * w / 2, 0], [a * w / 2, .3], [b * w / 2, .3], [b * w / 2, 0]])
     quads(np.array(Q) @ M.T + t, U, L if L != 'arenito_m' else 'arenito')
-moldura(-4, -65.9, 4., 4., 3.2); moldura(-15.9, -56.5, 3., 4., 2., 'z', p=.6); moldura(-19., -56.5, 3., 4., 2., 'z', p=.5); moldura(-23.5, -50., 3., 4., 2.2, p=.5); moldura(8.1, -56, 4., 4., 2.2, 'z', p=.4); moldura(-4, -74., 4., 4., 2.8, p=.5); moldura(-4, -77.2, 4., 4., 2.9, p=.9)
+moldura(-4, -65.9, 4., 4., 3.2); moldura(-15.9, -56.5, 3., 4., 2., 'z', p=.6); moldura(-19., -56.5, 3., 4., 2., 'z', p=.5); moldura(-23.5, -50., 3., 4., 2.2, p=.5); moldura(8.05, -56, 2., 4., 1.75, 'z', p=.4, s=.34); moldura(-4, -74., 4., 4., 2.8, p=.5); moldura(-4, -77.2, 4., 4., 2.9, p=.9)
 # tímpano que fecha a porta grande acima da altura das folhas
 caixa((-6, 7.2, -66.4), (-2, 8.6, -66.1), 'arenito', faces='zZy')
 # fachada da passagem na praia
@@ -325,7 +325,7 @@ objeto('lampiao', (8.9, ch(8.9, 4.4), 4.4), ry(.6), 1.3); luz(8.8, ch(8.9, 4.4) 
 # --- caverna
 luz(13.2, 3.4, -16.4, LUA, 8, .55)
 for x, z in ((9.6, -7.4), (10.2, -14.6), (18.6, -14.8), (17.0, -22.6), (9.0, -21.0), (21.6, -34.2), (12.6, -33.), (19.9, -38.2), (11.4, -40.6), (-9.0, -30.0)): y = ch(x, z); fungo(x, y, z)
-for x, z, n_, a, e in ((9.4, -17, 'pedra3', 1., .9), (19.9, -21.4, 'pedra5', .3, .8), (13.6, -23.2, 'pedra3', 2., .7), (12.0, -35.2, 'pedra5', 2., .8), (12.2, -29.6, 'pedra3', .2, 1.), (3.8, -45., 'pedra3', .7, .5)): prop(n_, x, z, a, e, -.12)
+for x, z, n_, a, e in ((9.4, -17, 'pedra3', 1., .9), (19.9, -21.4, 'pedra5', .3, .8), (13.6, -23.2, 'pedra3', 2., .7), (12.0, -35.2, 'pedra5', 2., .8), (12.2, -29.6, 'pedra3', .2, 1.), ): prop(n_, x, z, a, e, -.12)
 for k in range(26): # estalactites
     t = TR[rng.integers(2, len(TR) - 1)]; x, y, z = np.array(t[0]) + (np.array(t[1]) - np.array(t[0])) * rng.random() + [rng.uniform(-.6, .6) * t[2], 0, rng.uniform(-.6, .6) * t[2]]; l = _tri.intersects_location([[x, y + 1.2, z]], [[0, 1, 0]], multiple_hits=False)[0]
     if len(l) and l[0][1] - y > 2.6 and not (10.5 < x < 17 and -42 < z < -36): h = rng.uniform(.5, 1.5) * min(1.6, (l[0][1] - y) / 4); torno([(0, -h), (h * .09, -h * .5), (h * .2, .15)], 5, x, l[0][1], z, 'rocha2', col=False)
@@ -337,11 +337,20 @@ yf = ch(13.4, -37.2); torno([(.8, -.1), (.8, .5), (.62, .55), (.62, .7), (0, .7)
 # --- átrio
 for x, y, z, a in ((-15.9, 5.9, -52.4, np.pi / 2), (-15.9, 5.9, -61.5, np.pi / 2), (7.9, 5.9, -50.8, -np.pi / 2), (7.9, 5.9, -61.5, -np.pi / 2), (-9.2, 6.1, -65.9, 0), (1.2, 6.1, -65.9, 0)): tocha(x, y, z, a)
 luz(-4, 3.4, -56, MAR, 7.5, .8); luz(-4, 9.4, -56, LUA, 12, .7); FEIXE.append(dict(p=[-4, 3.4, -56], h=8, r0=.9, r1=2.1, c=LUA))
-for x, z, n_, a, e in ((-12.6, -48.2, 'barris', 1.2, .72), (5.8, -64.2, 'caixa', .3, 1.7), (6.3, -63.2, 'barril', .3, 1.), (-14.6, -64.6, 'busto', .8, 1.6), (6.8, -47.4, 'pedra3', .7, .8), (3.6, -46.9, 'pedra3', 2.4, .55), (-14.8, -47.4, 'anfora', 0, 1.6), (-14.2, -47.1, 'anfora', 2, 1.3)): prop(n_, x, z, a, e)
+for x, z, n_, a, e in ((-12.6, -48.2, 'barris', 1.2, .72), (5.8, -64.2, 'caixa', .3, 1.7), (6.3, -63.2, 'barril', .3, 1.), (-14.6, -64.6, 'busto', .8, 1.6), (2.4, -46.8, 'pedra3', 2.4, .55), (-14.8, -47.4, 'anfora', 0, 1.6), (-14.2, -47.1, 'anfora', 2, 1.3)): prop(n_, x, z, a, e)
 for x in (-8.6, .6):
     for z in (-51.2, -60.6): prop('estatua', x, z, np.pi / 2 if x < -4 else -np.pi / 2, .9)
-altar(9.9, -56, -np.pi / 2, 'Átrio Afundado', 6.)
-for x, y, z, w, h, a in ((-8.6, 10.2, -51.3, 1.9, 1.5, 1.57), (.6, 10.2, -55.9, 1.9, 1.3, 1.57), (-4, 10.9, -47.2, 4, 3.2, 0), (-13, 7.3, -58.2, 2.4, 1.7, 0), (4.6, 7.3, -53.6, 2.4, 1.6, 0), (8.5, 6.9, -54.6, 1.2, 1.7, 1.57), (6.2, 7.2, -46.3, 2.6, 1.8, 0)): carta((x, y, z), w, h, a, 'alga')
+altar(13.6, -56, -np.pi / 2, 'Átrio Afundado', 6.)
+caixa((2.8, 3.5, -46.6), (9.4, 4.02, -45.3), 'laje', 1.2) # soleira onde a caverna arrombou a parede
+caixa((7.6, 3.5, -46.75), (10.2, 9., -45.7), 'arenito_m', 1.2) # o que sobrou da parede, de um lado do rombo
+# abrigo: fogo, cama, mercadoria na esteira; duas tochas e lenha empilhada marcam a porta por fora
+for z in (-54.1, -57.9): tocha(7.9, 5.9, z, -np.pi / 2, r=7)
+objeto('fogueira', (11.3, 4.05, -58.2), e=.8); luz(11.3, 4.9, -58.1, FOGO, 7.5, 1.7, 1); CHAMA.append(dict(t='fogueira', p=[11.3, 4.3, -58.2], s=.45))
+caixa((9.15, 4., -59.9), (10.2, 4.34, -57.9), 'tabua2', 1.2); caixa((9.2, 4.34, -59.85), (10.15, 4.42, -58.0), 'linho', 1.2, col=False); caixa((9.3, 4.42, -59.8), (10.05, 4.54, -59.4), 'pano', 1., col=False)
+caixa((9.7, 4., -54.1), (12.5, 4.025, -53.2), 'damasco', 1.4, faces='Y', col=False)
+for x, z, n_, a, e in ((14.4, -53.6, 'barris', .4, .7), (9.6, -53.5, 'caixa', .2, 1.5), (13.2, -53.5, 'caixa2', .4, 1.), (14.5, -59.4, 'barril', .1, 1.), (13.5, -59.5, 'anfora', 0, 1.5), (12.6, -57.7, 'banco', 1.5, .9), (7.3, -59.3, 'barris', 1.2, .7), (7.4, -52.6, 'caixa', .3, 1.6), (7.2, -51.7, 'barril', 0, .95)): prop(n_, x, z, a, e)
+objeto('lampiao', (12.2, 4., -53.5), ry(.4), 1.1); luz(12.1, 4.7, -54., FOGO, 4.5, .9, 1); CHAMA.append(dict(t='brasa', p=[12.2, 4.24, -53.5], s=.11)); carta((9.1, 6.9, -57.6), 1.6, 1.8, np.pi / 2, 'rede', incl=.1)
+for x, y, z, w, h, a in ((-8.6, 10.2, -51.3, 1.9, 1.5, 1.57), (.6, 10.2, -55.9, 1.9, 1.3, 1.57), (-4, 10.9, -47.2, 4, 3.2, 0), (-13, 7.3, -58.2, 2.4, 1.7, 0), (4.6, 7.3, -53.6, 2.4, 1.6, 0), (6.2, 7.2, -46.3, 2.6, 1.8, 0)): carta((x, y, z), w, h, a, 'alga')
 for x, z in ((-6.4, -53.6), (-1.6, -58.2)): carta((x, 11., z), .55, 5., .3, 'corrente', 1, 5)
 # --- casa da guarda
 for x, y, z, a in ((-30.9, 6., -56, np.pi / 2), (-20.5, 6., -61.9, 0)): tocha(x, y + (.7 if x < -28 else 0), z, a, r=8)

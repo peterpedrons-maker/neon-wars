@@ -20,11 +20,12 @@ if ETAPA == 'v_celas':
     top2 = lambda x, z: 7.4 - 1.6 * (abs(x + 26) / 5) ** 2.2
     sala(-31, -26, -21, -14, 1.9, top2, 'laje', 'parede', 'teto', 'parede_m')                                               # sala desabada
     for k, y in enumerate((2.2, 2.5, 2.8, 3.1)): sala(-31, -16 - k, -28, -15 - k, y, top2, 'laje', 'parede', 'teto', 'parede_m')
-    sala(-31, -25, -28, -19, 3.4, top2, 'laje', 'parede', 'teto', 'parede_m')
+    sala(-31, -23, -28, -19, 3.4, top2, 'laje', 'parede', 'teto', 'parede_m')
     sala(-25, -14, -22, 2, 1.9, lambda x, z: 5.4 - 1.05 * (abs(x + 23.5) / 1.5) ** 2.2, 'laje', 'limo', 'teto', 'parede_m')
     # ---------------- átrio: escada da galeria
     sala(-19, -48, -16, -46, 4., 7., 'laje', 'arenito', 'teto', 'arenito_m'); sala(-19, -55, -17, -48, rGal, lambda x, z: rGal(x, z) + 3., 'laje', 'limo', 'teto', 'arenito_m')
     for i in (-19, -18): FURO.add((i, -55, 0, -1))
+    for j in range(-55, -49): FECHA.update({('base', -20, j, 1, 0), ('base', -19, j, -1, 0)})  # a escada não aparece mais recortada na parede da casa da guarda
     for j in range(-66, -46):                                                                                               # nave aberta para a galeria
         for k in ((-9, j, -1, 0), (0, j, 1, 0)): ABRE[('base',) + k] = (YG if j in (-65, -64) else YG + .75, 11.)
     # ---------------- escada da torre: patamar com janela para a cidade
@@ -82,9 +83,9 @@ elif ETAPA == 'v_coisas':
     for x, z in ((-29.4, -35.4), (-22.6, -40.4)): fungo(x, 1.6, z, 4, 4., .7)
     # ================ sala desabada
     entulho(-22.9, -24.4, 1.9, 13, 1.6); entulho(-26.4, -15.2, 1.9, 8, .95); entulho(-23.6, -19.4, 1.9, 5, .7)
-    moldura(-23.5, -14.05, 3., 1.9, 2.0, p=.5, s=.4); balaustre((-28.05, -25), (-28.05, -19), 3.4)
+    moldura(-23.5, -14.05, 3., 1.9, 2.0, p=.5, s=.4); balaustre((-28.05, -23), (-28.05, -19), 3.4); balaustre((-30.95, -23.05), (-28.05, -23.05), 3.4)
     for z in (-22.6, -17.6): coluna(-25.6, z, 1.9, 6.9 if z < -20 else 4.1, .42, 'arenito', 'arenito_m')
-    FEIXE.append(dict(p=[-22.9, 2.4, -24.0], h=5, r0=.6, r1=1.3, c=LUA)); luz(-23.2, 5.4, -23.6, LUA, 9, 1.5); tocha(-30.95, 5.3, -21.6, np.pi / 2, r=8.5); tocha(-21.05, 3.8, -17.2, -np.pi / 2, r=7.5); carta((-24.6, 6.8, -24.6), 2.2, 2.6, .3, 'raiz_d'); prop('barril', -30.4, -24.4, 0, 1., y=5.6); prop('caixa2', -29.4, -24.5, .3, 1.1, y=5.6)
+    FEIXE.append(dict(p=[-22.9, 2.4, -24.0], h=5, r0=.6, r1=1.3, c=LUA)); luz(-23.2, 5.4, -23.6, LUA, 9, 1.5); tocha(-30.95, 5.3, -21.6, np.pi / 2, r=8.5); tocha(-21.05, 3.8, -17.2, -np.pi / 2, r=7.5); carta((-24.6, 6.8, -24.6), 2.2, 2.6, .3, 'raiz_d'); prop('barril', -30.4, -22.4, 0, 1., y=5.6); prop('caixa2', -29.4, -22.5, .3, 1.1, y=5.6)
     tocha(-24.95, 3.9, -6, np.pi / 2, r=7.5)
     # ================ casa da guarda
     for z in (-58.4, -52.2): coluna(-25.2, z, 4., 7.6, .30, 'tabua2', 'tabua2')

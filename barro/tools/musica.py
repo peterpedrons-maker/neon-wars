@@ -162,3 +162,18 @@ for i, c in enumerate(S7 * 2):
     if i > 7: acorde(s, 3, b, 4.1, [c[2], c[3]], 50)
     if i % 8 == 0: s.note(6, b, 8, n('E4'), 40)
 s.seq(1, 0, [('B3', 3), ('C4', 1), ('B3', 2), ('F#3', 2), ('G3', 3), ('A3', 1), ('F#3', 4), ('E3', 3), ('F#3', 1), ('G3', 2), ('B3', 2), ('A3', 2), ('G3', 2), ('F#3', 4)], 60); s.seq(1, 32, [('E4', 3), ('D4', 1), ('B3', 2), ('D4', 2), ('C4', 3), ('B3', 1), ('A3', 4), ('C4', 2), ('B3', 2), ('G3', 4), ('A3', 2), ('F#3', 2), ('B2', 4)], 62); fim('m_sal', s, 64, -26, 5.5, .46)
+# O Capataz: marcha pesada de mina. Bigorna no contratempo, tímpanos, contrabaixo em ostinato, trombones e um violino áspero que sobe a cada volta
+s = Score(100, 41); s.inst(0, 47, vol=112); s.inst(1, 116, vol=96); s.inst(2, 43, vol=106); s.inst(3, 57, vol=90, pan=78); s.inst(4, 48, vol=80, pan=44); s.inst(5, 14, vol=70, pan=88); s.inst(6, 52, vol=84); s.inst(7, 40, vol=74, pan=50); s.inst(8, 112, vol=64, pan=96)
+K_ = [('C2', 'Eb3 G3 C4'), ('C2', 'Eb3 Ab3 C4'), ('Db2', 'F3 Ab3 Db4'), ('C2', 'E3 G3 Bb3'), ('F1', 'Ab3 C4 F4'), ('Eb2', 'G3 Bb3 Eb4'), ('Db2', 'F3 Ab3 Db4'), ('G1', 'B3 D4 F4')]
+for r_ in range(3):
+    for i, (g, a) in enumerate(K_):
+        b = (r_ * 8 + i) * 4; a = a.split(); G = n(g)
+        for t, w in ((0, 104), (2, 92)): s.note(0, b + t, .8, G + (12 if G < 34 else 0), w, vj=5); s.note(1, b + t, .7, 45, w, vj=5)
+        for t in (1, 3): s.note(8, b + t, .5, 72, 74 + 8 * (t == 3), vj=8)
+        [s.note(2, b + k * .5, .4, G + (12 if k in (3, 6) else 0), 86 - 10 * (k % 2), vj=6) for k in range(8)]
+        if r_ or i > 3: [s.note(4, b + t, .4, n(x) + 12, 72, vj=6) for t in (.5, 1.5, 2.5, 3, 3.5) for x in a[:2]]
+        if r_: acorde(s, 6, b, 4, a, 74)
+        if r_ == 2: [s.note(1, b + t, .4, 50, 78, vj=8) for t in (1.5, 3.25, 3.5)]
+        if i == 0: s.note(5, b, 6, n('C4'), 84)
+for o in (32, 64): s.seq(3, o, [('C4', 2), ('G3', 1), ('Ab3', 1), ('C4', 3), ('Bb3', 1), ('Ab3', 2), ('F3', 2), ('G3', 4), ('Ab3', 2), ('C4', 2), ('Eb4', 3), ('Db4', 1), ('F4', 2), ('Db4', 2), ('D4', 2), ('B3', 2)], 84)
+s.seq(7, 64, [('G5', 3), ('Ab5', 1), ('G5', 2), ('Eb5', 2), ('F5', 3), ('Ab5', 1), ('G5', 4), ('C6', 3), ('Bb5', 1), ('Bb5', 2), ('G5', 2), ('Ab5', 3), ('F5', 1), ('G5', 4)], 72); fim('m_capataz', s, 96, -19, 2.8, .26, 7500, tail=4.)

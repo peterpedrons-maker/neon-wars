@@ -26,7 +26,7 @@ norm = lambda a: a / (np.abs(a).max() + 1e-9)
 # ---------------- ambiente
 w = [ma(f) for f in ('wave_01_cc0-11505__transitking__wavesound.flac', 'wave_01_cc0-18363__jasinski__alkaibeach.flac', 'wave_02_cc0-11505__transitking__wavesound.flac')]; s = np.zeros(26 * SR)
 for i, t in enumerate(np.arange(0, 26, 4.3)): a = norm(tom(w[i % 3], r.uniform(.8, 1.))); a = fade(a[:int(9 * SR)], .8, 1.5); k = (int(t * SR) + np.arange(len(a))) % len(s); np.add.at(s, k, a * r.uniform(.6, 1))
-grava('mar', s, .8, True, 72); ven = le('ven/v1.ogg'); grav = volta(filt(tom(ma('deep_rumble_6s.ogg'), .7), 'low', 260), 16, 2)
+s = filt(s, 'low', 3200); s = np.tanh(s / (np.sqrt((s ** 2).mean()) * 3.2)); grava('mar', s, .7, True, 72); ven = le('ven/v1.ogg'); grav = volta(filt(tom(ma('deep_rumble_6s.ogg'), .7), 'low', 260), 16, 2)
 def gotas(dur, n): 
     s = np.zeros(int(dur * SR)); b = [ap(ma(f'bubble_0{i}.ogg')) for i in (1, 2)]
     for _ in range(n): a = eco(fade(tom(b[r.integers(2)][:int(.12 * SR)], r.uniform(1.6, 3.2)), .001, .03), 1.6, .55, 5000); k = (int(r.uniform(0, dur) * SR) + np.arange(len(a))) % len(s); np.add.at(s, k, a * r.uniform(.15, .8))
@@ -73,4 +73,37 @@ grava('arco_puxa', fade(cola(.85, (0, filt(tom(ap(kn('creak1')), 1.5)[:int(.55 *
 grava('arco_solta', fade(cola(.6, (0, ap(le(f'{LS}/bow.ogg')), .95), (0, filt(tom(tw(3), 1.3), 'band', (180, 2600))[:int(.10 * SR)], .35)), .001, .15), .9)
 grava('flecha_crava', fade(cola(.45, (0, tom(tw(8), 1.25), .8), (0, tom(ap(kn('chop')), 1.6)[:int(.2 * SR)], .7), (.02, filt(tom(ap(kn('creak2')), 2.4)[:int(.16 * SR)], 'high', 700), .16)), .001, .12), .85)
 grava('submerso', volta(filt(tom(np.tile(ma('loop_water_02.ogg'), 3), .45), 'low', 420), 16, 2) * .9 + volta(norm(grav), 16, 2) * .35, .75, True)
+# ---------------- caminho de baixo: vozes, passos e ambientes próprios. Só gravações; muda velocidade, corte e mistura
+sf = lambda n: ap(le(f'{LS}/{n}.ogg')); pas = lambda n: ap(le(f'pas/x/{n}.ogg')); lop = lambda n: le(f'lop/x/{n}.ogg'); sc = lambda n: le(f'scr/s{n}.ogg')
+for i, (n, k) in enumerate((('wood01', .9), ('wood02', .85), ('wood03', .9), ('wood01', .8))): grava(f'madeira_{i}', fade(eco(cola(.4, (0, tom(pas(n), k), .9), (.03, filt(tom(ap(kn('creak1')), 1.2 + i * .1)[:int(.18 * SR)], 'high', 500), .10 * (i % 2))), .4, .10), .001, .15), .6)
+for i, a in enumerate(pedacos(pe, 4, .22)): grava(f'sal_{i}', fade(cola(.3, (0, filt(tom(a, 1.35), 'high', 900), .9), (0, filt(ap(kn(f'footstep0{i + 2}')), 'low', 1500), .35)), .001, .1), .5)
+for i, (n, k) in enumerate((('leaves01', .8), ('mud02', .85), ('leaves02', .75))): grava(f'musgo_{i}', fade(filt(tom(pas(n), k), 'low', 2600), .002, .12), .5)
+def trilo(a, n, t, k): return cola(n * t + .3, *[(i * t, a, k[i % len(k)]) for i in range(n)])
+gr = fade(filt(tom(ap(sf('mob_barata_atk')), 2.6)[:int(.045 * SR)], 'high', 2200), .001, .015); grava('grilo_v', eco(trilo(gr, 11, .052, (.9, .6, .8)), .9, .22, 6000), .7)
+grava('grilo_d', fade(cola(.6, (0, tom(sf('mob_barata_die'), 1.2), .9), (.02, tom(sf('mob_barata_hurt'), 1.5), .6)), .001, .1), .8)
+grava('esporo_v', fade(cola(1.0, (0, tom(sf('mob_cogu_atk'), .7), .9), (.08, filt(tom(kn('creak2'), .7)[:int(.5 * SR)], 'low', 1500), .3)), .004, .2), .8)
+grava('esporo_s', eco(cola(1.6, (0, fade(filt(tom(ven, 1.2)[:int(1.4 * SR)], 'band', (350, 2600)), .03, 1.1), 1.), (0, tom(sf('mob_cogu_die'), .8), .7)), .8, .2), .85)
+grava('esporo_d', fade(tom(sf('mob_cogu_hurt'), .85), .001, .1), .8)
+grava('picareta', eco(cola(.9, (0, tom(bf('metal_hit_04'), 1.1), .8), (0, tom(bf('rock_hit_01'), .9), .9), (.03, tom(bf('rock_falling_06'), 1.3)[:int(.5 * SR)], .35)), 1.1, .26, 6000), .9)
+grava('mineiro_v', eco(cola(1.2, (0, tom(sf('mob_morto_atk'), .72), .9), (.05, filt(tom(rp('stones_02'), .8)[:int(.6 * SR)], 'high', 500), .22)), 1., .22), .85)
+grava('mineiro_m', eco(cola(2., (0, tom(sf('mob_morto_die'), .68), .9), (.55, tom(bf('rock_falling_05'), .9)[:int(1.1 * SR)], .5), (.6, tom(kn('metalPot2'), .8), .35)), 1.3, .28), .85)
+grava('mae_v', eco(cola(2.6, (0, tom(sf('mob_ogro_atk'), .72), .8), (.05, tom(rp('creature_roar_03'), .5), .8), (.1, filt(tom(sc(3), .5)[:int(2. * SR)], 'low', 1800), .45)), 1.8, .32), .95)
+grava('mae_d', eco(cola(1.1, (0, tom(rp('creature_monster_03'), .62), .9), (0, tom(tw(3), .7), .5)), 1.2, .25), .85)
+grava('mae_m', eco(cola(3.8, (0, tom(sf('mob_ogro_die'), .66), .9), (.9, tom(bf('breaking_01'), .5), .7), (1.7, tom(bf('rock_falling_03'), .55)[:int(1.8 * SR)], .7)), 2.2, .34), .95)
+grava('mae_passo', fade(cola(.6, (0, tom(bf('rock_hit_01'), .75), .8), (.07, tom(tw(5), .7), .5), (0, filt(tom(bf('hit_02'), .5), 'low', 220), .6)), .001, .15), .75)
+grava('capataz_v', eco(cola(2.6, (0, tom(ce('troll-roars_0.ogg')[:int(2.2 * SR)], .8), .8), (.1, tom(rp('chain_02'), .7), .4), (.9, tom(rp('chain_03'), .65), .3)), 2., .34), .92)
+grava('capataz_m', eco(cola(5., (0, tom(ce('troll-roars_0.ogg')[:int(3 * SR)], .58), .8), (1.9, tom(bf('metal_falling_02'), .6), .8), (2.2, tom(bf('hit_07'), .45), .9), (3.1, tom(bf('metal_falling_04'), .8), .4)), 2.4, .36), .95)
+grava('sineta', eco(cola(1.6, (0, tom(bf('metal_hit_04'), 1.9), .7), (.24, tom(bf('metal_hit_04'), 1.9), .6), (.48, tom(bf('metal_hit_04'), 1.9), .7)), 2., .4, 7000), .8)
+grava('mola', eco(cola(.8, (0, fade(tom(rp('creature_slime_04'), .6), .001, .2), .9), (0, filt(tom(bf('hit_02'), .5), 'low', 300), .6), (.05, fade(tom(sw(11), .8), .02, .2), .5)), .6, .15), .85)
+q = np.random.default_rng(9)
+def espalha(dur, L, n, g=(.1, .6)): # sorteia sons curtos ao longe, sempre com eco
+    s = np.zeros(int(dur * SR))
+    for _ in range(n): a = L[q.integers(len(L))]; k = (int(q.uniform(0, dur) * SR) + np.arange(len(a))) % len(s); np.add.at(s, k, a * q.uniform(*g))
+    return s
+gl = [filt(eco(trilo(tom(gr, k), c, .055 / k, (.9, .6, .8)), 1.8, .6, 5000), 'low', 5200) for k, c in ((.8, 7), (.9, 5), (1.05, 9))]
+grava('jardimc', norm(gotas(22, 22)) * .45 + norm(espalha(22, gl, 7, (.15, .5))) * .38 + volta(norm(grav), 22, 2)[:22 * SR] * .22 + volta(norm(filt(tom(ven, .7), 'low', 700)), 22, 2) * .14, .6, True)
+mi = [eco(tom(kn(n), k), 2.2, .6, 2600) for n, k in (('creak1', .45), ('creak2', .4), ('creak3', .42))] + [eco(tom(bf(n), k), 2.6, .7, 2200) for n, k in (('rock_falling_06', .8), ('rock_hit_01', .6), ('metal_hit_04', .7))]
+grava('mina', volta(norm(filt(tom(ven, .55), 'low', 480)), 26, 3) * .30 + volta(norm(grav), 26, 2)[:26 * SR] * .25 + norm(espalha(26, mi, 9, (.12, .5))) * .55, .6, True)
+vi = [eco(tom(kn(n), k), 1.6, .5, 3000) for n, k in (('creak1', .6), ('creak3', .55), ('doorClose_1', .7))] + [eco(tom(rp(n), .7), 1.8, .55, 3000) for n in ('chain_01', 'chain_03')]
+grava('vila', volta(norm(filt(tom(ven, .7), 'band', (120, 1100))), 26, 3) * .42 + volta(norm(grav), 26, 2)[:26 * SR] * .12 + norm(espalha(26, vi, 8, (.1, .45))) * .40, .6, True)
 print()
