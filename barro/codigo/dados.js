@@ -1,5 +1,5 @@
 // Tudo que é texto e número do RPG: itens, magias, origens, lojas, forja, bestiário, cartas e falas
-import { NOVOS, VELHOS } from './arsenal.js'; import { ITENS3, BEST3, NOTAS3 } from './dados3.js'; import { ITENS4, NOTAS4 } from './dados4.js';
+import { NOVOS, VELHOS } from './arsenal.js'; import { ITENS3, BEST3, NOTAS3 } from './dados3.js'; import { ITENS4, NOTAS4 } from './dados4.js'; import { ITENS5, NOTAS5 } from './dados5.js';
 export const ESPACOS = [['arma', 'Arma'], ['escudo', 'Escudo'], ['elmo', 'Cabeça'], ['corpo', 'Corpo'], ['maos', 'Mãos'], ['pes', 'Pés'], ['anel', 'Anel'], ['colar', 'Pescoço']];
 export const ATR = {
   forca: ['Força', 'Golpes de lâmina e maça ferem mais. Você também carrega mais peso.'], vigor: ['Vigor', 'Mais vida, e um pouco de resistência a cada golpe.'],
@@ -120,4 +120,4 @@ export const NOTAS = [
   { id: 'poco', n: 'O poço do canal', quando: S => S.poco || S.itens.guelra, feito: S => S.itens.salto, tx: S => S.itens.salto ? 'Voltei do bairro afundado com o Salto da maré.' : S.itens.guelra ? 'Com a guelra de coral posso descer pelo poço no meio do canal da Rua dos Sinos.' : 'No meio do canal há um poço que desce no escuro. Sem ar, não chego ao fundo.' },
   { id: 'alto', n: 'Lugares altos', quando: S => S.itens.salto, feito: S => ['alto1', 'alto2', 'alto3', 'alto4', 'alto5', 'alto6'].every(k => S.pegos[k]), tx: S => `Com o salto alcanço o que antes só via de baixo: sacadas, muros, pedras altas na praia. ${['alto1', 'alto2', 'alto3', 'alto4', 'alto5', 'alto6'].filter(k => S.pegos[k]).length} de 6 guardados encontrados.` },
   { id: 'rodas', n: 'As duas rodas', quando: S => S.fim, feito: S => S.roda1 && S.roda2, tx: S => S.roda1 && S.roda2 ? 'As duas rodas giraram. A grade da capela está aberta.' : S.roda1 || S.roda2 ? `Uma roda já girou. Falta a ${S.roda1 ? 'da casa dos livros' : 'da cisterna'}.` : S.itens.c_valvula ? 'A capela abre com duas rodas: uma na cisterna, outra na casa dos livros.' : 'A capela no largo está fechada por uma grade. Alguém deve saber como abrir.' } ];
-Object.assign(ITENS, ITENS3, ITENS4); Object.assign(BEST, BEST3); NOTAS.push(...NOTAS3, ...NOTAS4);
+Object.assign(ITENS, ITENS3, ITENS4, ITENS5); Object.assign(BEST, BEST3); NOTAS.push(...NOTAS3, ...NOTAS4, ...NOTAS5);
