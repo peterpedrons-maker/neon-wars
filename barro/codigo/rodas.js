@@ -32,7 +32,7 @@ export function iniciar6(c) { C = c; J = c.J; P = J.pl; const { INT, item, bau, 
   olha(-25.2, -4.8, -82.6, 'Olhar a mó', ['Duas pedras do tamanho de uma mesa. Entre elas ainda há sal, e no sal, um dente.', 'Moíam aqui o sal da cidade inteira. Depois da troca, continuaram moendo o que o mar trazia.'], 2.2);
   olha(-45.6, .6, -77.2, 'Olhar os riscos', ['Alguém contou as voltas da roda. Parou em dez mil e recomeçou.', 'Embaixo, com outra letra: não gire mais.'], 1.9);
   olha(-20.6, -.2, -79.4, 'Olhar a roda', () => S.rodas ? ['A roda gira. A água cai nela com o peso de um boi por segundo.', 'Você sente cada volta no chão.'] : ['Uma roda d’água, mais alta que uma casa. Está parada há cem anos.', 'Lá em cima, do outro lado, uma janela com luz. A corrente da grade passa por ela.'], 2.4);
-  item('c_moleiro', -44.6, .6, -75.8, 'c_moleiro'); bau(-34.6, -5, -102.6, .7, 'r1', [['anel', 1]]); bau(-44.9, 0, -78.0, 1.57, 'r2', [['algarainha', 1]]);
+  item('c_moleiro', -44.6, .6, -75.8, 'c_moleiro'); bau(-34.6, -5, -102.6, .7, 'r1', [['anel', 1]]); bau(-44.9, 0, -78.0, 1.57, 'r2', [['luas', 60]]);
   for (const [i, [x, y, z]] of [[-18.6, 0, -72.4], [-23.0, -5, -83.4], [-37.4, -5, -68.0], [-41.4, 0, -85.6], [-21.0, -5, -103.0], [-28.4, 4.6, -90.4], [-18.7, 4.6, -92.4], [-42.6, 0, -76.0]].entries()) jarro(110 + i, x, y, z); }
 const moleiro = () => BICHOS.find(b => b.tipo === 'moleiro' && b.hp > 0);
 export function passo6(dt) { const liga = S.rodas ? 1 : 0, d = Math.hypot(P.x - X0, P.z - Z0); vg += ((liga ? .62 : 0) - vg) * Math.min(1, dt * .35); gir -= vg * dt; roda.rotation.x = gir; if (tV > 0) { tV -= dt; vol.rotation.y += dt * 2.6; } if (tM > 0) { tM -= dt; man.rotation.y += dt * 2.4; } else if (S.rodas > 1) man.rotation.y += dt * vg * .5;

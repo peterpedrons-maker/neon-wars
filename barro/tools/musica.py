@@ -145,3 +145,20 @@ s = Score(56, 28); s.inst(0, 46, vol=80, pan=48); s.inst(1, 40, vol=66, pan=78);
 s.seq(1, 0, [(a[:-1] + str(int(a[-1]) - 1), d) for a, d in M] + [('D5', 6)], 56); s.seq(4, 16, M[11:], 50)
 for i, c in enumerate(H): b = i * 4; [s.note(0, b + k * .5, 2.6, n(c[(0, 1, 2, 1, 2, 1, 2, 1)[k]]), 52 - k, jit=.02) for k in range(8 if i < 8 else 3)]; acorde(s, 2, b, 4.1 + 3 * (i == 8), c[1:], 42); i > 3 and acorde(s, 3, b, 4.1 + 3 * (i == 8), c[1:], 42)
 fim('f_fim', s, 38, -23, 5., .46, 7000, False, 7.)
+# Jardim Cego: caixinha de vibrafone, harpa molhada, coro baixinho, flauta que se perde (fá lídio)
+s = Score(48, 71); s.inst(0, 11, vol=74, pan=78); s.inst(1, 46, vol=70, pan=44); s.inst(2, 91, vol=48); s.inst(3, 73, vol=52, pan=30); s.inst(4, 43, vol=64); s.inst(5, 52, vol=34)
+G7 = [('F2', 'C3', 'A3', 'E4', 'B4'), ('G2', 'D3', 'B3', 'F4', 'A4'), ('A2', 'E3', 'C4', 'G4', 'B4'), ('D2', 'A2', 'F3', 'E4', 'C5'), ('F2', 'C3', 'G3', 'E4', 'A4'), ('E2', 'B2', 'G3', 'D4', 'B4'), ('Bb1', 'F2', 'D3', 'E4', 'A4'), ('C2', 'G2', 'E3', 'D4', 'G4')]
+for i, c in enumerate(G7 * 2):
+    b = i * 4; s.note(4, b, 3.8, n(c[0]), 46); acorde(s, 2, b, 4.1, c[1:4], 40); [s.note(0, b + t, 2.4, n(c[k]) + 12 * (o_), v, jit=.03, vj=5) for t, k, o_, v in ((.5, 4, 0, 46), (1.25, 3, 1, 38), (2.5, 2, 1, 40), (3.25, 4, 1, 30))]
+    if i % 2 == 0: [s.note(1, b + k * .25, 2, n(x), 40 - k * 2, jit=.02) for k, x in enumerate(c)]
+    if i > 7: acorde(s, 5, b, 4.1, [c[2], c[3]], 38)
+s.seq(3, 16, [('B4', 3), ('A4', 1), ('E5', 2), ('D5', 2), ('C5', 3), ('B4', 1), ('G4', 4)], 46); s.seq(3, 48, [('E5', 2), ('F5', 1), ('E5', 1), ('B4', 4), ('C5', 2), ('A4', 2), ('G4', 4)], 44); fim('m_cego', s, 64, -27, 6., .52, 5000)
+# mina e vila de sal: madeira batendo o turno, viola de arco cansada, harmônio, coro dos que ficaram (mi menor)
+s = Score(60, 77); s.inst(0, 115, vol=66, pan=40); s.inst(1, 42, vol=82, pan=56); s.inst(2, 20, vol=44); s.inst(3, 52, vol=60, pan=74); s.inst(4, 24, vol=62, pan=86); s.inst(5, 47, vol=52); s.inst(6, 14, vol=44, pan=70)
+S7 = [('E2', 'B2', 'G3', 'E4'), ('E2', 'B2', 'F#3', 'D4'), ('C2', 'G2', 'E3', 'E4'), ('D2', 'A2', 'F#3', 'D4'), ('A1', 'E2', 'C3', 'C4'), ('E2', 'B2', 'G3', 'B3'), ('F#2', 'C3', 'A3', 'D#4'), ('B1', 'F#2', 'D#3', 'B3')]
+for i, c in enumerate(S7 * 2):
+    b = i * 4; acorde(s, 2, b, 4, c[:3], 42); [s.note(0, b + t, .4, k, v, jit=.02, vj=6) for t, k, v in ((0, 48, 52), (2, 43, 42), (2.75, 48, 26))]; s.note(5, b, 1.5, n(c[0]) + (12 if n(c[0]) < 36 else 0), 40)
+    if i % 2 or i > 7: [s.note(4, b + k * .5, 1.4, n(c[(0, 2, 3, 2, 1, 2, 3, 2)[k]]) + (12 if k % 4 == 0 else 0), 44 - (k % 2) * 8, jit=.015, vj=5) for k in range(8)]
+    if i > 7: acorde(s, 3, b, 4.1, [c[2], c[3]], 50)
+    if i % 8 == 0: s.note(6, b, 8, n('E4'), 40)
+s.seq(1, 0, [('B3', 3), ('C4', 1), ('B3', 2), ('F#3', 2), ('G3', 3), ('A3', 1), ('F#3', 4), ('E3', 3), ('F#3', 1), ('G3', 2), ('B3', 2), ('A3', 2), ('G3', 2), ('F#3', 4)], 60); s.seq(1, 32, [('E4', 3), ('D4', 1), ('B3', 2), ('D4', 2), ('C4', 3), ('B3', 1), ('A3', 4), ('C4', 2), ('B3', 2), ('G3', 4), ('A3', 2), ('F#3', 2), ('B2', 4)], 62); fim('m_sal', s, 64, -26, 5.5, .46)
