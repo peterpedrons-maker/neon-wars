@@ -2,7 +2,7 @@
 // então o lado que fere (fio, face do malho, fundo da frigideira) sempre vai na frente do movimento.
 import { T } from './motor.js';
 const V = T.Vector3, Q = T.Quaternion, M = new T.Matrix4(), ex = new V(), ez = new V(), G = Math.PI / 180;
-const LADO = { frigideira: 'x' }; // que lado do modelo fere: normalmente o fio (-z); a frigideira bate de chapa (+x)
+export const LADO = { frigideira: 'x' }; // que lado do modelo fere: normalmente o fio (-z); a frigideira bate de chapa (+x)
 export function giro(d, l, face) { const y = new V(...d).normalize(), a = new V(...l); a.addScaledVector(y, -a.dot(y)).normalize(); if (face === 'x') { ex.copy(a); ez.crossVectors(ex, y); } else { ez.copy(a).negate(); ex.crossVectors(y, ez); } return new Q().setFromRotationMatrix(M.makeBasis(ex, y, ez)); }
 // ------------------------------------------------------------------ descanso: [mão, para onde a arma aponta, para onde o fio olha]
 const R1 = [[.25, -.25, -.50], [-.19, .92, -.34], [-.35, -.35, -.87]], RL = [[.25, -.27, -.38], [-.12, .55, -.83], [-.4, -.6, -.4]];
