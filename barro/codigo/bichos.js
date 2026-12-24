@@ -7,6 +7,8 @@ import { BEST } from './dados.js';
 export const G = Math.PI / 180, V = T.Vector3, M4 = T.Matrix4, ang = (a, b) => { let d = a - b; while (d > Math.PI) d -= 6.28318; while (d < -Math.PI) d += 6.28318; return d; }, r = (a, b) => a + Math.random() * (b - a), v = new V(), cl = (x, a, b) => Math.max(a, Math.min(b, x));
 export const mt = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1) => new M4().compose(new V(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ')), new V(s, s, s));
 export const BICHOS = [];
+// O casco do bote, para quem vive na água não atravessar (quem preenche é bote.js). dentro(): o ponto está no casco, com folga f?
+export const CASCO = { on: 0, x: 0, y: 0, z: 0, a: 0, viaja: 0, dentro(x, y, z, f = .45) { if (!this.on || Math.abs(y - this.y) > 2) return false; const dx = x - this.x, dz = z - this.z, s = Math.sin(this.a), c = Math.cos(this.a); return Math.abs(dx * c - dz * s) < .85 + f && Math.abs(dx * s + dz * c) < 2.45 + f; } };
 // DUREZA (dono: "fácil demais, pode aumentar sem medo"): pv/pvc = vida dos comuns e dos chefes; dano/danoc = quanto dói (aplicado em ferir, no jogo.js)
 const f01 = x => Math.max(0, Math.min(1, x)); export const DUR = { pv: m => 1.4 + .4 * f01((m - 70) / 80), pvc: m => m < 700 ? 1.6 : 1.85, dano: d => 1.28 + .32 * f01((d - 17) / 12) + .35 * f01((d - 25) / 7), danoc: 1.65, danoc3: 2.2 }; // crescem com o lugar: a armadura do jogador também cresce
 // ------------------------------------------------------------------ cabeça dos inimigos
