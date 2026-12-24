@@ -50,8 +50,8 @@ elif ETAPA == 'c_coisas':
     for x, z, n_, a, e in ((86.2, -53.1, 'barris', .4, .9), (87.6, -53.2, 'caixa', .3, 1.4), (91.8, -53.2, 'barril', 0, .95), (88.6, -53.3, 'anfora', .5, 1.1)): prop(n_, x, z, a, e, y=QY + 1.)
     carta((90.2, YP - .5, -53.64), 1.5, 3.6, 0, 'rede', nx=2, ny=3); luz(89.4, QY + 2.4, -52.6, LAMP, 8, 1.3, 1); objeto('lampiao', (89.4, QY + 2.2, -53.3), e=1.1, col=False, luz=2.); pau((89.4, QY + 2.62, -53.7), (89.4, QY + 2.62, -53.25), .03, 'ferrugem', 4); CHAMA.append(dict(t='brasa', p=[89.4, QY + 2.42, -53.3], s=.15)); luz(99., 3.4, -51.4, LUA, 9, .9)
     # ------------------------------------------------ onde o bote encosta (p), para onde aponta (a, 0 = norte), a lanterna (l) e onde se desce (d)
-    for k, n_, p, a, l, d in (('praia', 'Praia dos Ossos', (5.2, .85, 21.2), np.pi, (3.3, 18.7, 2.4), (3.9, 19.4)), ('ilha', 'Ilhota da Lanterna', (IX + 1.9, .85, IZ - 10.6), 0., None, (IX, IZ - 9.6)), ('atrio', 'Átrio Afundado', (-2.35, 4.24, -54.6), 0., (-.15, -56., 6.), (-.2, -55.)),
-        ('cego', 'Jardim Cego', (84.2, -16.5, -5.0), np.pi / 2, (87.7, -6.7, -13.), (87.1, -4.8)), ('rua', 'Rua dos Sinos', (28.0, PB - .5, -90.2), 0., (25.9, -88.6, PB + 1.), (25.5, -89.8)), ('muro', 'Jardim de Sal', (90.25, QA, -47.7), np.pi, (89.6, -50.2, QY + 1.), (88.4, -48.2))):
+    for k, n_, p, a, l, d in (('praia', 'Praia dos Ossos', (5.2, .85, 21.9), np.pi, (3.3, 18.7, 2.4), (3.9, 19.4)), ('ilha', 'Ilhota da Lanterna', (IX + 1.9, .85, IZ - 13.0), 0., None, (IX, IZ - 10.6)), ('atrio', 'Átrio Afundado', (-2.35, 4.24, -54.6), 0., (-.15, -56., 6.), (-.2, -55.)),
+        ('cego', 'Jardim Cego', (82.6, -16.5, -7.0), np.pi / 2, (88.0, -7.4, -13.), (86.9, -6.2)), ('rua', 'Rua dos Sinos', (28.7, PB - .5, -106.9), 0., (26.1, -108.9, PB + 1.), (26.1, -107.0)), ('muro', 'Jardim de Sal', (90.9, QA, -46.3), np.pi, (89.6, -50.2, QY + 1.), (88.5, -47.8))):
         ENT.append(dict(t='cais', k=k, n=n_, p=list(p), a=round(float(a), 3), l=l and [l[0], round(ch(l[0], l[1], l[2]), 2), l[1]], d=list(d)))
     print('cais', [(e['k'], e['l']) for e in ENT if e['t'] == 'cais'])
 elif ETAPA == 'c_agua':
