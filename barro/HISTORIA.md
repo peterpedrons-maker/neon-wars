@@ -37,3 +37,15 @@ Depois de qualquer final: **Nova maré**, recomeçar com o que tem, inimigos mai
 - Três provas sobre o rei: o retrato na galeria, a confissão de Tomé, a carta da mulher de Baltasar na casa azul.
 - Esconde-esconde: sete lugares, prêmio único.
 - O seu corpo no porão. O nome de Zulmira. A segunda conta no livro da avó. Paredes falsas. O diapasão. A boneca.
+
+## Caminhos novos (9ª rodada): o que cada lugar conta
+Textos em `codigo/dados4.js` e `codigo/parte4.js`.
+- **Estufa das Roseiras (jardim):** quando a menina voltou do mar, tudo o que ela tocava virava sal. Ela procurou uma flor que ficasse, e uma ficou: a **rosa azul**, guardada numa redoma. O caderno da estufa pede que ela seja levada "a quem esperou mais tempo".
+- **Coreto e mesa do baile:** o baile foi a festa pela volta de Íris. Ela quis dançar com todos, e quem ela pegava pela mão saía com a mão salgada. Foi assim que o jardim virou sal.
+- **Terraço das Amas:** sete vestidos azuis iguais; em uma hora no corpo eles ficam molhados de novo. No banco, o rei se sentava de costas para a janela dela.
+- **Sótão do relojoeiro:** o relógio conta água, não horas. O rei mandou travar o dente de cem anos.
+- **Esconderijo da menina (parede falsa no quarto da janela):** ela treinava "Eu sou a Íris". Última folha: "eu era de todo mundo antes de ser de alguém". Ler isso abre uma pergunta nova na conversa final.
+- **A Fila (embaixo do ossário):** quatorze mortos em pé esperando o guichê. **Seu Abel**, o número 1, deve três galinhas. Depois que o Cobrador cai, dá para contar que não há mais dívida, e ele se senta.
+- **Galeria dos Sem-Nome:** a gaveta azul de **Inês**, mulher de Baltasar, que esperou na porta. A rosa azul é dela. Quem deixou a rosa pode contar isso ao Rei de Prego, e ele se solta sem luta.
+- **Escrivaninha do ajudante:** a conta do Cobrador nunca fechou porque o rei gastou no baile mais do que a cidade inteira devia.
+- **O Boa Hora:** a âncora foi solta ANTES das pedras, e foi o jogador quem soltou. Na cabine, o capitão Valença escreve ao filho **Lourenço**, grumete, que caiu do mastro aos doze anos: ele trouxe trinta e um homens para trocar pelo menino. Quem leu a carta pode poupar o capitão falando do filho.

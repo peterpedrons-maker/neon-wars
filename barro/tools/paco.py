@@ -4,7 +4,7 @@ JB, JM, JA = -.5, 1., 4.; PC = 4.; F1, F2, F3, F4, FT = 14., 20., 26., 34., 40.;
 TX, TZ = 104., -114. # centro do alto da torre
 abo = lambda f, h, c, m, e='z', q=1.: (lambda x, z: f(x, z) + h - q * (abs((x if e == 'x' else z) - c) / m) ** 2.2)
 def rPro(x, z=0): return -6. + 7. * lim((x - 70) / 13.)
-def rOs(x, z=0): return OY + 8.4 * lim((x + 46) / 13.)
+def rOs(x, z=0): return OY + 4.4 * lim((x + 46) / 6.) + 4. * lim((x + 38.4) / 5.4) # patamar no meio: dali sai a galeria (voltas2.py)
 def rGr(x, z=0): return -3.2 - 6.8 * lim((x - 36.5) / 9.)
 def rGt(x, z): return GY + .5 * np.sin(x * .7) * np.cos(z * .6) + 10.7 * lim((x - 64.5) / 5.) * lim((z - 32.) / 3.4) if z > 32 and x > 64 else GY + .5 * np.sin(x * .7) * np.cos(z * .6)
 def r0(x, z): return PC + (F1 - PC) * lim((z + 124) / 14.)
@@ -33,10 +33,10 @@ if ETAPA == 'celas':
     for i in (114, 115, 116): FURO.add((i, -111, 0, 1))
     # ossário
     sala(-33, -55, -31, -53, 6.4, 8.2, 'laje', 'parede', 'teto'); sala(-46, -55, -33, -53, rOs, abo(rOs, 3.2, -54, 1.), 'laje', 'limo', 'teto', 'parede_m')
-    sala(-64, -62, -46, -46, OY, abo(lambda x, z: OY, 6.6, -54, 8., q=2.), 'laje', 'ossos', 'teto')
+    sala(-64, -62, -46, -46, OY, abo(lambda x, z: OY, 10., -54, 8., q=2.2), 'laje', 'ossos', 'teto')
     for x0, z0, z1 in ((-62, -67, -62), (-54, -67, -62), (-62, -46, -41), (-54, -46, -41)): sala(x0, z0, x0 + 5, z1, OY, OY + 3.4, 'seixos', 'ossos', 'teto')
     sala(-53, -69, -50, -67, OY, OY + 2.6, 'laje', 'limo', 'teto'); sala(-55, -76, -48, -69, OY, OY + 4., 'mosaico', 'arenito', 'teto', 'arenito_m')
-    sala(-67, -56, -64, -52, OY, OY + 4., 'laje', 'arenito', 'arenito', 'arenito_m'); sala(-84, -62, -67, -46, OY, abo(lambda x, z: OY, 8., -54, 8., q=2.), 'leque', 'ossos', 'teto', 'arenito_m')
+    sala(-67, -56, -64, -52, OY, OY + 4., 'laje', 'arenito', 'arenito', 'arenito_m'); sala(-84, -62, -67, -46, OY, abo(lambda x, z: OY, 9.5, -54, 8., q=2.), 'leque', 'ossos', 'teto', 'arenito_m')
     # gruta do Boa Hora
     for j in (30, 31, 32): FURO.add((35, j, -1, 0))
     sala(35, 30, 45, 33, rGr, lambda x, z: rGr(x) + 3.1, 'areia2', 'rocha', 'rocha'); sala(45, 16, 75, 44, rGt, lambda x, z: max(5.4 - 3.2 * (abs(x - 60) / 15) ** 2.4 - 2. * (abs(z - 30) / 14) ** 2.4 + .4 * np.sin(x * 1.3 + z), 3.7 + .3 * np.sin(x * 1.1 - z * .8) if x > 65 and z > 30 else -9.), 'areia2', 'rocha', 'rocha2')
@@ -106,7 +106,7 @@ elif ETAPA == 'coisas3':
     for x, z in ((99.2, -96.6), (106.8, -96.6)): tocha(x, JA + 2.2, z - .35, 0, r=9)
     moldura(103, -97.2, 4., PC, 2.7, p=.7, s=.5)
     for x in (99., 107., 95., 111., 90., 116.): torno([(.5, 0), (.5, .2), (.36, .36), (.33, 5.2), (.5, 5.6), (.5, 5.9)], 10, x, JA, -96.7, 'arenito')
-    for x, z, y, e in ((119.6, -94., JA, 1.6), (86.4, -94.4, JA, 1.5), (120.6, -58.6, JB, 1.4), (84.9, -57.8, JB, 1.3), (105.6, -58.4, JB, 1.2)): torno([(.55 * e, -.1), (.42 * e, .5 * e), (.6 * e, .9 * e), (.2 * e, 1.7 * e), (0, 2.1 * e)], 6, x, y, z, 'sal', a0=x, a1=x + 2 * np.pi)
+    for x, z, y, e in ((119.6, -94., JA, 1.6), (86.4, -94.4, JA, 1.5), (120.6, -58.6, JB, 1.4), (84.9, -57.8, JB, 1.3)): torno([(.55 * e, -.1), (.42 * e, .5 * e), (.6 * e, .9 * e), (.2 * e, 1.7 * e), (0, 2.1 * e)], 6, x, y, z, 'sal', a0=x, a1=x + 2 * np.pi)
     for x, z, n_, a, e, y in ((98., -58.8, 'busto', 0., 1.7, JB), (90.3, -88.4, 'baleia', 2., 1.0, JA), (117.4, -86.6, 'caixa', .3, 1.6, JA), (120.4, -82.6, 'barril', 0, 1., JM)): prop(n_, x, z, a, e, y=y + 2.4)
     # ================ paço: vestíbulo, galeria
     tapete(102, -104, 104, -98.4, PC + .012); tapete(84.4, -107, 121.6, -105, PC + .012, 'x'); lustre(103, PC + 3.2, -101.5, PC + 4.6, .7, 6, 1.5, 9)
@@ -161,7 +161,7 @@ elif ETAPA == 'coisas3':
         for s in (-1, 1): caixa((s * .42 * e - .03, .30, -.75 * e), (s * .42 * e + .03, .82, .75 * e), 'lambri', 1.2, M=M, t=t); caixa((-.42 * e, .1, s * .75 * e - .03), (.42 * e, 1.0, s * .75 * e + .03), 'lambri', 1.2, M=M, t=t)
     for x, z, a in ((101.4, -121.6, .1), (103.8, -122.2, -.1), (106.2, -121.8, .05), (100.6, -117.6, 1.5), (100.8, -114.8, 1.7)): berco(x, z, a, F1)
     lustre(106, F1 + 3., -116, F1 + 4.4, .8, 8, 1.5, 11); tapete(104.6, -121, 107.4, -110, F1 + .012); cadeira(109.6, -112.4, 2.4, F1); cadeira(111.2, -116., -1.4, F1); [cand(x, z, F1, .7) for x, z in ((99.7, -109.4), (112.3, -112.6), (112.3, -123.3))]
-    for x in (101.5, 104.5, 107.5, 110.5): carta((x, F1 + 4.2, -108.15), 2.2, 3.8, np.pi, 'pano', nx=2, ny=2)
+    for x in (101.3, 103.7, 108.3, 110.7): carta((x, F1 + 4.2, -108.15), 2.2, 3.8, np.pi, 'pano', nx=2, ny=2)
     luz(103, F1 + 2.2, -119, FOGO, 9, 1.2); luz(110, F1 + 2.4, -112.6, (1., .72, .4), 8, 1.1); luz(101, F2 + 3, -114, FOGO, 9, 1.4); luz(111, F2 + 3, -119, FOGO, 9, 1.4)
     # relógio de marés: engrenagens e mostrador
     f_ = lambda p: [p[0], p[1], p[2]]; quads([[[104, F2 + .9, -123.93], [108, F2 + .9, -123.93], [108, F2 + 4.9, -123.93], [104, F2 + 4.9, -123.93]]], [[[0, .999], [.999, .999], [.999, 0], [0, 0]]], 'relogio', col=False, luz=2.2); luz(106, F2 + 2.9, -122., (1., .8, .5), 10, 1.7)
@@ -178,7 +178,7 @@ elif ETAPA == 'coisas3':
         torno([(.12, -.3), (.16, 0), (.12, .3)], 8, 0, 0, 0, 'ouro') if False else None
     for x, y, z, r_, e in ((101.6, F2 + 2.2, -123.5, 1.9, 'z'), (110.6, F2 + 1.7, -123.5, 1.5, 'z'), (99.4, F2 + 2.8, -118., 2.3, 'x'), (112.6, F2 + 2.4, -114., 2.0, 'x'), (99.5, F2 + 1.4, -113.6, 1.2, 'x')): roda(x, y, z, r_, e)
     caixa((104.6, F2, -117.4), (107.4, F2 + .9, -114.6), 'ferrugem', 1.2); torno([(.55, .9), (.5, 1.1), (.32, 1.2), (.30, 3.6), (.5, 3.7), (.5, 5.)], 10, 106, F2, -116, 'bronze'); [pau((106 + a, F2 + 5, -116 + b), (106 + a, F2 + .9, -116 + b), .03, 'corda', 4) for a, b in ((.9, .9), (-.9, .9), (.9, -.9), (-.9, -.9))]
-    tocha(106, F2 + 2.2, -108.05, np.pi, r=9); [prop(n_, x, z, a, e, y=F2 + 2.4) for x, z, n_, a, e in ((101., -109.4, 'caixa', .2, 1.6), (111.6, -109., 'barril', 0, 1.), (110.6, -120.6, 'caixa2', .4, 1.))]
+    tocha(112.95, F2 + 2.2, -110.6, -np.pi / 2, r=9); [prop(n_, x, z, a, e, y=F2 + 2.4) for x, z, n_, a, e in ((101., -109.4, 'caixa', .2, 1.6), (111.6, -109., 'barril', 0, 1.), (110.6, -120.6, 'caixa2', .4, 1.))]
     # salão do rei de prego
     for z in (-121., -116., -111.):
         for x in (100.8, 111.2): coluna(x, z, F3, F3 + 6., .46)
@@ -202,15 +202,15 @@ elif ETAPA == 'coisas3':
     for k in range(20):
         a0, a1 = k / 20 * 2 * np.pi, (k + 1) / 20 * 2 * np.pi; f = lambda a, r_: [TX + r_ * np.sin(a), FT + .015, TZ + r_ * np.cos(a)]; g_ = lambda a, r_: [.5 + .4995 * r_ / 2.6 * np.sin(a), .5 + .4995 * r_ / 2.6 * np.cos(a)]; poe([[f(0, 0), f(a0, 2.6), f(a1, 2.6)]], [[[.5, .5], g_(a0, 2.6), g_(a1, 2.6)]], 'selo', col=False)
     # casca da torre e telhados do paço, vistos de fora
-    T_ = dict(col=False, g='torre', uv=3.); caixa((94.4, 10.5, -124.6), (117.6, FT - .4, -107.4), 'lasca', 3., faces='xXzZ', **T_); caixa((93.6, FT - 1.2, -125.4), (118.2, FT - .02, -106.6), 'arenito', 3., faces='xXzZ', **T_)
-    for y in (F1 - .4, F2 - .4, F3 - .4, F4 - .4): caixa((94., y, -125.), (118., y + .5, -107.), 'arenito', 3., faces='xXzZYy', **T_)
+    T_ = dict(col=False, g='torre', uv=3.); caixa((94.4, 10.5, -124.6), (117.6, FT - .4, -107.4), 'lasca', 3., faces='xXz', **T_); [caixa((a, b, -124.6), (c, d, -107.4), 'lasca', 3., faces='Z', **T_) for a, b, c, d in ((94.4, 10.5, 105, FT - .4), (107, 10.5, 117.6, FT - .4), (105, 10.5, 107, F1), (105, F1 + 2.7, 107, FT - .4))] # vão = porta do terraço; caixa((93.6, FT - 1.2, -125.4), (118.2, FT - .02, -106.6), 'arenito', 3., faces='xXzZ', **T_)
+    for y in (F1 - .4, F2 - .4, F3 - .4, F4 - .4): [caixa((a, y, -125.), (b, y + .5, -107.), 'arenito', 3., faces='xXzZYy', **T_) for a, b in (((94., 105.), (107., 118.)) if y < F1 else ((94., 118.),))]
     caixa((82.6, 11.2, -127.), (125., 11.6, -96.6), 'telha', 3., faces='YZxX', **T_); caixa((82.6, 9.8, -97.2), (125., 11.25, -96.6), 'arenito', 3., faces='yZ', **T_)
     for x, y, z in ((99.4, F1 + 2.2, -107.3), (112.4, F1 + 2.2, -107.3), (99.4, F2 + 2.4, -107.3), (112.4, F2 + 2.4, -107.3), (99.4, F3 + 3., -107.3), (106., F3 + 3., -107.3), (112.4, F3 + 3., -107.3), (94.3, F2 + 2.4, -112.), (94.3, F3 + 3., -116.)): CHAMA.append(dict(t='janela', p=[x, y, z], s=.5))
     CHAMA.append(dict(t='janela', p=[106., F4 + 2.3, -107.2], s=1.05))
     # ================ ossário
     altar(-48., -47.6, 2.6, 'Ossário dos Devedores', OY + 2.4); degX(-55, -53, -46, -33, rOs, 26); tocha(-39.4, 4.4, -54.95, 0, r=8); tocha(-32.9, 7.6, -54.9, 0, r=5, i=.9)
     for x in (-60.6, -55, -49.4):
-        for z in (-58.4, -49.6): coluna(x, z, OY, OY + 5.6, .5, 'ossos', 'arenito_m')
+        for z in (-58.4, -49.6): coluna(x, z, OY, OY + 9.2, .5, 'ossos', 'arenito_m')
     for x, z, a in ((-63.95, -59.6, np.pi / 2), (-63.95, -48.4, np.pi / 2), (-46.05, -59.6, -np.pi / 2)): tocha(x, OY + 2.2, z, a, r=9)
     for x, z in ((-59.5, -64.6), (-51.5, -64.6), (-59.5, -43.6), (-51.5, -43.6)): caixa((x - 1.1, OY, z - .5), (x + 1.1, OY + .7, z + .5), 'arenito_m', 1.2); caixa((x - 1.2, OY + .7, z - .58), (x + 1.2, OY + .82, z + .58), 'arenito', 1.2); luz(x, OY + 2.2, z, VERDE, 6, 1.1); vela(x - .7, OY + .98, z, .07); torno([(.04, 0), (.035, .12), (0, .12)], 5, x - .7, OY + .82, z, 'linho', col=False, luz=2.)
     for k in range(40): x, z = w.uniform(-63, -47), w.uniform(-61, -47); L_ = w.uniform(.2, .45); a = w.uniform(0, 3.1); pau((x, OY + .04, z), (x + np.cos(a) * L_, OY + .05, z + np.sin(a) * L_), .028, 'osso', 4)
@@ -218,7 +218,7 @@ elif ETAPA == 'coisas3':
     moldura(-65.5, -54, 4., OY, 2.6, 'z', p=.6, s=.5); prop('barris', -47.2, -60.4, .4, .6, y=OY + 2.4); prop('caixa', -62.6, -60.8, .4, 1.5, y=OY + 2.4)
     luz(-51.5, OY + 2.6, -72.6, (1., .78, .36), 8.5, 1.8); caixa((-53, OY, -75.6), (-50, OY + .5, -74.2), 'arenito_m', 1.2); vela(-52.6, OY + .8, -74.8); vela(-50.4, OY + .8, -74.8); prop('busto', -54.3, -75.3, .5, 1.4, y=OY + 2.4); prop('busto', -48.7, -75.3, -.5, 1.4, y=OY + 2.4)
     # sala das contas
-    for a in range(8): an = a * np.pi / 4 + .39; x, z = -75.5 + 7. * np.sin(an), -54 + 6.4 * np.cos(an); torno([(.55, 0), (.55, .3), (.4, .42), (.36, 5.6), (.55, 6.)], 8, x, OY, z, 'ossos')
+    for a in range(8): an = a * np.pi / 4 + .39; x, z = -75.5 + 7. * np.sin(an), -54 + 6.4 * np.cos(an); torno([(.55, 0), (.55, .3), (.4, .42), (.36, 6.9), (.55, 7.3), (.55, 8.4)], 8, x, OY, z, 'ossos')
     for x, z in ((-82.4, -60.4), (-82.4, -47.6), (-68.6, -60.4), (-68.6, -47.6)): torno([(.42, 0), (.30, .12), (.13, .3), (.12, .85), (.42, 1.12), (.55, 1.35), (.46, 1.35), (.38, 1.22), (0, 1.2)], 8, x, OY, z, 'ferrugem'); CHAMA.append(dict(t='fogueira', p=[x, OY + 1.25, z], s=.34)); luz(x, OY + 2.2, z, FOGO, 11, 1.7, 1)
     mesa_(-83.4, -56.4, -82., -51.6, OY, 1.0); [torno([(.22, 0), (.2, .06 + .05 * k), (0, .07 + .05 * k)], 8, -82.7, OY + 1., -55.6 + k * 1.1, 'ouro', col=False) for k in range(4)]; luz(-75.5, OY + 5., -54, LUA, 11, .9)
     # ================ gruta do Boa Hora
@@ -228,7 +228,7 @@ elif ETAPA == 'coisas3':
     navio(np.array([58., GY + .5, 21.6]), ry(.06) @ rz(.12) @ rx(.05))
     B0, B1 = (51.5, -9.3, 28.5), (62.5, -5.0, 36.) # porão: caixa de tábuas com rombo a oeste e escotilha
     esp_ = .22; cx_ = lambda a, b: caixa(a, b, 'casco', 1.3, uv=2.4)
-    cx_((B0[0], B0[1] - .3, B0[2]), (B1[0], B0[1] + .02, B1[2])); cx_((B0[0], B0[1], B0[2]), (B1[0], B1[1], B0[2] + esp_)); cx_((B0[0], B0[1], B1[2] - esp_), (B1[0], B1[1], B1[2])); cx_((B1[0] - esp_, B0[1], B0[2]), (B1[0], B1[1], B1[2])); cx_((B0[0], B0[1], B0[2]), (B0[0] + esp_, B1[1], 30.9)); cx_((B0[0], B0[1], 33.3), (B0[0] + esp_, B1[1], B1[2])); cx_((B0[0], -6.5, 30.9), (B0[0] + esp_, B1[1], 33.3)); cx_((50.85, -11., 30.7), (51.6, -9.62, 33.5)); cx_((50.2, -11., 30.5), (50.9, -9.98, 33.7)); cx_((B0[0], B1[1] - .2, B0[2]), (B1[0], B1[1], B1[2]))
+    cx_((B0[0], B0[1] - .3, B0[2]), (B1[0], B0[1] + .02, B1[2])); cx_((B0[0], B0[1], B0[2]), (B1[0], B1[1], B0[2] + esp_)); cx_((B0[0], B0[1], B1[2] - esp_), (B1[0], B1[1], B1[2])); cx_((B1[0] - esp_, B0[1], B0[2]), (B1[0], B1[1], B1[2])); cx_((B0[0], B0[1], B0[2]), (B0[0] + esp_, B1[1], 30.9)); cx_((B0[0], B0[1], 33.3), (B0[0] + esp_, B1[1], B1[2])); cx_((B0[0], -6.5, 30.9), (B0[0] + esp_, B1[1], 33.3)); cx_((50.85, -11., 30.7), (51.6, -9.62, 33.5)); cx_((50.2, -11., 30.5), (50.9, -9.98, 33.7)); [cx_((a, B1[1] - .2, b), (c, B1[1], d)) for a, b, c, d in ((B0[0], B0[2], 59.6, B1[2]), (61.6, B0[2], B1[0], B1[2]), (59.6, B0[2], 61.6, 33.), (59.6, 35., 61.6, B1[2]))] # escotilha para o rancho
     for x in (54.2, 57., 59.8): pau((x, B0[1], 28.8), (x, B1[1], 28.8), .11, 'tabua2', 5); pau((x, B0[1], 35.7), (x, B1[1], 35.7), .11, 'tabua2', 5); pau((x, B1[1] - .32, 28.7), (x, B1[1] - .32, 35.8), .1, 'tabua2', 4)
     for x, z, n_, a, e in ((60.8, 29.6, 'barris', .4, .62), (61.4, 34.9, 'caixa', .2, 1.6), (53., 29.4, 'caixa2', .6, 1.), (59.4, 35.2, 'barril', 0, 1.), (54.6, 34.8, 'canhao', 1.4, 1.)): prop(n_, x, z, a, e, y=B1[1] - .5)
     luz(57, -6.2, 32., MAR, 9, 1.4); luz(60.6, -7.4, 31.6, (1., .72, .4), 5, .9); fungo(52.6, B0[1], 35.2, 4, 4., .8); fungo(61.8, B0[1], 32., 4, 4., .8)

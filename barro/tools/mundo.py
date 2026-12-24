@@ -136,7 +136,7 @@ for k_ in range(3): sala(-31 + k_ * 4, -66, -28 + k_ * 4, -62, 4., 6.8, 'laje', 
 sala(-6, -67, -2, -66, 4., 8.6, 'xadrez', 'arenito', 'arenito', 'arenito_m'); sala(-8, -74, 0, -67, 4., lambda x, z: 8.6 - 2. * (abs(x + 4) / 4) ** 2, 'piso', 'arenito', 'teto', 'arenito_m'); sala(-6, -79, -2, -74, 4., lambda x, z: 8. - 1.6 * (abs(x + 4) / 2) ** 2, 'xadrez', 'arenito', 'teto', 'arenito_m')
 sala(-7, -106, -1, -101, 4., 11., 'leque', 'arenito', 'arenito', 'arenito_m')
 FECHA = set(); ABRE = {}; CAMADA = 'base' # ABRE: (camada, i, j, di, dj) -> (y0, y1), vão na parede. FECHA: parede entre duas salas vizinhas da mesma camada
-ETAPA = 'celas'; exec(open(AQUI + '/cidade.py').read()); exec(open(AQUI + '/paco.py').read()); ETAPA = 'v_celas'; exec(open(AQUI + '/voltas.py').read())
+ETAPA = 'celas'; exec(open(AQUI + '/cidade.py').read()); exec(open(AQUI + '/paco.py').read()); ETAPA = 'v_celas'; exec(open(AQUI + '/voltas.py').read()); ETAPA = 'w_celas'; exec(open(AQUI + '/voltas2.py').read())
 AR = (-4., 4., -90., 13.) # arena: centro x, piso, z, raio
 def alvenaria():
     fu = lambda p: [p[0] / 2, p[2] / 2]
@@ -176,7 +176,11 @@ alvenaria(); CEL_1 = CEL
 FURO_1 = FURO
 for E_ in ('fundo', 'alto'): CEL = {}; ETAPA = E_; FURO = set() if E_ == 'fundo' else FURO_1; exec(open(AQUI + '/fundo.py').read()); alvenaria()
 CEL = {}; ETAPA = CAMADA = 'sup'; FURO = set(); exec(open(AQUI + '/voltas.py').read()); alvenaria()
-for E_ in ('f1', 'f2', 'f3', 'f4', 'topo'): CEL = {}; ETAPA = E_; FURO = set(); exec(open(AQUI + '/paco.py').read()); alvenaria()
+CEL = {}; ETAPA = 'w_sup'; CAMADA = 'sup2'; FURO = set(); exec(open(AQUI + '/voltas2.py').read()); alvenaria()
+for E_ in ('f1', 'f2', 'f3', 'f4', 'topo'):
+    CEL = {}; ETAPA = E_; FURO = set(); exec(open(AQUI + '/paco.py').read())
+    if E_ in ('f1', 'f4'): ETAPA = 'w_' + E_; exec(open(AQUI + '/voltas2.py').read())
+    alvenaria()
 CEL = CEL_1; FURO = FURO_1; marcas()
 def escadinha(x0, x1, z0, z1, y0, y1, eixo, n): # degraus para a piscina do átrio, com rampa invisível
     for k in range(n):
@@ -356,6 +360,7 @@ ETAPA = 'coisas'; exec(open(AQUI + '/cidade.py').read())
 ETAPA = 'coisas2'; exec(open(AQUI + '/fundo.py').read())
 ETAPA = 'coisas3'; exec(open(AQUI + '/paco.py').read())
 ETAPA = 'v_coisas'; exec(open(AQUI + '/voltas.py').read())
+ETAPA = 'w_coisas'; exec(open(AQUI + '/voltas2.py').read())
 # ================================================================== água (malha com profundidade)
 def agua(nome, x0, z0, x1, z1, y, passo=1., tipo='poca', dentro=None):
     xs, zs = np.arange(x0, x1 + 1e-6, passo), np.arange(z0, z1 + 1e-6, passo); X_, Z_ = np.meshgrid(xs, zs, indexing='ij'); o = np.stack([X_.ravel(), np.full(X_.size, y + .02), Z_.ravel()], 1); l, ir, _ = _tri.intersects_location(o, np.tile([0, -1., 0], (len(o), 1)), multiple_hits=False); D = np.full(len(o), 9. if tipo == 'mar' else -1.); D[ir] = y + .02 - l[:, 1]
@@ -409,7 +414,7 @@ for k in J:
 # sondas para objetos móveis
 from scipy.ndimage import uniform_filter
 SONDAS = []
-for sx, sy, sz in ((np.arange(-33, 82, 2.), np.arange(-17.2, 12, 2.2), np.arange(-124, 42, 2.)), (np.arange(82, 126, 2.), np.arange(-1.6, 46, 2.2), np.arange(-127, -55, 2.)), (np.arange(-85, -33, 2.), np.arange(-3.4, 9, 2.2), np.arange(-77, -39, 2.)), (np.arange(37, 77, 2.), np.arange(-12.2, 6, 2.2), np.arange(15, 46, 2.))):
+for sx, sy, sz in ((np.arange(-33, 82, 2.), np.arange(-17.2, 12, 2.2), np.arange(-124, 42, 2.)), (np.arange(71, 127, 2.), np.arange(-1.6, 46, 2.2), np.arange(-127, -49, 2.)), (np.arange(-85, -33, 2.), np.arange(-3.4, 9, 2.2), np.arange(-77, -28, 2.)), (np.arange(37, 77, 2.), np.arange(-12.2, 6, 2.2), np.arange(15, 46, 2.))):
     pg = np.stack(np.meshgrid(sx, sy, sz, indexing='ij'), -1).reshape(-1, 3); C, _ = direta(pg, None, 1); I, A = hemis(pg, None, S2, 0, 40); SO = C * 1.0 + I * 1.5 + np.array([.02, .026, .034]) * 1.4
     # espalha para fora das paredes (sonda dentro da pedra = escura)
     h = R_.intersects_first(pg, np.tile([0, -1., 0], (len(pg), 1))); ruim = (h >= 0) & (TN[h] @ [0, 1, 0] < 0) | (h < 0); g3 = SO.reshape(len(sx), len(sy), len(sz), 3); w = (~ruim).astype(float).reshape(g3.shape[:3])
