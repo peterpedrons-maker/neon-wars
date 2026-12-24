@@ -41,6 +41,7 @@ def pedacos(a, n, d): e = np.convolve(np.abs(a), np.ones(800) / 800, 'same'); o 
 for i, a in enumerate(pedacos(ar_, 4, .32)): grava(f'areia_{i}', filt(a, 'low', 5000), .6)
 for i in range(4): grava(f'pedra_{i}', eco(filt(ap(kn(f'footstep0{i + 2}')), 'low', 5200), .5, .16), .6)
 for i, n in enumerate(('04', '07', '09', '11')): grava(f'agua_{i}', fade(tom(ma(f'splash_{n}.ogg'), 1.1)[:int(.7 * SR)], .004, .3), .55)
+b_ = ap(ma('bubble_01.ogg')); grava('gota', eco(fade(tom(b_[:int(.10 * SR)], 2.4), .001, .03), 1.1, .5, 5000), .5); m_ = [norm(tom(ma(f'splash_{n}.ogg'), k)) for n, k in (('01', .72), ('10', .85))]; q_ = min(map(len, m_)); grava('mergulho', fade((m_[0][:q_] + m_[1][:q_] * .7)[:int(1.6 * SR)], .004, .7), .8)
 for i, a in enumerate(pedacos(pe, 3, .28)): grava(f'cascalho_{i}', a, .6)
 # ---------------- jogador
 for i, (n, k) in enumerate(((1, .95), (4, .9), (8, .85))): grava(f'lamina_{i}', fade(tom(sw(n), k)), .8)
