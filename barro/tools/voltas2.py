@@ -31,7 +31,7 @@ if ETAPA == 'w_celas':
 elif ETAPA == 'w_sup':
     sala(-64, -46, -46, -42, YO, YO + 3.2, 'laje', 'gavetas', 'teto', 'arenito_m'); sala(-67, -50, -64, -42, YO, YO + 3., 'tabua', 'parede', 'tabua', 'parede_m')
     for i in range(-64, -46): ABRE['sup2', i, -46, 0, -1] = (YO, YO + 2.9)
-    for j in (-44, -43): FURO.add((-47, j, 1, 0))
+    for j in (-44, -43): ABRE['sup2', -47, j, 1, 0] = (YO, YO + 2.7)
     for j in (-50, -49, -48): ABRE['sup2', -67, j, -1, 0] = (YO + .8, YO + 2.5)
 elif ETAPA == 'w_f1':
     sala(105, -108, 107, -107, F1, F1 + 2.7, 'laje', 'arenito', 'arenito'); FURO.update({(105, -107, 0, -1), (106, -107, 0, -1)}) if False else None

@@ -1,6 +1,6 @@
 // VAZANTE: laço, jogador em primeira pessoa, mãos, itens, portas, falas, descanso e fim
 import { numero, passoNumeros, ligaNumeros, limpa as limpaNumeros } from './numeros.js';
-import { T, D, FX, POUPA, ajusta, aquece, semPlaca, carregar, iniciar, desenhar, opcoes, cena, mao, cam, camM, Forma, peca, matMovel, sonda, M, AGUAS, camada } from './motor.js';
+import { T, D, FX, POUPA, ligaRelevo, ajusta, aquece, semPlaca, carregar, iniciar, desenhar, opcoes, cena, mao, cam, camM, Forma, peca, matMovel, sonda, M, AGUAS, camada } from './motor.js';
 import { iniciarColisao, abrirSegredo, caixas, raio, empurra, piso, chao, ve, normalY } from './colisao.js';
 import { iniciarEfeitos, passoEfeitos, pt, jorro, respingo, luzViva, limpaEfeitos, LUZES } from './efeitos.js';
 import { Boneco, pose } from './gente.js'; import { BICHOS, mira, Eremita, Medusa, Afogado, Guardiao } from './bichos.js';
@@ -279,7 +279,7 @@ let t0 = 0, lento = 0, quadros = 0; export function passoJogo(dt) {
 function dicas() { if (S.t > 20) return; U.aviso(usa.toque ? 'Polegar esquerdo anda. O direito olha.' : 'WASD anda, o mouse olha, clique ataca, E usa'); setTimeout(() => modo === 'jogo' && U.aviso(usa.toque ? 'Empurre até o fim para correr' : 'Shift corre, C defende ou esquiva, R usa a alga, I abre o menu'), 3600); }
 // Aparelho que não acompanha: o jogo alivia o desenho sozinho, um degrau por vez (menos quadros em tela rápida, reflexo alternado, sem reflexo, pixel maior). Se nada adiantar, volta tudo como era
 const RIT = { L: [], ref: 99, pula: 1, n: 0, ruim: 0, md0: 0, fim: 0, espera: 3 }; J.rit = RIT; let fq = 0;
-function degrau(n) { RIT.n = n; RIT.pula = n >= 1 && RIT.ref < 12 ? Math.max(1, Math.floor(17.4 / RIT.ref)) : 1; POUPA.refl = n >= 3 ? 0 : n >= 2 ? 2 : 1; const m = n >= 5 ? .6 : n >= 4 ? .78 : 1; if (m !== POUPA.menos) { POUPA.menos = m; ajusta(); } }
+function degrau(n) { RIT.n = n; RIT.pula = n >= 1 && RIT.ref < 12 ? Math.max(1, Math.floor(17.4 / RIT.ref)) : 1; ligaRelevo(n < 3), POUPA.refl = n >= 3 ? 0 : n >= 2 ? 2 : 1; const m = n >= 5 ? .6 : n >= 4 ? .78 : 1; if (m !== POUPA.menos) { POUPA.menos = m; ajusta(); } }
 function ritmo(ms) { if (RIT.fim || ms > 400) return; RIT.L.push(ms); if (RIT.L.length < 45) return; const o = RIT.L.sort((a, b) => a - b), md = o[22]; RIT.ref = Math.min(RIT.ref, Math.max(4, o[4])); RIT.L = []; if (RIT.espera-- > 0) return; const lerdo = md > 19.5 || RIT.n === 0 && RIT.ref < 12 && md > RIT.ref * 1.6; RIT.ruim = lerdo ? RIT.ruim + 1 : 0; if (RIT.ruim < 2) return; RIT.ruim = 0; RIT.md0 ||= md; if (RIT.n >= 5) { RIT.fim = 1; if (md > RIT.md0 * .92) degrau(0); return; } degrau(RIT.n + (RIT.n === 0 && RIT.ref >= 12 ? 2 : 1)); RIT.espera = 1; }
 function laco(t) { requestAnimationFrame(laco); if (RIT.pula > 1 && ++fq % RIT.pula) return; if (t0 && !document.hidden && modo === 'jogo') ritmo(t - t0); const dt = Math.min(.05, (t - t0) / 1000 || .016); t0 = t; if (document.hidden) return; if (modo === 'titulo') { const a = t / 1000; cam.position.set(1.5 + Math.sin(a * .05) * 1.2, 2.4, 24); cam.rotation.set(.22, .12 + Math.sin(a * .06) * .04, 0); } if (!J.manual) passoJogo(dt); desenhar(); if (modo === 'jogo' && ++quadros > 60) { lento += ((t0 - (J.tq || t0)) - lento) * .03; } J.tq = t; J.ms = lento; }
 // ------------------------------------------------------------------ menus
