@@ -361,6 +361,7 @@ ETAPA = 'coisas2'; exec(open(AQUI + '/fundo.py').read())
 ETAPA = 'coisas3'; exec(open(AQUI + '/paco.py').read())
 ETAPA = 'v_coisas'; exec(open(AQUI + '/voltas.py').read())
 ETAPA = 'w_coisas'; exec(open(AQUI + '/voltas2.py').read())
+ETAPA = 'm_ilha'; exec(open(AQUI + '/mare.py').read())
 # ================================================================== água (malha com profundidade)
 def agua(nome, x0, z0, x1, z1, y, passo=1., tipo='poca', dentro=None):
     xs, zs = np.arange(x0, x1 + 1e-6, passo), np.arange(z0, z1 + 1e-6, passo); X_, Z_ = np.meshgrid(xs, zs, indexing='ij'); o = np.stack([X_.ravel(), np.full(X_.size, y + .02), Z_.ravel()], 1); l, ir, _ = _tri.intersects_location(o, np.tile([0, -1., 0], (len(o), 1)), multiple_hits=False); D = np.full(len(o), 9. if tipo == 'mar' else -1.); D[ir] = y + .02 - l[:, 1]
@@ -370,6 +371,7 @@ _tri = None; PISO(0, 20)
 if tipo_mar := True:
     xs, zs = np.arange(-44, 44.1, 2.), np.arange(6, 70.1, 2.); X_, Z_ = np.meshgrid(xs, zs, indexing='ij'); AGUA.append(dict(n='mar', t='mar', y=0., x0=-44, z0=6, p=2., nx=len(xs), nz=len(zs), d=[round(float(v), 2) for v in (-praia(X_, Z_)).ravel()]))
 agua('poça', 11, -25, 25, -12, .22, .8); agua('salão', 13, -42, 26, -28, 1.75, .8); agua('átrio', -7, -62, -1, -50, 3.42, 1.); agua('canal', 26.6, -121, 31.4, -86.2, PB - .5, .8); agua('subida', 61.6, -99.6, 71.2, -95.4, -11.6, .8); agua('cisterna', 3, -105, 17, -85, -8.3, 1.); agua('fonte', 26, -77, 32, -71, PB + .38, .5, dentro=lambda x, z: np.hypot(x - 29, z + 74) < 2.62); agua('presos', -30, -41, -22, -34, 1.42, 1.); agua('gruta', 45, 16, 75, 44, 0., 1.); [agua('jardim%d' % k, x - 1.6, z - 1.6, x + 1.6, z + 1.6, JM + .32, .4, dentro=lambda a, b, x=x, z=z: np.hypot(a - x, b - z) < 1.36) for k, (x, z) in enumerate(((94.4, -73.8), (112.8, -73.9)))]; agua('arena', -17.6, -103.6, 9.6, -76.4, 4.07, 1.7, 'raso')
+ETAPA = 'm_agua'; exec(open(AQUI + '/mare.py').read())
 # ================================================================== LUZ
 print('triângulos', {k: sum(len(a[0]) for a in v) for k, v in G.items()}, 'luzes', len(LUZ))
 J = {k: [np.concatenate(z) for z in zip(*v)] for k, v in G.items()}; ALB = np.array([TEX[k][..., :3].mean((0, 1)) / 255 for k in CAM]) ** 1.6

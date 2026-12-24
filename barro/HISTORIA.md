@@ -49,3 +49,8 @@ Textos em `codigo/dados4.js` e `codigo/parte4.js`.
 - **Galeria dos Sem-Nome:** a gaveta azul de **Inês**, mulher de Baltasar, que esperou na porta. A rosa azul é dela. Quem deixou a rosa pode contar isso ao Rei de Prego, e ele se solta sem luta.
 - **Escrivaninha do ajudante:** a conta do Cobrador nunca fechou porque o rei gastou no baile mais do que a cidade inteira devia.
 - **O Boa Hora:** a âncora foi solta ANTES das pedras, e foi o jogador quem soltou. Na cabine, o capitão Valença escreve ao filho **Lourenço**, grumete, que caiu do mastro aos doze anos: ele trouxe trinta e um homens para trocar pelo menino. Quem leu a carta pode poupar o capitão falando do filho.
+
+## A maré sobe (depois do Guardião)
+- A maré daqui não vem de fora: sobe por dentro das pedras cada vez que alguém abre uma porta que estava fechada. Sobe, para e espera.
+- **Nicolau, o barqueiro**, espera na Ilhota da Lanterna. Na última noite levou embora um homem só, de mão lisa, que prometeu mandar buscar os outros. Era o **rei Amaro**. Os outros cansaram de esperar e entraram na água; ficou a bagagem em fila, virada para o cais.
+- Quem conta a verdade a Nicolau (depois de saber o nome do velho cego) ganha a sineta, e ele para de esperar. O velho, se perguntado, nega conhecer barqueiro.

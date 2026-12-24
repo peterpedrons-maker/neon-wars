@@ -1,0 +1,8 @@
+// Textos da maré: a ilhota da lanterna e o barqueiro
+export const ITENS5 = {
+  varejao: { t: 'arma', fam: 'haste', r: 2, duas: 1, n: 'Varejão do barqueiro', d: 'Empurra barco, mede fundo e afasta o que sobe pela borda. Mais comprido que qualquer outra coisa que você já segurou. Pede as duas mãos.', dano: 31, alc: 3.5, dur: .84, bate: .36, rec: 1.55, arco: 1, peso: 1.4, kg: 6, tipo: 'ponta', esc: 'folego', v: 0 },
+  sineta: { t: 'colar', r: 2, n: 'Sineta do barqueiro', d: 'Quem a carrega tem alguém esperando do outro lado. Vida +14, e a água segura menos.', vida: 14, agua: .4, v: 0 },
+  c_espera: { t: 'carta', n: 'Lista de travessia', d: 'Primeira viagem: um homem só. Pediu pressa e não deu o nome.\nSegunda viagem: as crianças da rua dos sinos.\nTerceira viagem: as mães, e a parteira.\nQuarta viagem: quem couber.\n\n(Só a primeira linha está riscada.)' } };
+export const NOTAS5 = [
+  { id: 'mare', n: 'A maré subiu', quando: S => S.mare, feito: S => S.h?.nico, tx: S => S.h?.nico ? 'O bote me levou até a ilhota da lanterna. Ele só conhece esse caminho.' : 'Quando a comporta abriu, o mar entrou na fortaleza por baixo. Lugares que eu conheço estão com água. Na praia havia um bote encalhado: agora deve boiar.' },
+  { id: 'nico', n: 'O segundo barco', quando: S => S.h?.nico, feito: S => S.h?.nico > 1, tx: S => S.h?.nico > 1 ? 'Contei a Nicolau quem foi o homem que ele levou. Ele parou de esperar. A lanterna continua acesa.' : S.h?.amaro ? 'Nicolau espera pelo homem que fugiu sozinho na última noite. Agora eu sei o nome desse homem.' : 'Na ilhota mora Nicolau, um barqueiro. Ele levou um único homem embora na última noite e espera que mandem buscar os outros. Quem era esse homem?' } ];
