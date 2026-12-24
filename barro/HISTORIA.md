@@ -58,6 +58,7 @@ Textos em `codigo/dados4.js` e `codigo/parte4.js`.
 ## A maré sobe (depois do Guardião)
 - A maré daqui não vem de fora: sobe por dentro das pedras cada vez que alguém abre uma porta que estava fechada. Sobe, para e espera.
 - **Nicolau, o barqueiro**, espera na Ilhota da Lanterna. Na última noite levou embora um homem só, de mão lisa, que prometeu mandar buscar os outros. Era o **rei Amaro**. Os outros cansaram de esperar e entraram na água; ficou a bagagem em fila, virada para o cais.
+- Cada cais da fortaleza tinha uma lanterna dele: acesa, chama o bote. Por baixo de tudo corre um rio só, com uma galeria antiga de arcos e um cemitério de navios, e nele mora uma coisa grande que ninguém nomeou ainda.
 - Quem conta a verdade a Nicolau (depois de saber o nome do velho cego) ganha a sineta, e ele para de esperar. O velho, se perguntado, nega conhecer barqueiro.
 
 ## O caminho de baixo (12ª rodada): da Goela ao Salão das Lanternas

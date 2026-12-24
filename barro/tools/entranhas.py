@@ -71,7 +71,7 @@ elif ETAPA == 'e_coisas':
         t = topo_(x, y + 1., z); H_ = t - y
         if H_ < 2.4 or H_ > 20: return
         h = h or q.uniform(.18, .42) * min(H_, 7); r = r or h * .17; torno([(0, -h), (r * .35, -h * .62), (r * .7, -h * .25), (r * 1.25, .25)], 6, x, t, z, L, col=False)
-        if q.random() < .55: g = min(h * .7, H_ - h - 1.4); g > .3 and torno([(r * 1.5, -.1), (r * .9, g * .35), (r * .4, g * .8), (0, g)], 6, x + .1, y, z, L, col=g > .7)
+        if q.random() < .55: g = min(h * .7, H_ - h - 1.4); g > .3 and not (y < -14 and 78 < x < 87.6 and -7.4 < z < -2.6) and torno([(r * 1.5, -.1), (r * .9, g * .35), (r * .4, g * .8), (0, g)], 6, x + .1, y, z, L, col=g > .7)
     def costela(x, z, y, a, R, n, e=.12, L='osso'): # caixa torácica de um bicho enorme: arcos que saem do chão
         M = ry(a)
         for k in range(n):
