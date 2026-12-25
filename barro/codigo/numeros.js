@@ -1,11 +1,12 @@
 // Números de dano: nascem no ponto do golpe, pulam para fora e somem. Ficam presos ao lugar no mundo, não à tela
-import { T, cam } from './motor.js';
+import { T, cam } from './motor.js'; import { icone } from './icones.js';
 const caixa = document.querySelector('#nums'), L = [], livres = [], v = new T.Vector3(), MAX = 14; let on = 1; export const ligaNumeros = q => { on = q; if (!q) limpa(); };
 export function limpa() { for (const n of L.splice(0)) { n.e.hidden = true; livres.push(n.e); } }
 // tipo: '' comum, cheio, fraco (ponto fraco), surpresa, guarda (bloqueado), magia, ven
-export function numero(x, y, z, d, tipo = '', rot = '') {
-  if (!on || !caixa) return; if (L.length >= MAX) { const n = L.shift(); livres.push(n.e); } const e = livres.pop() || caixa.appendChild(document.createElement('div')); e.className = tipo; e.textContent = Math.max(1, Math.round(d)); if (rot) { const s = document.createElement('small'); s.textContent = rot; e.append(s); } e.hidden = false;
-  L.push({ e, x, y, z, t: 0, vida: tipo === 'ven' ? .8 : tipo === 'cheio' || rot ? 1.15 : .9, dx: (Math.random() < .5 ? -1 : 1) * (.10 + Math.random() * .16), h: tipo === 'ven' ? .28 : .46, k: tipo === 'ven' || tipo === 'guarda' ? .5 : 1 });
+// ic: escudo rachado (fraqueza) ou inteiro (resistência) ao lado do número, no lugar de palavra
+export function numero(x, y, z, d, tipo = '', rot = '', ic = '') {
+  if (!on || !caixa) return; if (L.length >= MAX) { const n = L.shift(); livres.push(n.e); } const e = livres.pop() || caixa.appendChild(document.createElement('div')); e.className = tipo; e.textContent = Math.max(1, Math.round(d)); if (ic) e.append(icone(ic)); if (rot) { const s = document.createElement('small'); s.textContent = rot; e.append(s); } e.hidden = false;
+  L.push({ e, x, y, z, t: 0, vida: tipo === 'ven' ? .8 : tipo === 'cheio' || rot || ic ? 1.15 : .9, dx: (Math.random() < .5 ? -1 : 1) * (.10 + Math.random() * .16), h: tipo === 'ven' ? .28 : .46, k: tipo === 'ven' || tipo === 'guarda' ? .5 : 1 });
 }
 export function passoNumeros(dt) {
   if (!L.length) return; const W = innerWidth, H = innerHeight; cam.updateMatrixWorld(); for (let i = L.length - 1; i >= 0; i--) {
