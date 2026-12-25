@@ -51,6 +51,9 @@ export const SEQ = {
 // ------------------------------------------------------------------ monta as chaves: [u, mão, giro, curva]; u: 0 começo, 1 contato, 2 fim
 const cache = {}, n_ = new V(), a_ = new V();
 export function descanso(k, fam) { return cache['r' + k] ||= (([p, d, l]) => ({ p: new V(...p), q: giro(d, l, LADO[k]) }))(DESC2[k] || DESC[fam] || R1); }
+// guarda de quem luta com DUAS ARMAS (medida como direita; a esquerda é o espelho): punho inteiro à vista, antebraço subindo do canto. Na guarda comum a mão fica baixa, escondida pelos botões; do lado esquerdo isso parecia arma solta
+const PE = [.30, -.198, -.60]; export const COTOE = [.42, -.50, -.02], DESCE = { adaga: [PE, [-.26, .80, -.54], [-.3, -.6, -.4]], estoque: [PE, [-.14, .72, -.68], [-.1, -.8, -.5]], espada: [PE, [-.16, .90, -.40], [-.35, -.35, -.87]], machado: [PE, [-.12, .94, -.30], [-.80, -.18, -.55]], pancada: [PE, [-.12, .95, -.28], [-.6, -.2, -.7]], haste: [[.30, -.215, -.50], [-.12, .60, -.79], [-.4, -.6, -.4]], frigideira: [PE, [-.10, .95, -.28], [-.55, .1, -.8]] };
+export function descansoE(k, fam) { return cache['e' + k] ||= (([p, d, l]) => ({ p: new V(...p), q: giro(d, l, LADO[k]) }))(DESCE[k] || DESCE[fam] || DESCE.espada); }
 export function chaves(k, mv) {
   const id = k + '/' + mv; if (cache[id]) return cache[id]; const o = MOV[mv], f = LADO[k], K = []; const poe = (u, p, d, l, c) => K.push([u, new V(...p), giro(d, l, f), c]);
   if (o.livre) o.K.forEach(q => poe(...q)); else if (o.furo) { const dp = o.dp || o.d; const lp = o.lp || o.l; poe(o.ap, o.hp, dp, lp, 1); poe(o.seg, [o.hp[0], o.hp[1], o.hp[2] + .03], dp, lp, 1); poe(1, o.hc, o.d, o.l, 2); const hf = o.hf || [o.hc[0], o.hc[1] - .01, o.hc[2] + .02]; poe(o.hf ? 1.22 : 1.12, hf, o.df || o.d, o.lf || o.l, 3); poe(o.fim, hf, o.df || o.d, o.lf || o.l, 1); }
