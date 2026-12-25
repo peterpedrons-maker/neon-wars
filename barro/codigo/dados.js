@@ -1,6 +1,6 @@
 // Tudo que é texto e número do RPG: itens, magias, origens, lojas, forja, bestiário, cartas e falas
 import { NOVOS, VELHOS } from './arsenal.js'; import { ITENS3, BEST3, NOTAS3 } from './dados3.js'; import { ITENS4, NOTAS4 } from './dados4.js'; import { ITENS5, NOTAS5 } from './dados5.js'; import { ITENS6, NOTAS6, BEST6 } from './dados6.js'; import { ITENS7, NOTAS7, BEST7, DITA } from './dados7.js';
-export const ESPACOS = [['arma', 'Arma'], ['escudo', 'Escudo'], ['elmo', 'Cabeça'], ['corpo', 'Corpo'], ['maos', 'Mãos'], ['pes', 'Pés'], ['anel', 'Anel'], ['colar', 'Pescoço']];
+export const ESPACOS = [['arma', 'Arma'], ['escudo', 'Outra mão'], ['elmo', 'Cabeça'], ['corpo', 'Corpo'], ['maos', 'Mãos'], ['pes', 'Pés'], ['anel', 'Anel'], ['colar', 'Pescoço']];
 export const ATR = {
   forca: ['Força', 'Golpes de lâmina e maça ferem mais. Você também carrega mais peso.'], vigor: ['Vigor', 'Mais vida, e um pouco de resistência a cada golpe.'],
   folego: ['Fôlego', 'O braço recupera mais rápido, o escudo aguenta mais e o punhal, o estoque, o arpão e o arco ferem mais.'], saber: ['Saber', 'Mais magia, que volta mais depressa. Feitiços mais fortes.'] };

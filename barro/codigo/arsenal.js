@@ -63,6 +63,13 @@ export const NOVOS = {
   luneta: { t: 'colar', r: 3, n: 'Luneta de Valença', dano: .12, rec: .10, v: 0 },
   fita: { t: 'colar', r: 3, n: 'Fita de Íris', vida: 15, regen: .6, mag: .12, v: 0 } };
 // família e raridade do que já existia
+// TALENTO DE OUTRA MÃO: só ALGUMAS armas leves têm (mesma regra dos poderes), cada uma com uma ideia própria. Só vale quando a arma está na outra mão
+export const MAO2 = {
+  florete: { k: 'riposta', n: 'Riposta', d: 'Esquive na hora certa e ela responde sozinha, com uma estocada três vezes mais forte que passa pela guarda.' },
+  estilete: { k: 'desvio', n: 'Desvio', d: 'Golpeie com ela no instante em que o inimigo ataca: a lâmina apara, como um escudo.' },
+  castical: { k: 'cera', n: 'Cera quente', d: 'Quem leva um golpe cheio dela sofre 40% a mais no próximo golpe cheio da arma principal.' },
+  machadinha: { k: 'gancho', n: 'Gancho', d: 'O golpe cheio dela puxa o escudo do inimigo e abre a guarda por um instante. O mesmo inimigo demora a cair de novo.' },
+};
 export const VELHOS = { punhal: ['adaga', 0], cutelo: ['espada', 0], sabre: ['espada', 1], vazante: ['espada', 3], espada: ['estoque', 2], machadinha: ['machado', 0], malho: ['pancada', 0], castical: ['pancada', 0], maca: ['pancada', 2], croque: ['haste', 0], arpao: ['haste', 1], tridente: ['haste', 2],
   broquel: ['', 0], escudo: ['', 1], escsino: ['', 2], chapeu: ['', 0], elmo: ['', 1, 'guarda'], coroa: ['', 3], camisa: ['', 0], couro: ['', 1, 'baleeiro'], manto: ['', 2], escamado: ['', 2], couraca: ['', 1, 'guarda'], luvas: ['', 0], manoplas: ['', 1, 'guarda'], botas: ['', 0], grevas: ['', 1, 'guarda'],
   anel: ['', 1], anelsal: ['', 1], anelmare: ['', 2], sinete: ['', 2], buzio: ['', 2], dente: ['', 1], lagrima: ['', 2], figa: ['', 1], medalha: ['', 0] };
