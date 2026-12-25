@@ -107,6 +107,3 @@ button:active .casa,.casa:active{filter:brightness(1.35)}.op:active,.menu nav bu
 .li:not(:has(.casa)){padding-left:calc(5*var(--p));min-height:calc(24*var(--p))}
 /* arma com poder: losango na casa, faixa na ficha */
 .casa .pd{position:absolute;left:calc(1*var(--p));top:calc(1*var(--p));width:calc(5*var(--p));height:calc(5*var(--p));background:#c9a4ff;transform:rotate(45deg);box-shadow:0 0 0 calc(1*var(--p)) #120b06}.pdr{border-left:calc(2*var(--p)) solid #a98be0;padding-left:.6em;margin:.5em 0}.pdr b{color:#d3b8ff}.pdr small{display:block;opacity:.75;margin-top:.15em}
-/* a história de uma peça: separada do que ela faz por uma linha fina */
-.hst{margin-top:.75em;padding-top:.5em;border-top:calc(1*var(--p)) solid #4a3a22;color:#e6d9b4}.hst b{display:block;font:400 calc(var(--u)*1.85)/1 Jac;color:var(--ouro);margin-bottom:.3em}.hst p{line-height:1.4}.hst p+p{margin-top:.5em}.hst small{display:block;margin-top:.55em;color:var(--osso2);font-size:.92em}
-.lerh{display:inline-block;margin:.35em 0 .3em;padding:.42em .7em;font:inherit;font-size:calc(var(--u)*1.5);line-height:1;color:var(--ouro);background:#1a150c;border:calc(1*var(--p)) solid #6b5029}.lerh:active{background:#33260f}
