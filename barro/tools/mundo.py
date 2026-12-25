@@ -315,7 +315,7 @@ def penhasco(x, z, r, h, sd): # pedra no mar
 pau((-9.5, 3.5, 16.5), (1.8, .6, 24.5), .23); pau((-3.0, 1.5, 19.0), (-1.4, 3.6, 26), .12); objeto('lampiao', (-13.6, ch(-13.6, 17.6, 2.6) if False else 1.55, 17.0), ry(.4), 1.3); luz(-13.4, 2.4, 17.2, FOGO, 6.5, .9, 1); CHAMA.append(dict(t='brasa', p=[-13.6, 1.85, 17.0], s=.12)); pau((-11.9, 1.2, 18.4), (-14.6, 10.8, 17.2), .24); pau((-16.6, 8.9, 18.6), (-11.4, 8.2, 16.1), .10)
 carta((-4.2, 2.55, 20.6), 5.2, 3.4, -.62, 'pano', nx=5, ny=4, incl=-.75); carta((-14.0, 8.5, 17.45), 3.9, 3.8, -.45, 'pano', nx=3, ny=3)
 for x, z, n_, a, e in ((7.5, 23, 'caixa', .4, 1.7), (8.6, 22.2, 'caixa', 1.2, 1.7), (3.2, 26.4, 'barril', .3, 1.), (-2.6, 14.4, 'barril', 1., 1.), (-4.8, 15.2, 'caixa2', .7, 1.2), (11, 19, 'balde', 0, 1.2), (-6.2, 25., 'caixa2', 2., 1.2)): prop(n_, x, z, a, e, -.10)
-objeto('barril', (1.2, .46, 23.4), ry(.8) @ rx(1.5), 1.); objeto('canhao', (-3.4, ch(-3.4, 11.5) - .1, 11.5), ry(2.4) @ rz(.25), 1.); prop('tronco', 14.5, 21.5, .7, 1.8); prop('raiz', 17, 14, .3, 1.)
+objeto('barril', (1.2, .46, 23.4), ry(.8) @ rx(1.5), 1.); objeto('canhao', (4.3, ch(4.3, 15.4) - .1, 15.4), ry(2.4) @ rz(.25), 1.); prop('tronco', 14.5, 21.5, .7, 1.8); prop('raiz', 17, 14, .3, 1.)
 for x, z, n_, a, e in ((18.5, 24, 'pedra5', .3, 1.3), (21, 29, 'pedra1', 1.2, 1.4), (13, 31, 'pedra1', 2.2, 1.1), (-22, 30, 'pedra1', .4, 1.7), (12, 8, 'pedra3', .5, 1.2), (-19.5, 8.2, 'pedra3', 1.7, 1.4), (1.5, 5., 'pedra3', 2.7, .9), (15.5, 9.5, 'pedra5', 2.6, .9), (-7.5, 5.6, 'pedra5', 1.6, .7), (5, 38, 'pedra5', 1., 2.2), (-9, 41, 'pedra1', 3., 2.)): prop(n_, x, z, a, e, -.12 * e, y=5.)
 for k_, (x, z, r_, h_) in enumerate(((27, 50, 3.4, 13), (31, 57, 2.2, 8), (-30, 62, 5., 19), (9, 78, 2.6, 9), (48, 84, 7, 24), (-52, 92, 8, 21), (20, 100, 5., 14))): penhasco(x, z, r_, h_, 40 + k_)
 def altar(x, z, a, nome, y=None): # concha gigante: descanso
@@ -380,6 +380,7 @@ ETAPA = 'e_coisas'; exec(open(AQUI + '/entranhas.py').read())
 ETAPA = 'm_ilha'; exec(open(AQUI + '/mare.py').read())
 ETAPA = 'c_coisas'; exec(open(AQUI + '/cais.py').read())
 ETAPA = 'e_conchas'; exec(open(AQUI + '/entranhas.py').read())
+ETAPA = 'a_coisas'; exec(open(AQUI + '/acampamento.py').read()) # o acampamento do capitão, na praia
 # ================================================================== água (malha com profundidade)
 def agua(nome, x0, z0, x1, z1, y, passo=1., tipo='poca', dentro=None):
     xs, zs = np.arange(x0, x1 + 1e-6, passo), np.arange(z0, z1 + 1e-6, passo); X_, Z_ = np.meshgrid(xs, zs, indexing='ij'); o = np.stack([X_.ravel(), np.full(X_.size, y + .02), Z_.ravel()], 1); l, ir, _ = _tri.intersects_location(o, np.tile([0, -1., 0], (len(o), 1)), multiple_hits=False); D = np.full(len(o), 9. if tipo == 'mar' else -1.); D[ir] = y + .02 - l[:, 1]
