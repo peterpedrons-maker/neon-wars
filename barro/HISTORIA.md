@@ -80,3 +80,7 @@ Textos em `codigo/historias.js`: 54 das 100 peças de vestir e empunhar contam h
 - **Fita:** a primeira coisa que a maré achou no fundo; fez a menina em volta dela. **Luvas das amas:** eram contra a mão salgada.
 - **Capacete de vela:** Benedita escreveu "papai da Benedita" em todos os capacetes do turno.
 - **Varejão:** tem marca de dentada maior que o bote (a coisa grande do Rio de Baixo).
+
+## A abertura (21ª rodada)
+- Cena curta antes da praia (`codigo/abertura.js`): o Boa Hora sob a lua, a fortaleza com as janelas acendendo, Duarte e Valença na proa ("Capitão, aqui o mapa só marca fundo." "Então o mapa está velho." "Quem acende vela numa casa afundada?" "Alguém que está esperando."), a menina que acena da janela mais alta, a âncora que cai com o cabo **cortado** ("Quem soltou a âncora?!"), a pedra a boreste e o fundo do mar, onde uma voz diz "Falta só um nome.".
+- **Não revela** quem cortou o cabo nem que o jogador se afogou: o toco de corda aparece de perto e ninguém responde à pergunta. A resposta continua no navio afundado e no punhal.
