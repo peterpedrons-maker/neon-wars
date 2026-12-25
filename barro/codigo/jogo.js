@@ -1,4 +1,4 @@
-// VAZANTE: laço, jogador em primeira pessoa, mãos, itens, portas, falas, descanso e fim
+// DROWNED CROWN: laço, jogador em primeira pessoa, mãos, itens, portas, falas, descanso e fim
 import { numero, passoNumeros, ligaNumeros, limpa as limpaNumeros } from './numeros.js';
 import { T, TIT, LUA, D, FX, POUPA, ligaRelevo, ajusta, aquece, semPlaca, carregar, iniciar, desenhar, opcoes, cena, mao, cam, camM, Forma, peca, matMovel, sonda, M, AGUAS, MARE, camada } from './motor.js';
 import { passoHist } from './historias.js'; import { segura, passoRoda, move as moveRoda, numero as numRoda, arrasta as arrastaRoda, fechaRoda, RODA } from './roda.js'; import { passoAguaViva } from './aguaviva.js'; import { nivelJanela, molhado } from './agua.js';

@@ -1,7 +1,7 @@
 // TELA DE INÍCIO: o mar em contraluz, a fortaleza na frente da lua, um bote sem ninguém com a lanterna acesa.
 // O nome do jogo mora só aqui (e em index.html, no manifesto e na imagem estilo/kit/nome.png, feita por tools/logo.py).
 import { T, D, FX, TIT, LUA, cam } from './motor.js'; import { pt } from './efeitos.js'; import { casca, ondaMar } from './bote.js'; import { JANELAS } from './abertura.js'; import * as Som from './som.js';
-export const NOME = 'Vazante';
+export const NOME = 'Drowned Crown';
 const LUZ0 = LUA.value.clone(), q = new T.Vector3(), cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), sua = t => { t = cl(t); return t * t * (3 - 2 * t); };
 let t = 0, on = 0, acorda = 0, badala = 0; export let aberto = 0; // aberto: já passou do "toque para começar"
 export function entra(jaAberto) { if (!on) { t = 0; badala = 0; } on = 1; TIT.value = 1; LUA.value.set(-.030, .150, -1); D.fog.value.set(.046, .074, .104, .0098); cam.fov = 33; cam.updateProjectionMatrix(); if (jaAberto) { aberto = 1; acorda = 9; } }

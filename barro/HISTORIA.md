@@ -1,4 +1,4 @@
-# VAZANTE: história, gente, lugares e segredos (guia de construção; contém todos os finais)
+# DROWNED CROWN (antes VAZANTE): história, gente, lugares e segredos (guia de construção; contém todos os finais)
 
 ## A verdade
 - A filha do **rei Amaro**, **Íris**, de nove anos, se afogou. O rei entrou no mar e pediu a menina de volta.
