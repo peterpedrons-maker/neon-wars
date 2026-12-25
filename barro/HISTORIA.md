@@ -71,7 +71,7 @@ O corredor curto desabou. Quem sai da praia desce, e a pedra vai virando constru
 Zulmira (mulher do Tomé, virada em sal no jardim do paço) não é Dita. O corpo da Dita nos arquivos se chama `zulmira` por descuido.
 
 ## O que os objetos contam (18ª rodada)
-Textos em `codigo/historias.js`: 54 das 100 peças de vestir e empunhar têm um trecho de história; 21 delas têm um segundo trecho, que só aparece quando o jogador descobre a outra ponta. Fatos que só existem ali:
+Textos em `codigo/historias.js`: 54 das 100 peças de vestir e empunhar contam história na própria descrição; em 21 delas a descrição cresce quando o jogador descobre a outra ponta. Fatos que só existem ali:
 - **Punhal:** você cortou a amarra da âncora com ele. **Castiçal:** era o capitão quem levava a vela ao grumete. **Remo:** irmãos Faria. **Casaca:** luvas de menino, o presente de treze anos de Lourenço.
 - **Maça e sinete:** eram do velho cego. Ele fechou a parede falsa, e raspou o brasão com o mesmo prego com que se cegou.
 - **Guardião:** arrancou a âncora do maior navio do porto e se amarrou nela; guardava um desenho de criança embaixo da placa.
