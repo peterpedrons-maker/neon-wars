@@ -1,7 +1,7 @@
 // Textos da maré: a ilhota da lanterna e o barqueiro
 export const ITENS5 = {
-  varejao: { t: 'arma', fam: 'haste', r: 2, duas: 1, n: 'Varejão do barqueiro', d: 'Empurra barco, mede fundo e afasta o que sobe pela borda. Mais comprido que qualquer outra coisa que você já segurou. Pede as duas mãos.', dano: 31, alc: 3.5, dur: .84, bate: .36, rec: 1.55, arco: 1, peso: 1.4, kg: 6, tipo: 'ponta', esc: 'folego', v: 0 },
-  sineta: { t: 'colar', r: 2, n: 'Sineta do barqueiro', d: 'Quem a carrega tem alguém esperando do outro lado. Vida +14, e a água segura menos.', vida: 14, agua: .4, v: 0 },
+  varejao: { t: 'arma', fam: 'haste', r: 2, duas: 1, n: 'Varejão do barqueiro', dano: 31, alc: 3.5, dur: .84, bate: .36, rec: 1.55, arco: 1, peso: 1.4, kg: 6, tipo: 'ponta', esc: 'folego', v: 0 },
+  sineta: { t: 'colar', r: 2, n: 'Sineta do barqueiro', vida: 14, agua: .4, v: 0 },
   c_espera: { t: 'carta', n: 'Lista de travessia', d: 'Primeira viagem: um homem só. Pediu pressa e não deu o nome.\nSegunda viagem: as crianças da rua dos sinos.\nTerceira viagem: as mães, e a parteira.\nQuarta viagem: quem couber.\n\n(Só a primeira linha está riscada.)' } };
 export const NOTAS5 = [
   { id: 'cais', n: 'As lanternas dos cais', quando: S => S.h?.sabeCais && S.mare, feito: S => 1 + Object.keys(S.h?.cais || {}).length >= 5, tx: S => { const f = Object.keys(S.h?.cais || {}).length, L = { atrio: 'na beira do tanque do Átrio', cego: 'no lago do Jardim Cego', rua: 'no canal da Rua dos Sinos', muro: 'por fora do muro do Jardim de Sal' }, q = Object.keys(L).filter(k => !S.h?.cais?.[k]); return q.length ? `Cada cais tem uma lanterna do barqueiro. Onde ela está acesa, o bote me busca e me leva a qualquer outra. Acesas: ${f} de 4. Falta procurar ${q.map(k => L[k]).join(', ').replace(/, ([^,]*)$/, ' e $1')}.` : 'Todas as lanternas estão acesas. O bote vai a qualquer cais. O Nicolau, na ilhota, deve ter visto.'; } },

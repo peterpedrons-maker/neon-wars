@@ -107,3 +107,15 @@ button:active .casa,.casa:active{filter:brightness(1.35)}.op:active,.menu nav bu
 .li:not(:has(.casa)){padding-left:calc(5*var(--p));min-height:calc(24*var(--p))}
 /* arma com poder: losango na casa, faixa na ficha */
 .casa .pd{position:absolute;left:calc(1*var(--p));top:calc(1*var(--p));width:calc(5*var(--p));height:calc(5*var(--p));background:#c9a4ff;transform:rotate(45deg);box-shadow:0 0 0 calc(1*var(--p)) #120b06}.pdr{border-left:calc(2*var(--p)) solid #a98be0;padding-left:.6em;margin:.5em 0}.pdr b{color:#d3b8ff}.pdr small{display:block;opacity:.75;margin-top:.15em}
+
+/* Efeito e Descrição: dois quadros separados. O primeiro é seco (números e linhas curtas); o segundo é só texto, com cor de papel antigo */
+.efe h4,.his h4{font:400 calc(var(--u)*1.5)/1 Jac;color:#c9a052;margin:0 0 .3em;display:flex;align-items:center;gap:.5em}.efe h4:after,.his h4:after{content:"";flex:1;height:calc(1*var(--p));background:#4a3216}
+.his{margin-top:.7em}.his p{color:#d9c9a0;line-height:1.3}.efe ul,.dir .lado .efe ul,.txt .efe ul{list-style:none;padding:0;margin:.1em 0 0;color:#f3ecd4}.efe li{line-height:1.25}
+.nums{display:flex;flex-wrap:wrap;gap:.15em calc(8*var(--p));margin:0 0 .3em}.nums dt{color:var(--osso2);font-size:.78em;line-height:1.1}.nums dd{margin:0;font-weight:700;line-height:1.12;font-variant-numeric:lining-nums;white-space:nowrap}
+.efe .pdr{margin:.35em 0 0;line-height:1.25}.efe .num{margin:.3em 0 0;padding:0;background:none}.miu{color:var(--osso2);font-size:.84em;line-height:1.25;margin-top:.7em}.miu+.miu{margin-top:.25em}
+/* no menu os dois quadros se alternam: um botão para cada */
+.viras{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:calc(2*var(--p));padding:calc(1*var(--p)) 0 calc(3*var(--p))}.vira{position:relative;min-height:max(32px,calc(17*var(--p)));font:400 calc(var(--u)*1.75)/1 Jac;color:#a9a285;border:calc(3*var(--p)) solid transparent;border-image:url(kit/ferro.png) 12 fill/calc(3*var(--p)) stretch;image-rendering:pixelated;text-align:center;padding:0}[data-v=efe] .vira[data-q=efe],[data-v=his] .vira[data-q=his]{border-image-source:url(kit/ferro_s.png);color:#fff0cc}.vira .pn{position:absolute;right:calc(2*var(--p));top:calc(2*var(--p));width:calc(6*var(--p));height:calc(6*var(--p));background:#ffd36b;box-shadow:0 0 0 calc(1*var(--p)) #120b06}
+.dir[data-v] .lado .efe h4,.dir[data-v] .lado .his h4{display:none}.dir[data-v] .his{margin:0}.dir[data-v=efe] .his{display:none}.dir[data-v=his] .lado>:not(.his){display:none}
+.dir[data-v] .topo{min-height:24%}.dir[data-v] .topo .vit{min-height:calc(44*var(--p))}.dir[data-v] .his p{line-height:1.27}.efe .pdr+ul{margin-top:.4em}
+.origem .corpo.tres .lado{background:#070c0ee6;padding:calc(3*var(--p)) calc(5*var(--p)) 0}
+.achou .efe .num{display:grid;grid-template-rows:auto auto;grid-auto-flow:column;grid-template-columns:none;gap:0 calc(9*var(--p));max-width:none;margin:0 0 .3em}.achou .efe .num dt{font-size:.78em;line-height:1.1}.achou .bs{position:sticky;bottom:0;background:linear-gradient(#070c0e00,#070c0e 22%);padding-top:.55em;margin-top:.1em}.achou .his{margin-top:.5em}

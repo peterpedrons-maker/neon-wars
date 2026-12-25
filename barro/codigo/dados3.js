@@ -1,8 +1,8 @@
 // Textos da terceira parte: objetos, cartas, criaturas, pratos e anotações do diário
 const h = S => S.h || {}, d = S => h(S).d || {};
 export const ITENS3 = {
-  lamento: { t: 'magia', n: 'Lamento', d: 'Uma cantiga de ninar cantada ao contrário. Fere, e devolve a você metade do que tirou.', custo: 24, cor: [.62, .60, 1.25], v: 0 },
-  mapa4: { t: 'chave', n: 'Planta do paço', d: 'Tem um quarto desenhado a lápis atrás do quarto do rei. Completa o seu mapa do paço.', v: 140 },
+  lamento: { t: 'magia', n: 'Lamento', d: 'Uma cantiga de ninar cantada ao contrário.', custo: 24, cor: [.62, .60, 1.25], v: 0 },
+  mapa4: { t: 'chave', n: 'Planta do paço', d: 'Tem um quarto desenhado a lápis atrás do quarto do rei.', v: 140 },
   chavetrono: { t: 'chave', n: 'Chave da sala do trono', d: 'Dourada, com cheiro de cebola. Ficou cem anos dentro de um pote de farinha.' },
   vinho: { t: 'chave', n: 'Vinho da rainha', d: 'A última garrafa. O rótulo diz: abrir quando a menina casar.' },
   anelzul: { t: 'chave', n: 'Anel de Zulmira', d: 'Ouro simples, com um martelo gravado por dentro.' },
