@@ -42,7 +42,7 @@ export function iniciar4(c) { C = c; J = c.J; P = J.pl; const { INT, item, bau, 
   NP.abel = { p: new V3(-53.2, -99, -32.6) }; INT.push({ p: NP.abel.p, r: 2.6, get txt() { return H().abel > 1 ? 'Olhar Abel' : 'Falar com o primeiro da fila'; }, on: falaAbel });
   // navio
   olha(63.4, -7.4, 28.6, 'Olhar a baleia', ['Uma baleia inteira, limpa até o osso. Dá para andar dentro dela.', 'Os homens juravam que uma baleia seguia o navio desde o último porto. Duarte dizia que era sorte.'], 3.);
-  olha(48.8, -8, 21.2, 'Olhar a âncora', ['A âncora está cravada antes das pedras, não depois. Alguém tentou parar o navio.', 'Você olha a palma da sua mão. A marca da corrente ainda está lá.', 'Foi você.'], 2.8);
+  olha(48.8, -8, 21.2, 'Olhar a âncora', () => (H().ancora = 1, ['A âncora está cravada antes das pedras, não depois. Alguém tentou parar o navio.', 'Você olha a palma da sua mão. A marca da corrente ainda está lá.', 'Foi você.']), 2.8);
   olha(60.7, -3.4, 34.6, 'Olhar a rede', ['A sua rede. Você reconhece pelo nó. Ninguém mais a bordo fazia esse nó.', 'As outras ainda guardam a curva de quem dormia nelas.'], 2.4);
   olha(59.5, 1.6, 34.9, 'Olhar a carta de navegação', ['A rota foi riscada até um ponto onde a carta não mostra ilha nenhuma.', 'O risco é firme, sem nenhuma correção. Quem fez isso não estava perdido.'], 1.9);
   olha(62.2, 1.8, 32.6, 'Olhar pela janela da cabine', () => ['Desta janela o capitão via o mundo ficando para trás.', H().duarte ? 'Agora ela dá para a fogueira do imediato. Duarte acampou onde pudesse vigiar a cabine vazia.' : 'Do outro lado da água há uma fogueira acesa. Alguém sobreviveu.'], 1.9);
