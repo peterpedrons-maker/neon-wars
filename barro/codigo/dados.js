@@ -97,10 +97,11 @@ export const ITENS = {
   c_regente: { t: 'carta', n: 'Última ata da Regente', d: 'O rei assinou a troca e escondeu o rosto. Fiquei eu para explicar às pessoas.\n\nMandei fundir todos os sinos em um só e coloquei na cabeça, para não ouvir quando elas chamassem.\n\nAinda ouço. Agora só ouço.' } };
 for (const k in NOVOS) ITENS[k] = NOVOS[k]; for (const k in VELHOS) { const [f, r, c] = VELHOS[k], i = ITENS[k]; if (f) i.fam = f; i.r = r; if (c) i.cj = c; }
 export const NIVEIS_DOM = [12, 32, 65, 110, 170], MELHORA = [[1, 40], [2, 80], [3, 140], [4, 220], [5, 340, 1]]; // escamas, luas, pérola
-export const TIPOS = { corte: 'corte', ponta: 'ponta', peso: 'pancada' };
+// tipo de dano: três na arma, mais a magia. `reage` diz em uma palavra só como o inimigo recebe: 1 fraco, -1 resiste. É a mesma conta no número do golpe e na página do Diário. Nenhum é imune, e nos chefes a diferença é pequena (regra do dono: uma arma por vez)
+export const TIPOS = { corte: 'Cortante', ponta: 'Perfurante', peso: 'Concussivo' }, reage = f => f >= 1.2 ? 1 : f <= .87 ? -1 : 0, FURAGUARDA = .5;
 export const BEST = {
   eremita: { n: 'Eremita', f: { peso: 1.45, corte: .8, ponta: .95, magia: 1 }, d: ['Caranguejo que perdeu a casca e veste o que encontra: busto, ânfora, crânio.', 'Parado, parece enfeite. Se há uma estátua no meio do caminho, desconfie. A maça racha a casca; a lâmina escorrega.'] },
-  medusa: { n: 'Lanterna', f: { ponta: 1.25, corte: 1.1, peso: .75, magia: .6 }, d: ['Os antigos as criavam para iluminar os salões. Ninguém as apagou.', 'Quando a luz fica amarela, ela vai atirar. Um golpe nessa hora desfaz o tiro, e o escudo erguido no momento certo devolve.'] },
+  medusa: { n: 'Lanterna', f: { ponta: 1.4, corte: 1.1, peso: .75, magia: .6 }, d: ['Os antigos as criavam para iluminar os salões. Ninguém as apagou.', 'Quando a luz fica amarela, ela vai atirar. Um golpe nessa hora desfaz o tiro, e o escudo erguido no momento certo devolve.'] },
   afogado: { n: 'Afogado', f: { corte: 1.2, ponta: .95, peso: 1, magia: 1.2 }, d: ['Gente da fortaleza, ou de navios. Obedecem a uma ordem que já ninguém lembra.', 'Levantam o braço devagar e baixam rápido. Dê um passo para trás, ou apare. Os deitados na água nem sempre estão mortos.'] },
   moreia: { n: 'Moreia do canal', f: { corte: 1.35, ponta: 1, peso: .8, magia: 1 }, d: ['Entrou na cidade com a água e nunca mais teve fome.', 'A mordida envenena. A água ferve antes do bote. Espere a cabeça sair e corte.'] },
   sineiro: { n: 'Sineiro', f: { peso: 1.5, corte: .85, ponta: .85, magia: .8 }, d: ['Monges da capela. Trocaram a cabeça por um sino para não ouvir mais nada.', 'O toque sai em anel e corre pelo chão: afaste-se ou erga o escudo. Pancada pesada os deixa zonzos.'] },
