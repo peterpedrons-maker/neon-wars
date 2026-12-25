@@ -6,7 +6,7 @@ export const AR6 = { rodas: { nm: 'Casa das Rodas', f: [.022, .034, .044, .0165]
 export const onde6 = (x, z, y) => !naCasa(x, z) ? '' : z < -88 && y < -2.5 ? 'cava' : z < -87.9 && y > 2.6 ? 'manivela' : 'rodas';
 export const LISTA6 = [ // sempre no fim da lista geral
   // quem ficou com o que antes estava jogado no chão
-  [Afogado, { x: -13.0, z: 19.4, a: .8, y: 2.4, deitado: 1, elmo: 1, nome: 'Contramestre', max: 66, dano: 17, alt: 1.12, xp: 34, luas: 16, leva: ['sabre', 'sabre'] }],
+  [Afogado, { x: -13.0, z: 19.4, a: .8, y: 2.4, praia: 2, deitado: 1, elmo: 1, nome: 'Contramestre', max: 66, dano: 17, alt: 1.12, xp: 34, luas: 16, leva: ['sabre', 'sabre'] }],
   // terraço, fundo, cava, corredor
   [Eremita, { x: -19.8, z: -78.2, a: 1.2, casa: 'busto', y: 0 }], [Afogado, { x: -25.2, z: -75.6, a: .4, y: -5, max: 54, dano: 18, xp: 26 }], [Afogado, { x: -35.8, z: -79.6, a: 1.2, y: -5, deitado: 1, max: 54, dano: 18, xp: 26 }], [Afogado, { x: -25.6, z: -86.0, a: .2, y: -5, elmo: 1, max: 62, dano: 19, xp: 30 }], [Medusa, { x: -32, z: -83.4, y: -5.4 }], [Medusa, { x: -31.6, z: -71.8, y: -5.2 }],
   [Medusa, { x: -26.4, z: -97.0, y: -5.2 }], [Medusa, { x: -31.4, z: -99.4, y: -5.0 }], [Eremita, { x: -21.4, z: -96.2, a: -1.2, casa: 'anfora', y: -5 }],

@@ -84,3 +84,9 @@ Textos em `codigo/historias.js`: 54 das 100 peças de vestir e empunhar contam h
 ## A abertura (21ª rodada)
 - Cena curta antes da praia (`codigo/abertura.js`): o Boa Hora sob a lua, a fortaleza com as janelas acendendo, Duarte e Valença na proa ("Capitão, aqui o mapa só marca fundo." "Então o mapa está velho." "Quem acende vela numa casa afundada?" "Alguém que está esperando."), a menina que acena da janela mais alta, a âncora que cai com o cabo **cortado** ("Quem soltou a âncora?!"), a pedra a boreste e o fundo do mar, onde uma voz diz "Falta só um nome.".
 - **Não revela** quem cortou o cabo nem que o jogador se afogou: o toco de corda aparece de perto e ninguém responde à pergunta. A resposta continua no navio afundado e no punhal.
+
+## A praia do começo (24ª rodada)
+- O jogador acorda **de mãos vazias**, sem inimigo por perto. O **capitão Valença** está vivo, com um fogo aceso, e pergunta quem ele é: perdeu o livro de bordo e, com ele, o nome de todo mundo. A resposta vira a origem.
+- Ele responde de um jeito para cada origem (`REAGE` em `codigo/praia.js`) e comenta a arma escolhida (`PEGOU`). Pistas, sem revelar: o punhal "tem fibra de cabo no fio"; o castiçal era o da vela que ele levava "a alguém"; ao carpinteiro diz que cabo de âncora não arrebenta sozinho.
+- Diz que vai "cobrir a retaguarda" e some quando o jogador entra na gruta. As pegadas param numa pedra sem porta. No Jardim de Sal ele já está lá em cima e não explica como.
+- Jogo salvo antigo não o encontrou na praia: a fala do primeiro encontro no jardim continua a de antes (`h.capP`).
