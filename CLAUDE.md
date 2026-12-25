@@ -542,3 +542,9 @@ Grunk (goblin), Morvath (esqueleto), Gorgash (ogro), Rei dos Ratos, **Rei Esquec
   - **`U.guia(texto)`**: linha curta do que fazer agora, embaixo das barras. SÓ existe na praia. Fala do capitão vai embaixo na tela (`legenda(n, t, 1)`), para não cair em cima dos avisos.
   - **Lona:** vale a arma para onde se olha (`olhaLona`), e ela acende. Coisas próximas umas das outras no chão = usar o mesmo jeito.
   - **Cenário** em `tools/acampamento.py`, executado por último em `mundo.py` para não mudar o sorteio do resto. Quando só ENTRAM objetos num lugar, `vista.bin` não precisa ser refeito inteiro: marcar os pedaços mudados em todo canto que já via aquele lugar e trocar a assinatura.
+- **25ª RODADA, O DESPERTAR (dono: "melhore a abertura de olhos do personagem no início… ele já abre os olhos levantando, tá estranho"):**
+  - **Regra:** ninguém levanta de olho fechado nem abre o olho já de pé. Primeiro só os olhos (corpo parado, vista embaçada, som abafado), depois a mão, uma tentativa que falha, joelhos, e só então ele fica de pé.
+  - **`codigo/despertar.js`** (~18,6 s, sempre dá para pular): tabelas `OLHO`, `TURVO`, `CAM`, `ONDAS` e `N.H` (mãos), cada linha com o segundo em que acontece. Vale para jogo novo e nova maré. Começa na beira da água (`LUGAR`).
+  - **Pálpebras e vista embaçada** são da própria imagem do jogo (`FX.olho`, `FX.turvo` em `motor.js`), com cílios; nunca faixas pretas por cima da tela. Servem para desmaio, sonho e veneno se um dia precisar.
+  - **Onda na praia:** `MARE.vai` levanta o mar por uns segundos e a água sobe pela areia.
+  - **Testes:** `?rapido` pula o despertar; sem ele, robô de começo de jogo tem de chamar `acaba()` de `despertar.js`.
