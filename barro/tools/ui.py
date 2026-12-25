@@ -55,12 +55,16 @@ def concha(X, Y): # leque de vieira
 def seta(X, Y): m = poli(X, Y, [(-.9, -.45), (.9, -.45), (0, .75)]); return np.clip(.8 - .4 * Y, .1, .98), m
 def luas(X, Y): # moeda: lua crescente em relevo sobre disco de prata
     d = np.hypot(X, Y); m = d < .92; b = d > .74; l = (np.hypot(X, Y) < .58) & (np.hypot(X - .26, Y + .10) > .50); t = np.where(b, .62 - .38 * (X + Y) * .75, np.where(l, .97, .34 - .10 * (X + Y))); return np.clip(t, .02, .99), m
-RX = [hx(c) for c in ('#1d1530', '#4a3a80', '#7f74c8', '#b9b6f0', '#f4f0ff')]
+FO2 = [hx(c) for c in ('#2c1608', '#6d3f16', '#b0722a', '#e6ab52', '#ffe2a0')]; RX = [hx(c) for c in ('#1d1530', '#4a3a80', '#7f74c8', '#b9b6f0', '#f4f0ff')]
 def lamento(X, Y): # duas notas ligadas, com a barra caída
     b = (np.abs(X) < .62) & (np.abs(Y + .70 - X * .20) < .17); m = b | (np.abs(X + .54) < .10) & (Y > -.85) & (Y < .60) | (np.abs(X - .54) < .10) & (Y > -.62) & (Y < .74)
     for cx, cy in ((-.68, .58), (.40, .74)): m |= np.hypot((X - cx) * .92 + (Y - cy) * .3, (Y - cy) * 1.35) < .28
     return np.clip(.70 - .28 * (X + Y) * .6 + .2 * b, .1, .98), m
-DES = dict(luas=(luas, GE), centelha=(centelha, AZ), balsamo=(balsamo, VD), ressaca=(ressaca, AZ), lume=(lume, FO), geada=(geada, GE), lamento=(lamento, RX), vida=(coracao, CR), magia=(gota, AZ), trocar=(troca, OS), fechar=(xis, OS), concha=(concha, OS), seta=(seta, OS))
+# tipos de dano: meia-lua do corte, ponta de lança, cabeça de martelo
+def t_corte(X, Y): X, Y = X + .14, Y + .14; a = np.hypot(X, Y); b = np.hypot(X + .38, Y + .38); m = (a < 1.02) & (b > 1.04); return np.clip(.10 + 1.05 * (b - 1.04) * 1.6 + .20 * (X - Y), .08, .98), m
+def t_ponta(X, Y): u, v = (X - Y) * .7071, (X + Y) * .7071; m = poli(u, v, [(1.18, 0), (.28, .46), (.02, 0), (.28, -.46)]) | (np.abs(v) < .13) & (u > -1.12) & (u < .2); return np.clip(np.where(v < 0, .86, .48) - .25 * (u < .02), .08, .98), m
+def t_peso(X, Y): X, Y = X / .86 + .04, Y / .86 - .04; u, v = (X - Y) * .7071, (X + Y) * .7071; h = (np.abs(u - .46) < .37) & (np.abs(v) < .76); m = h | (np.abs(v) < .14) & (u > -1.16) & (u < .5); return np.clip(np.where(h, .72 - .42 * v - .25 * (np.abs(np.abs(v) - .50) < .07), .42 - .5 * v), .08, .98), m
+DES = dict(luas=(luas, GE), centelha=(centelha, AZ), balsamo=(balsamo, VD), ressaca=(ressaca, AZ), lume=(lume, FO), geada=(geada, GE), lamento=(lamento, RX), vida=(coracao, CR), magia=(gota, AZ), trocar=(troca, OS), fechar=(xis, OS), concha=(concha, OS), seta=(seta, OS), t_corte=(t_corte, GE), t_ponta=(t_ponta, OS), t_peso=(t_peso, FO2))
 # ------------------------------------------------------------------ folha de ícones
 OP = dict(alga=dict(cor=(1.75, .62, .55), lum=1.4), algarainha=dict(lum=1.3), camisa=dict(con=1.5), chapeu=dict(lum=1.6, cor=(1.25, 1.02, .75)), luvas=dict(corta=(0, .28, .62, 1), lum=1.4), manoplas=dict(corta=(0, 0, .74, 1), lum=1.35), mao=dict(corta=(.30, .36, .70, 1), gira=180, lum=1.45, con=1.5), couro=dict(lum=1.3), botas=dict(lum=1.35), bolsa=dict(lum=1.3), contas=dict(lum=1.35), punhal=dict(grosso=1, lum=1.7, con=1.05), croque=dict(grosso=1, lum=1.6, con=1.1), arpao=dict(grosso=1, lum=1.6, con=1.1), tridente=dict(grosso=1, lum=1.6, con=1.1), espada=dict(grosso=1, lum=1.8, con=1.05), sal=dict(cor=(.92, 1.30, 1.42), lum=1.6, con=1.1), sabre=dict(grosso=1, lum=1.7, con=1.05), machadinha=dict(lum=1.4), vazante=dict(lum=1.4), casca=dict(lum=1.4), figa=dict(lum=2.0), escama=dict(lum=1.3), pena=dict(gira=-35, grosso=1, cor=(1.15, 1.12, 1.05)))
 for k in ('florete', 'agulha', 'lanca', 'espguarda', 'espadao', 'montante', 'estilete', 'ancora', 'faca', 'presa', 'montvelho', 'remo', 'arcocaca', 'arcobarb', 'arcocost', 'arcosebe', 'flecha'): OP[k] = dict(grosso=1, lum=1.6, con=1.1)

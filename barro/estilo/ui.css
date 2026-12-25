@@ -119,3 +119,7 @@ button:active .casa,.casa:active{filter:brightness(1.35)}.op:active,.menu nav bu
 .dir[data-v] .topo{min-height:24%}.dir[data-v] .topo .vit{min-height:calc(44*var(--p))}.dir[data-v] .his p{line-height:1.27}.efe .pdr+ul{margin-top:.4em}
 .origem .corpo.tres .lado{background:#070c0ee6;padding:calc(3*var(--p)) calc(5*var(--p)) 0}
 .achou .efe .num{display:grid;grid-template-rows:auto auto;grid-auto-flow:column;grid-template-columns:none;gap:0 calc(9*var(--p));max-width:none;margin:0 0 .3em}.achou .efe .num dt{font-size:.78em;line-height:1.1}.achou .bs{position:sticky;bottom:0;background:linear-gradient(#070c0e00,#070c0e 22%);padding-top:.55em;margin-top:.1em}.achou .his{margin-top:.5em}
+/* tipo de dano: ícone ao lado do nome; quem resiste devolve um número apagado */
+.nums .ic{--s:calc(var(--p)*.42);display:inline-block;vertical-align:-.2em;margin-right:.25em}#nums .resiste{font-size:calc(17*var(--p));color:#8f959a}
+.reage{display:grid;grid-template-columns:1fr 1fr;gap:calc(3*var(--p)) calc(6*var(--p));margin:.6em 0}.reage>div{display:flex;align-items:center;gap:calc(4*var(--p));line-height:1.1;color:#b9b196}.reage .ic{--s:calc(var(--p)*.62);flex:none}.reage small{display:block;color:var(--osso2);font-size:.8em}.reage .fr{color:#ffb45e;font-weight:700}.reage .re{color:#8f9aa0}.reage .re .ic{filter:grayscale(.7) brightness(.7)}.reage small{font-weight:400}
+.dir .nums{gap:.15em calc(5.5*var(--p))}.nums .ic{--s:calc(var(--p)*.36);margin-right:.15em}

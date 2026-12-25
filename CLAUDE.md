@@ -507,3 +507,9 @@ Grunk (goblin), Morvath (esqueleto), Gorgash (ogro), Rei dos Ratos, **Rei Esquec
   - **Forma da história:** duas a quatro frases curtas; um detalhe físico que revela alguém. Cada peça conta um pedaço, nenhuma explica tudo.
   - **21 descrições crescem** quando o jogador descobre a outra ponta (carta, conversa, outra peça): entra um trecho no lugar do `~`, com aviso "Agora faz sentido: …" e um pontinho dourado no botão Descrição até ser lido (`S.hist` 1 = novo, 2 = lido). `S.hist` guarda isso e passa para a nova maré.
   - Conferir em `barro/HISTORIA.md` antes de inventar fato e anotar lá os fatos novos. Item comum não precisa de história.
+- **19ª RODADA DO VAZANTE, TIPO DE DANO (o dono perguntou se valia a pena e aprovou as quatro mudanças):**
+  - **Só três tipos na arma: Cortante, Perfurante e Concussivo** (`TIPOS` em `dados.js`; o campo do item continua `tipo: 'corte' | 'ponta' | 'peso'`), mais a magia. Não criar outros. Ícones `t_corte`, `t_ponta`, `t_peso` na folha de ícones.
+  - **Ninguém é imune.** O jogador usa uma arma por vez, então arma errada deixa a luta mais difícil, nunca impossível; nos chefes a diferença é pequena. As contas ficam em `f` de cada criatura (`BEST`).
+  - **`reage(f)`** (`dados.js`) decide sozinho o que é fraqueza (1,2 ou mais) e o que é resistência (0,87 ou menos): vale para o número do golpe ("ponto fraco", "resistiu" apagado), para o aviso da primeira vez e para a página do Diário, que se abre com 3 vitórias (criatura única, `um: 1`, com 1).
+  - **Identidade:** Concussivo passa pela guarda e quebra casca; Perfurante atravessa metade da guarda (`FURAGUARDA`) e é o melhor contra Lanterna e Alabardeiro; Cortante pega vários e é o melhor contra carne.
+  - Criatura nova precisa dos quatro valores em `f`, com pelo menos uma fraqueza clara. Mexeu neles = rodar as lutas simuladas de novo.
