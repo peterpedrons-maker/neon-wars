@@ -151,3 +151,7 @@ grava('carreg_v', eco(cola(1.8, (0, tom(ogr('atk'), .74), 1.), (.05, tom(rp('cha
 api = tom(ap(hrp('atk')), 2.05); grava('apito', eco(cola(1.3, (0, fade(filt(api[:SG(.16)], 'high', 900), .01, .04), .8), (.20, fade(filt(tom(api, 1.1)[:SG(.5)], 'high', 900), .02, .2), 1.)), 1.8, .38, 7000), .8)
 grava('montador_v', eco(cola(1.6, (0, filt(tom(ap(hum('atk')), .66), 'low', 2200), 1.), (.02, tom(bf('metal_hit_04'), .55), .25), (0, tom(rp('chain_02'), .9)[:SG(.6)], .25)), 1.6, .34, 3000), .92); grava('montador_m', eco(cola(4.4, (0, filt(tom(ap(hum('die')), .60), 'low', 2200), 1.), (1.4, tom(bf('metal_falling_02'), .7), .8), (2.0, tom(bf('metal_falling_04'), .9), .5), (2.05, tom(bf('hit_07'), .5), .7)), 2.4, .36), .95)
 print()
+grava('pano', cola(.62, (0, tom(ap(kn('cloth3')), .95), 1.), (.20, tom(ap(kn('cloth1')), 1.15), .8)), .55)
+grava('caixa_quebra', eco(cola(1.1, (0, tom(bf('wood_breaking_02'), .8), 1.), (0, tom(rp('wood_05'), .8), .9), (.09, tom(rp('wood_02'), .7), .7), (.24, tom(rp('item_wood_01'), .8), .6), (.40, tom(rp('wood_03'), .95), .4)), .7, .16), .95)
+grava('corda_v', cola(.7, (0, asa(1.25), 1.), (.13, asa(1.4), .8), (.26, tom(ap(kn('clothBelt')), .9), .9)), .7)
+grava('esmaga', eco(cola(1.1, (0, tom(rp('creature_slime_03'), .5), 1.), (0, tom(bf('hit_02'), .5), .9), (.10, tom(ap(kn('cloth2')), .5), .5)), .9, .2), .9)
