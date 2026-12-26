@@ -78,7 +78,7 @@ for k in ('elmocoral', 'peitocoral', 'maocoral', 'pecoral'): OP[k] = dict(cor=(1
 OP['braceiras'] = OP['luvas'] | dict(corta=(0, 0, .74, 1)); OP['maocoral']['corta'] = (0, 0, .74, 1); OP['capuz'] = dict(lum=1.2)
 for k in ('buzio', 'dente', 'lagrima', 'medalha', 'figa'): OP.setdefault(k, {}).update(corta=(.2, .44, .8, 1), grosso=1)
 for k in ('lagrima', 'medalha', 'buzio', 'dente'): OP[k].update(lum=1.7, con=1.1)
-for k in ('picareta', 'picagrande', 'chavesal', 'gotaluz', 'gaiola', 'capvela', 'veusal', 'cordao', 'maosanta'): OP[k] = dict(lum=1.4)
+for k in ('picareta', 'picagrande', 'chavesal', 'gotaluz', 'gaiola', 'capvela', 'veusal', 'cordao', 'maosanta', 'aneltendao', 'estiva'): OP[k] = dict(lum=1.4)
 for k in ('pena',): OP[k]['lum'] = 1.9
 F.pop('luas', None); ARMAS = 'punhal machadinha croque malho castical sabre maca espada arpao vazante tridente faca presa estilete cutelo espguarda florete agulha algoz dobre badalo ancora lanca espadao montante remo marrao malhao montvelho arcocaca arcobarb arcocost arcosebe leque alabarda tesoura sabrecap marreta cetro pluma frigideira lancamare picareta picagrande amarras maosanta'.split(); ids = list(F) + list(DES); C = 10; n = 32; q = 34; L = nova(C * q, math.ceil(len(ids) / C) * q)
 for i, k in enumerate(ids): L[i // C * q + 1:i // C * q + 1 + n, i % C * q + 1:i % C * q + 1 + n] = icone(F[k], n, **OP.get(k, {})) if k in F else pinta(n, *DES[k])
