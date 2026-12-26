@@ -10,3 +10,8 @@
 | Música (escrita em `tools/musica.py`) | Instrumentos amostrados do GeneralUser GS (S. Christian Collins) | licença livre do GeneralUser GS |
 
 Mundo, criaturas, animações, história, interface e música foram feitos para este jogo. É inspirado no espírito de King's Field, sem usar nada dele.
+
+## Movimentos dos inimigos
+- Andares, corridas e esperas: captura de movimento do **CMU Graphics Lab Motion Capture Database** (mocap.cs.cmu.edu), criada com apoio da NSF EIA-0196217, na conversão BVH de B. Hahne. Uso livre, inclusive comercial.
+- Golpes, reações e quedas: **KayKit Adventurers Character Pack 1.0**, de Kay Lousberg (www.kaylousberg.com), CC0.
+- Convertidos para o esqueleto do jogo por `tools/movimento.py`.
