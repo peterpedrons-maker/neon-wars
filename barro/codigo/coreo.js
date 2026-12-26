@@ -1,7 +1,7 @@
 // O GOLPE EM CINCO TEMPOS. As tabelas de golpe só dizem duas poses: armado e batido. Aqui cada uma vira uma sequência de verdade, sem mudar a hora de bater:
 // 1 mergulho (o corpo vai um pouco para o lado contrário) · 2 carga (quadril primeiro, depois tronco, braço e por último a arma) · 3 torção (nunca para: continua se enrolando até soltar)
 // 4 chicote (o quadril já virou e a arma ainda está atrás) · 5 passagem (a arma passa do ponto, o corpo freia, e na volta ela vem arrastada)
-import { TIPO, golpes, sobrepoe } from './mov.js';
+import { TIPO, dele, sobrepoe } from './mov.js';
 const N = 45; // ordem dos pesos:   raiz quadril lombar peito cabeça braço antebraço mão pernas
 const GR = new Uint8Array(N); for (const [i, n, g] of [[0, 3, 0], [3, 3, 1], [6, 3, 2], [9, 3, 3], [12, 3, 4], [15, 3, 5], [18, 3, 6], [21, 3, 5], [24, 3, 6], [27, 12, 8], [39, 6, 7]]) GR.fill(g, i, i + n);
 export const FASE = { v: 0, k: 0, r: 9, n: 0 }; // o que o corpo está fazendo agora, para os pés (vida.js): 1 carregando, 2 batendo, 3 voltando; k = quanto já andou; r = segundos até bater
@@ -32,8 +32,8 @@ function monta(S) {
     else { poe(ta + T_ * .18, mescla(U, Q, W.mergulha, -.04)); poe(ta + T_ * .55, mescla(U, Q, W.sobe)); poe(tb, Q); } ant = null; }
   // velocidade em cada quadro-chave: curva contínua, sem parar no meio do caminho e sem inventar movimento
   const V = K.map(() => new Float32Array(N)); for (let i = 1; i < K.length - 1; i++) { const a = K[i - 1], b = K[i], c = K[i + 1], h0 = b[0] - a[0], h1 = c[0] - b[0]; for (let q = 0; q < N; q++) { const d0 = (b[1][q] - a[1][q]) / h0, d1 = (c[1][q] - b[1][q]) / h1; if (d0 * d1 > 0) { const w0 = 2 * h1 + h0, w1 = h1 + 2 * h0; V[i][q] = (w0 + w1) / (w0 / d0 + w1 / d1); } } }
-  return { K, V, G, t: S[n - 1][0], L: golpes(S, G) };
+  return { K, V, G, t: S[n - 1][0], S, L: new Map() };
 }
 export function danca(c, t, o) { const { K, V, G } = c; let i = 0; while (i < K.length - 2 && t >= K[i + 1][0]) i++; const A = K[i], B = K[i + 1], h = B[0] - A[0], k = Math.max(0, Math.min(1, (t - A[0]) / h)), k2 = k * k, k3 = k2 * k, a = 2 * k3 - 3 * k2 + 1, b = 1 - a, m = (k3 - 2 * k2 + k) * h, n = (k3 - k2) * h, P = A[1], Q = B[1], v = V[i], w = V[i + 1]; for (let q = 0; q < N; q++) o[q] = P[q] * a + Q[q] * b + v[q] * m + w[q] * n; for (let q = 15; q < 39; q += 3) { const l = Math.hypot(o[q], o[q + 1], o[q + 2]); if (l > .05) { o[q] /= l; o[q + 1] /= l; o[q + 2] /= l; } }
-  if (c.L) sobrepoe(c.L, t, o);
+  const L = dele(c, c.S); if (L) sobrepoe(L, t, o);
   FASE.v = 3; FASE.r = 9; FASE.n = 0; for (let g = 0; g < G.length; g++) { const [x, y, z] = G[g]; if (t >= x && t < z + .02) { FASE.n = g + 1; FASE.r = z - t; if (t < y - .03) { FASE.v = 1; FASE.k = (t - x) / (y - x); } else { FASE.v = 2; FASE.k = (t - y) / (z - y); } break; } } return t >= c.t; }
