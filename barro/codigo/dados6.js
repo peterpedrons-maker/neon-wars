@@ -1,5 +1,5 @@
 // Casa das Rodas: textos, o Moleiro e quanto cabe na bolsa
-export const CABE = { alga: 6, algarainha: 3, sal: 6, casca: 5, oleo: 4, pena: 4 }; // quanto se carrega de cada coisa que se usa
+import { CABE9 } from './dados9.js'; export const CABE = { ...CABE9, alga: 6, algarainha: 3, sal: 6, casca: 5, oleo: 4, pena: 4 }; // quanto se carrega de cada coisa que se usa
 export const ITENS6 = {
   c_moleiro: { t: 'carta', n: 'Ordem riscada na mesa', d: 'A grade da comporta não abre com chave. Abre com peso.\n\nPrimeiro a água: o volante fica no fundo da cava, onde ninguém gosta de ir. Sem água a roda dorme, e sem a roda a corrente é só enfeite.\n\nDepois a manivela, lá em cima, na sala das engrenagens.\n\nO rei mandou que eu nunca mais girasse. Então fico sentado na frente dela.\n\nJá não lembro por quê.' } };
 export const BEST6 = { moleiro: { um: 1, n: 'O Moleiro', f: { ponta: 1.15, corte: 1, peso: .85, magia: 1.1 }, d: ['Moía o sal da cidade inteira. Pôs um saco na cabeça para não ver o que caía na mó.', 'Bate com o marrão em três voltas: a última é a que mata. Quando enfia a mão no saco, saia de onde está.'] } };
