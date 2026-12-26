@@ -35,5 +35,5 @@ function monta(S) {
   return { K, V, G, t: S[n - 1][0], S, L: new Map() };
 }
 export function danca(c, t, o) { const { K, V, G } = c; let i = 0; while (i < K.length - 2 && t >= K[i + 1][0]) i++; const A = K[i], B = K[i + 1], h = B[0] - A[0], k = Math.max(0, Math.min(1, (t - A[0]) / h)), k2 = k * k, k3 = k2 * k, a = 2 * k3 - 3 * k2 + 1, b = 1 - a, m = (k3 - 2 * k2 + k) * h, n = (k3 - k2) * h, P = A[1], Q = B[1], v = V[i], w = V[i + 1]; for (let q = 0; q < N; q++) o[q] = P[q] * a + Q[q] * b + v[q] * m + w[q] * n; for (let q = 15; q < 39; q += 3) { const l = Math.hypot(o[q], o[q + 1], o[q + 2]); if (l > .05) { o[q] /= l; o[q + 1] /= l; o[q + 2] /= l; } }
-  const L = dele(c, c.S); if (L) sobrepoe(L, t, o);
+  const L = dele(c, c.S); FASE.g = L ? 1 : 0; /* tem golpe gravado por baixo */ if (L) sobrepoe(L, t, o);
   FASE.v = 3; FASE.r = 9; FASE.n = 0; for (let g = 0; g < G.length; g++) { const [x, y, z] = G[g]; if (t >= x && t < z + .02) { FASE.n = g + 1; FASE.r = z - t; if (t < y - .03) { FASE.v = 1; FASE.k = (t - x) / (y - x); } else { FASE.v = 2; FASE.k = (t - y) / (z - y); } break; } } return t >= c.t; }
