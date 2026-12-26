@@ -1,5 +1,5 @@
 // PODERES: golpe especial de ALGUMAS armas (regra do dono: não é toda montante que tem poder, só algumas).
-// Cinco golpes cheios enchem o poder; segurar o ataque arma o golpe, soltar solta. Cada um é uma ideia diferente, com movimento próprio (golpes.js).
+// Acertar golpes enche o poder; segurar o ataque arma o golpe, soltar solta. Cada um é uma ideia diferente, com movimento próprio (golpes.js).
 import { T, cena, Forma, matMovel, sonda } from './motor.js'; import { pt, jorro, luzViva, respingo } from './efeitos.js'; import { BICHOS, r, cl, mt, ang } from './bichos.js'; import { piso, ve, raio } from './colisao.js'; import { modelo } from './modelos.js'; import { S, F } from './ficha.js'; import { geoPerigo } from './bichos3.js';
 export const CARGAS = 5;
 // mv = movimento · bate/dur = tempo do golpe · espera = tempo no ar entre soltar e o golpe · arma = quanto segurar

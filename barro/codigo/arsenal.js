@@ -1,7 +1,7 @@
 // Famílias de armas, raridade, conjuntos de armadura e de onde cada coisa cai
 export const RAR = [{ n: 'Comum', c: '#cfc8b0' }, { n: 'Boa', c: '#86d3a4' }, { n: 'Rara', c: '#7db8f2' }, { n: 'Única', c: '#ffc04a' }];
 export const FAM = { adaga: 'Adagas', espada: 'Espadas', estoque: 'Estoques', machado: 'Machados', pancada: 'Maças e martelos', haste: 'Lanças e arpões', montante: 'Montantes', arcos: 'Arcos' };
-// duas = precisa das duas mãos (sem escudo) · tiro = arco: pux = segundos para puxar tudo, vel = força da flecha · ven = envenena · tonto = deixa lento no golpe cheio · dmag = devolve magia no golpe cheio
+// duas = precisa das duas mãos (sem escudo) · tiro = arco: pux = segundos para puxar tudo, vel = força da flecha · ven = envenena · tonto = deixa lento · dmag = devolve magia
 export const NOVOS = {
   faca: { t: 'arma', fam: 'adaga', r: 1, n: 'Faca de casca', d: 'Um eremita afiou a própria casa. Mais dura que o punhal, e tão rápida quanto.', dano: 12, alc: 1.65, dur: .40, bate: .13, rec: .75, peso: .5, kg: 1, tipo: 'corte', esc: 'folego', costa: 2.4, v: 60 },
   presa: { t: 'arma', fam: 'adaga', r: 2, n: 'Presa de moreia', d: 'Ainda pinga.', dano: 14, alc: 1.75, dur: .40, bate: .13, rec: .78, peso: .5, kg: 1, tipo: 'ponta', esc: 'folego', costa: 2.6, ven: 6, v: 160 },
@@ -67,8 +67,8 @@ export const NOVOS = {
 export const MAO2 = {
   florete: { k: 'riposta', n: 'Riposta', d: 'Esquive na hora certa e ela responde sozinha, com uma estocada três vezes mais forte que passa pela guarda.' },
   estilete: { k: 'desvio', n: 'Desvio', d: 'Golpeie com ela no instante em que o inimigo ataca: a lâmina apara, como um escudo.' },
-  castical: { k: 'cera', n: 'Cera quente', d: 'Quem leva um golpe cheio dela sofre 40% a mais no próximo golpe cheio da arma principal.' },
-  machadinha: { k: 'gancho', n: 'Gancho', d: 'O golpe cheio dela puxa o escudo do inimigo e abre a guarda por um instante. O mesmo inimigo demora a cair de novo.' },
+  castical: { k: 'cera', n: 'Cera quente', d: 'Quem leva um golpe dela sofre 40% a mais no próximo golpe da arma principal.' },
+  machadinha: { k: 'gancho', n: 'Gancho', d: 'O golpe dela puxa o escudo do inimigo e abre a guarda por um instante. O mesmo inimigo demora a cair de novo.' },
 };
 export const VELHOS = { punhal: ['adaga', 0], cutelo: ['espada', 0], sabre: ['espada', 1], vazante: ['espada', 3], espada: ['estoque', 2], machadinha: ['machado', 0], malho: ['pancada', 0], castical: ['pancada', 0], maca: ['pancada', 2], croque: ['haste', 0], arpao: ['haste', 1], tridente: ['haste', 2],
   broquel: ['', 0], escudo: ['', 1], escsino: ['', 2], chapeu: ['', 0], elmo: ['', 1, 'guarda'], coroa: ['', 3], camisa: ['', 0], couro: ['', 1, 'baleeiro'], manto: ['', 2], escamado: ['', 2], couraca: ['', 1, 'guarda'], luvas: ['', 0], manoplas: ['', 1, 'guarda'], botas: ['', 0], grevas: ['', 1, 'guarda'],
