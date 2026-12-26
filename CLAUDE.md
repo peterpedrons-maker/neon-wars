@@ -612,3 +612,4 @@ Grunk (goblin), Morvath (esqueleto), Gorgash (ogro), Rei dos Ratos, **Rei Esquec
   - **Avaliador de bichos:** `node tools/avalia_feras.cjs [Classe,...]` mede salto de imagem, pata que escorrega, corpo afundado e giro brusco. Bicho novo entra na lista `AC`. Os com corpo de gente continuam em `avalia.sh`.
   - **Bicho escuro em caverna escura some:** conferir em foto no lugar real. O cão ganhou olho que brilha.
   - **Chefe solto no mapa** (`solto` em `CH3`): se o jogador vai embora, ele volta ao lugar com a vida cheia. A altura `y` em `CH3` tem de ser a do chão, senão a abertura filma do alto. `post` = quanto da vida quebra a postura. Quem usa manto usa as poses `M_`, sem abrir as pernas.
+  - **Equipamento:** contagem, comparação com outros jogos e proposta em `barro/EQUIPAMENTO.md` (ler antes de criar peça; atualizar quando entrar). Fracos hoje: magias (6) e escudos (5).

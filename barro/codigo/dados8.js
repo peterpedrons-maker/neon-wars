@@ -14,7 +14,7 @@ export const BEST8 = {
   santa: { um: 1, n: 'A Santa do Sal', f: { peso: 1.25, corte: .9, ponta: .9, magia: 1 }, d: ['A vila prometeu um rosto a ela quando os de baixo subissem. Ninguém subiu, e ela cansou de esperar.', 'Não olhe para ela o tempo todo: o rosto vai ficando igual ao seu, e então ela faz um de você, com a sua arma. Vire a vista, erga o escudo, volte na hora do respiro. Concussivo quebra sal.'] } };
 export const ITENS8 = {
   amarras: { t: 'arma', fam: 'adaga', r: 3, n: 'Faca de amarras', dano: 15, alc: 1.75, dur: .42, bate: .14, rec: .76, peso: .5, kg: 1, tipo: 'corte', esc: 'folego', costa: 3.2, v: 0 },
-  maosanta: { t: 'arma', fam: 'maca', r: 3, n: 'Mão da Santa', dano: 27, alc: 2.05, dur: .78, bate: .34, rec: 1.48, peso: 1.8, kg: 5, tipo: 'peso', esc: 'saber', dmag: 4, v: 0 },
+  maosanta: { t: 'arma', fam: 'pancada', r: 3, n: 'Mão da Santa', dano: 27, alc: 2.05, dur: .78, bate: .34, rec: 1.48, peso: 1.8, kg: 5, tipo: 'peso', esc: 'saber', dmag: 4, v: 0 },
   veusal: { t: 'elmo', r: 3, n: 'Véu da Santa', def: 5, res: 9, saber: 2, mag: .08, kg: 1.5, v: 0 },
   cordao: { t: 'colar', r: 3, n: 'Corda do escaler', folego: 2, rec: .06, v: 0 },
   c_matias: { t: 'carta', n: 'Riscado na parede do corredor', d: 'Dei a volta e cheguei no bote.\n\nDei outra volta e cheguei no bote.\n\nEles deviam ter me esperado. Eu só corri um pouco. Foi só um pouco. Quem é que não corre?\n\nSe eu ouvir alguém, dessa vez eu fico parado. Eu juro que fico parado.' } };
