@@ -564,3 +564,10 @@ Grunk (goblin), Morvath (esqueleto), Gorgash (ogro), Rei dos Ratos, **Rei Esquec
   - **Pulo** = `pulo(b)`: agacha, estica, encolhe os joelhos no ar, procura o chão, amortece. **Morte de chefe** = `queda(b)`: cambaleia, os joelhos cedem, olha para cima, desaba e quica. Ajoelhar apoia no joelho (`aplica` em `gente.js`).
   - **Mãe dos Eremitas:** 20 ossos; seis patas com joelho, três pisam de cada vez; garras que abrem antes de bater e fecham no golpe; olhos que seguem o jogador.
   - **Conferir ao mexer:** folha de quadros em fundo limpo, com o corpo inteiro andando, batendo, pulando, ajoelhando e morrendo; depois as lutas simuladas (mesma dificuldade da versão publicada), as aberturas (câmera pode ficar atrás da arma) e o custo por quadro.
+
+- **28ª RODADA, GOLPE EM CINCO TEMPOS E ANDAR COM PESO (dono: "ainda dá pra melhorar… algumas animações ainda estão bem ruins, como de ataques, e andar. O personagem precisa ter a antecipação para os ataques… movimentação fluida"):**
+  - **Regra:** nenhum golpe sai do nada e nenhuma pose congela. Todo ataque vai primeiro um pouco para o lado contrário, carrega (quadril, tronco, braço e a arma por último), solta como chicote, passa do ponto e volta arrastado. A HORA de ferir não muda.
+  - **`codigo/coreo.js`** faz isso sozinho com as duas poses de sempre (armado e batido, curva 2); pesos por parte do corpo em `W`. Golpe novo de duas pernas já sai assim. Estocada tem de entrar em `RETA` (a ponta vai reta). `FASE` avisa os pés (`vida.js`) quando carregar e quando pisar no golpe.
+  - **Andar** (`vida.js`): o corpo sobe e desce, a bacia pende, os ombros giram ao contrário, sai sempre o pé de trás. Cada um tem seu jeito: `bal` (balanço), `gin` (gingado), `nod` (cabeça), `manca` (manqueira).
+  - **Bichos sem pernas de gente** (eremita, cogumelo, grilo): classe `Bichano` em `vida.js` (molas + passo medido pelo quanto o bicho andou). A moreia encolhe a cabeça antes do bote.
+  - **Conferir ao mexer:** a arma passa na frente do corpo no máximo uns 50 ms antes ou depois do dano; repetir as lutas simuladas e o custo por quadro contra a versão publicada.
