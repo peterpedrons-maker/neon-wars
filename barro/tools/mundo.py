@@ -138,7 +138,7 @@ for k_ in range(3): sala(-31 + k_ * 4, -66, -28 + k_ * 4, -62, 4., 6.8, 'laje', 
 sala(-6, -67, -2, -66, 4., 8.6, 'xadrez', 'arenito', 'arenito', 'arenito_m'); sala(-8, -74, 0, -67, 4., lambda x, z: 8.6 - 2. * (abs(x + 4) / 4) ** 2, 'piso', 'arenito', 'teto', 'arenito_m'); sala(-6, -79, -2, -74, 4., lambda x, z: 8. - 1.6 * (abs(x + 4) / 2) ** 2, 'xadrez', 'arenito', 'teto', 'arenito_m')
 sala(-7, -106, -1, -101, 4., 11., 'leque', 'arenito', 'arenito', 'arenito_m')
 FECHA = set(); ABRE = {}; CAMADA = 'base' # ABRE: (camada, i, j, di, dj) -> (y0, y1), vão na parede. FECHA: parede entre duas salas vizinhas da mesma camada
-ETAPA = 'celas'; exec(open(AQUI + '/cidade.py').read()); exec(open(AQUI + '/paco.py').read()); ETAPA = 'v_celas'; exec(open(AQUI + '/voltas.py').read()); ETAPA = 'w_celas'; exec(open(AQUI + '/voltas2.py').read()); ETAPA = 'r_celas'; exec(open(AQUI + '/rodas.py').read()); ETAPA = 'e_celas'; exec(open(AQUI + '/entranhas.py').read()); ETAPA = 'c_celas'; exec(open(AQUI + '/cais.py').read())
+ETAPA = 'celas'; exec(open(AQUI + '/cidade.py').read()); exec(open(AQUI + '/paco.py').read()); ETAPA = 'v_celas'; exec(open(AQUI + '/voltas.py').read()); ETAPA = 'w_celas'; exec(open(AQUI + '/voltas2.py').read()); ETAPA = 'r_celas'; exec(open(AQUI + '/rodas.py').read()); ETAPA = 'e_celas'; exec(open(AQUI + '/entranhas.py').read()); ETAPA = 'c_celas'; exec(open(AQUI + '/cais.py').read()); ETAPA = 'k_celas'; exec(open(AQUI + '/canil.py').read())
 AR = (-4., 4., -90., 13.) # arena: centro x, piso, z, raio
 def alvenaria():
     fu = lambda p: [p[0] / 2, p[2] / 2]
@@ -185,6 +185,8 @@ for E_ in ('f1', 'f2', 'f3', 'f4', 'topo'):
     CEL = {}; ETAPA = E_; FURO = set(); exec(open(AQUI + '/paco.py').read())
     if E_ in ('f1', 'f4'): ETAPA = 'w_' + E_; exec(open(AQUI + '/voltas2.py').read())
     alvenaria()
+CEL = {}; ETAPA = 'k_can'; CAMADA = 'can'; FURO = set(); exec(open(AQUI + '/canil.py').read()); alvenaria()
+CEL = {}; ETAPA = 'k_alto'; CAMADA = 'can2'; FURO = set(); exec(open(AQUI + '/canil.py').read()); alvenaria()
 CEL = CEL_1; FURO = FURO_1; marcas()
 def escadinha(x0, x1, z0, z1, y0, y1, eixo, n): # degraus para a piscina do átrio, com rampa invisível
     for k in range(n):
@@ -354,7 +356,7 @@ for x, y, z, w, h, a in ((-8.6, 10.2, -51.3, 1.9, 1.5, 1.57), (.6, 10.2, -55.9, 
 for x, z in ((-6.4, -53.6), (-1.6, -58.2)): carta((x, 11., z), .55, 5., .3, 'corrente', 1, 5)
 # --- casa da guarda
 for x, y, z, a in ((-30.9, 6., -56, np.pi / 2), (-20.5, 6., -61.9, 0)): tocha(x, y + (.7 if x < -28 else 0), z, a, r=8)
-for x, z, n_, a, e in ((-28.6, -56.4, 'mesa', .1, 1.9), (-27.8, -56.1, 'banco', .4, 1.), (-29.6, -57.1, 'banco', 1.4, 1.), (-20.4, -51.2, 'barril', 0, 1.), (-21.3, -51., 'barril', 1, 1.), (-30, -51.2, 'caixa', .2, 1.7), (-30, -52.6, 'caixa2', .1, 1.1), (-20.2, -60.4, 'balde', 0, 1.)): prop(n_, x, z, a, e)
+for x, z, n_, a, e in ((-28.6, -56.4, 'mesa', .1, 1.9), (-27.8, -56.1, 'banco', .4, 1.), (-29.6, -57.1, 'banco', 1.4, 1.), (-20.4, -51.2, 'barril', 0, 1.), (-21.3, -51., 'barril', 1, 1.), (-28.6, -50.8, 'caixa', .2, 1.7), (-29.0, -61.3, 'caixa2', .1, 1.1), (-20.2, -60.4, 'balde', 0, 1.)): prop(n_, x, z, a, e)
 objeto('castical', (-28.6, ch(-28.6, -56.4, 7.4) + .0, -56.35), ry(.3), .55); luz(-28.6, 6.7, -56.3, FOGO, 6.5, 1.3, 1); CHAMA.append(dict(t='vela', p=[-28.6, ch(-28.6, -56.4, 7.4) + .5, -56.35], s=.08))
 for k_ in (1, 2): x = -29.5 + 4 * k_; carta((x, 6.85, -62.), 3., 2.85, 0, 'grade', col=(k_ != 1), nx=2, ny=2)
 objeto('escudo', (-30.85, 6.9, -58.6), ry(np.pi / 2), 1.1); objeto('chifre', (-23.5, 6.9, -61.95), e=1.5); luz(-25.5, 5.6, -64.4, MAR, 4, .5)
@@ -380,6 +382,7 @@ ETAPA = 'e_coisas'; exec(open(AQUI + '/entranhas.py').read())
 ETAPA = 'm_ilha'; exec(open(AQUI + '/mare.py').read())
 ETAPA = 'c_coisas'; exec(open(AQUI + '/cais.py').read())
 ETAPA = 'e_conchas'; exec(open(AQUI + '/entranhas.py').read())
+ETAPA = 'k_coisas'; exec(open(AQUI + '/canil.py').read())
 ETAPA = 'a_coisas'; exec(open(AQUI + '/acampamento.py').read()) # o acampamento do capitão, na praia
 # ================================================================== água (malha com profundidade)
 def agua(nome, x0, z0, x1, z1, y, passo=1., tipo='poca', dentro=None):
@@ -400,7 +403,7 @@ J = {k: [np.concatenate(z) for z in zip(*v)] for k, v in G.items()}; ALB = np.ar
 bl = [k for k in ('mundo', 'segredo') if k in J]; TP = np.concatenate([J[k][0] for k in bl]); TL = np.concatenate([J[k][2] for k in bl]); TN = np.concatenate([J[k][3].mean(1) for k in bl]); TN /= np.maximum(np.linalg.norm(TN, axis=1, keepdims=True), 1e-9)
 R_ = RayMeshIntersector(trimesh.Trimesh(TP.reshape(-1, 3), np.arange(len(TP) * 3).reshape(-1, 3), process=False)); DL = np.array([.38, .80, .46]); DL /= np.linalg.norm(DL)
 def vis(o, d, dist): h = R_.intersects_first(o, d); r = np.ones(len(o)); k = h >= 0; n = TN[h[k]]; c = TP[h[k], 0]; t = ((c - o[k]) * n).sum(1) / np.where(np.abs((d[k] * n).sum(1)) < 1e-6, 1e-6, (d[k] * n).sum(1)); r[k] = np.abs(t) > dist[k] - .06; return r
-CID = lambda o: (o[:, 0] > 14) & (o[:, 2] < -56) & (o[:, 1] > -8) | (o[:, 0] > 70) & (o[:, 2] < -44) & (o[:, 1] > -5.3)
+CID = lambda o: (o[:, 0] > 14) & (o[:, 2] < -56) & (o[:, 1] > -8) | (o[:, 0] > 70) & (o[:, 2] < -44) & (o[:, 1] > -5.3) | (o[:, 0] < -33) & (o[:, 0] > -93) & (o[:, 2] > -29) & (o[:, 2] < 10.5) & (o[:, 1] > .9)
 def geo_n(P): n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
 TN = geo_n(TP)
 def direta(o, n, am=4, lua=True):
@@ -438,7 +441,7 @@ for k in J:
 # sondas para objetos móveis
 from scipy.ndimage import uniform_filter
 SONDAS = []
-for sx, sy, sz in ((np.arange(-33, 82, 2.), np.arange(-17.2, 12, 2.2), np.arange(-124, 42, 2.)), (np.arange(71, 127, 2.), np.arange(-1.6, 46, 2.2), np.arange(-127, -49, 2.)), (np.arange(-85, -33, 2.), np.arange(-3.4, 9, 2.2), np.arange(-77, -28, 2.)), (np.arange(37, 77, 2.), np.arange(-12.2, 6, 2.2), np.arange(15, 46, 2.)), (np.arange(20, 126, 2.), np.arange(-23.4, 4, 2.2), np.arange(-54, 11, 2.)), (np.arange(-114, -45, 2.), np.arange(-37.4, -25, 2.2), np.arange(-16, 39, 2.)), (np.arange(72, 127, 2.), np.arange(-3.2, 7, 2.2), np.arange(-54.4, -43, 2.))):
+for sx, sy, sz in ((np.arange(-33, 82, 2.), np.arange(-17.2, 12, 2.2), np.arange(-124, 42, 2.)), (np.arange(71, 127, 2.), np.arange(-1.6, 46, 2.2), np.arange(-127, -49, 2.)), (np.arange(-85, -33, 2.), np.arange(-3.4, 9, 2.2), np.arange(-77, -28, 2.)), (np.arange(37, 77, 2.), np.arange(-12.2, 6, 2.2), np.arange(15, 46, 2.)), (np.arange(20, 126, 2.), np.arange(-23.4, 4, 2.2), np.arange(-54, 11, 2.)), (np.arange(-114, -45, 2.), np.arange(-37.4, -25, 2.2), np.arange(-16, 39, 2.)), (np.arange(72, 127, 2.), np.arange(-3.2, 7, 2.2), np.arange(-54.4, -43, 2.)), (np.arange(-93, -33, 2.), np.arange(-3.0, 11, 2.2), np.arange(-34, 12, 2.)), (np.arange(-47, -32, 2.), np.arange(3.0, 8, 2.2), np.arange(-54, -28, 2.))):
     pg = np.stack(np.meshgrid(sx, sy, sz, indexing='ij'), -1).reshape(-1, 3); C, _ = direta(pg, None, 1); I, A = hemis(pg, None, S2, 0, 40); SO = C * 1.0 + I * 1.5 + np.array([.02, .026, .034]) * 1.4
     # espalha para fora das paredes (sonda dentro da pedra = escura)
     h = R_.intersects_first(pg, np.tile([0, -1., 0], (len(pg), 1))); ruim = (h >= 0) & (TN[h] @ [0, 1, 0] < 0) | (h < 0); g3 = SO.reshape(len(sx), len(sy), len(sz), 3); w = (~ruim).astype(float).reshape(g3.shape[:3])

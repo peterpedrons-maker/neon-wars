@@ -3,8 +3,8 @@ export const ITENS7 = {
   picareta: { t: 'arma', fam: 'machado', r: 1, n: 'Picareta de mineiro', d: 'Feita para abrir pedra. Ninguém avisou a pedra que ela também abre outras coisas.', dano: 21, alc: 2.0, dur: .72, bate: .31, rec: 1.36, peso: 1.6, kg: 5, tipo: 'ponta', esc: 'forca', v: 90 },
   picagrande: { t: 'arma', fam: 'machado', r: 3, duas: 1, n: 'Picareta do Capataz', dano: 46, alc: 2.6, dur: 1.02, bate: .47, rec: 2.05, tonto: 2.5, peso: 2, kg: 10, tipo: 'ponta', esc: 'forca', v: 0 },
   carapaca: { t: 'escudo', r: 2, n: 'Casca da Mãe', bloq: .84, gasto: .86, def: 2, res: 4, kg: 5, v: 150 },
-  capvela: { t: 'elmo', r: 1, n: 'Capacete de vela', def: 3, res: 1, kg: 1.5, v: 55 },
-  gaiola: { t: 'elmo', r: 3, n: 'Gaiola do Capataz', def: 7, res: 7, forca: 2, saber: 2, kg: 4, v: 0 },
+  capvela: { t: 'elmo', rceg: .40, r: 1, n: 'Capacete de vela', def: 3, res: 1, kg: 1.5, v: 55 },
+  gaiola: { t: 'elmo', rceg: .60, r: 3, n: 'Gaiola do Capataz', def: 7, res: 7, forca: 2, saber: 2, kg: 4, v: 0 },
   chapcogu: { t: 'elmo', r: 1, n: 'Chapéu de cogumelo', d: 'Dita jura que ele escolhe a cabeça.', def: 2, res: 5, cura: .15, veneno: .5, kg: .5, v: 95 },
   gotaluz: { t: 'colar', r: 2, n: 'Gota do jardim', d: 'Uma lágrima de cogumelo que endureceu sem apagar.', vida: 10, suga: 2, v: 140 },
   chavesal: { t: 'chave', n: 'Chave da vila', d: 'O Capataz a guardou no bolso do avental para ninguém voltar para casa antes da hora. A hora não chegou.' },
@@ -27,4 +27,4 @@ export const NOTAS7 = [
   { id: 'baixo', n: 'O caminho de baixo', quando: S => S.h?.baixo, feito: S => S.desab || S.h?.subiu, tx: S => S.h?.subiu ? 'Subi pela escada das lanternas. Lá em cima há um desabamento que dá para derrubar por este lado, e a praia fica perto de novo.' : 'O teto caiu no caminho curto. Por baixo, as gargantas descem para um jardim, uma mina e, dizem, uma vila.' },
   { id: 'dita', n: 'O prato de Benedita', quando: S => S.h?.dita || S.itens.c_familia || S.pegos?.c_familia, feito: S => S.h?.dita > 1, tx: S => S.h?.dita > 1 ? 'Levei o prato para Dita. Ela comeu tudo, frio mesmo.' : S.itens.recado ? 'Na vila há uma mesa posta para uma Benedita. A catadora do Jardim Cego se chama Dita.' : S.h?.dita ? 'Dita cata cogumelos no Jardim Cego desde menina. Ela se perdeu da mãe, que morava na vila, depois da mina.' : 'Numa casa da vila há um prato coberto para uma Benedita que não voltou.' },
   { id: 'capataz', n: 'A cota do sal', quando: S => S.pegos?.c_cota || S.h?.vis?.capataz, feito: S => S.h?.d?.capataz, tx: S => S.h?.d?.capataz ? 'O Capataz caiu. A chave da vila estava no bolso dele o tempo todo.' : 'O rei mandou trancar a vila até a mina entregar sal bastante. Quem guarda a chave é o Capataz.' } ];
-export const DITA = { base: ['alga', 'sal', 'casca', 'oleo', 'flecha', 'chapcogu', 'broquel', 'botas', 'luvas', 'machadinha', 'capvela', 'arcocaca'], amiga: ['algarainha', 'escama', 'perola'] };
+export const DITA = { base: ['alga', 'atadura', 'sal', 'chuva', 'casca', 'vinagre', 'cal', 'oleo', 'flecha', 'chapcogu', 'broquel', 'botas', 'luvas', 'machadinha', 'capvela', 'arcocaca'], amiga: ['fel', 'gengibre', 'algarainha', 'escama', 'perola'] };

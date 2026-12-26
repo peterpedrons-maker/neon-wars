@@ -111,6 +111,7 @@ def esp(s, base, topo, R, W, q=5): # cristal ou lasca colada no corpo (cone)
 # ================================================================== CÃO DO NAUFRÁGIO: mastim de bordo afogado, só pele e osso
 R = Rig('fox_model', ['hips', 'spine_1', 'spine_2', 'spine_3', 'spine_4', 'spine_5', 'head', 'mouth', 'ear_1_l', 'ear_1_r', 'tail_1', 'tail_2', 'tail_3', 'tail_4', 'front_leg_shoulder_l', 'front_leg_shoulder_r'] + LR(PE) + LR(PF))
 tira_(R, 'cao', dict(parado='fox_idle', alerta='fox_idle-alert', anda='fox_walk', trota='fox_trot', corre='fox_run', espreita='fox_sneak', morde='fox_bite', late='fox_bark', uiva='fox_howl', pula='fox_jump', morre='fox_death', sacode='fox_shake-off', dorme='fox_sleep'), LR(['back_leg_foot', 'front_leg_ankle']))
+CRUC = (R.V.copy(), R.F.copy(), R.W.copy())
 def cao():
     s = R; V = s.V; T = s.todos; nar = T['nose']; c = np.array([0, 1.27, 1.02])
     q = lim(s.w('head')); r = V - c; fo = sv(1.10, 1.40, V[:, 2]) * q; V = V + (r * [1, 0, 0]) * (fo * .75 + q * .10)[:, None]; V[:, 1] += fo * .035 * (V[:, 1] > 1.17); V[:, 1] -= fo * .03 * (V[:, 1] < 1.2); s.V = V # focinho largo e quadrado
@@ -133,9 +134,51 @@ def cao():
         pata = p[:, 1] < .07; return mix(a, np.array([.14, .12, .11]) * np.ones_like(a), pata * .8)
     fecha_('cao', s, cor, 1.35, .95, (.95, 1.0, 1.0), 2)
 cao()
+# ================================================================== GALGO DO REI: branco, altíssimo, só osso e tendão; cresceu dentro de uma focinheira de ouro que ninguém tirou
+class Igual: pass
+def galgo():
+    global GALGO; k = np.array([.86, 1.26, 1.04]); G = Rig('fox_model', R.g); G.V, G.F, G.W = CRUC; G.V = G.V * k; G.R = R.R * k; G.todos = {a: b * k for a, b in G.todos.items()}; s = G; T = s.todos; V = s.V
+    q = s.w('head'); c = T['head']; e = V - c; fo = sv(1.10, 1.45, V[:, 2]) * q; V = V + e * ([-.16, -.24, .26] * q[:, None]); V[:, 0] -= V[:, 0] * fo * .16; s.V = V # cabeça estreita e comprida
+    for d in 'lr': w = s.w('ear_1_' + d); b = T['ear_1_' + d]; e = V - b; g = 1 if d == 'l' else -1; e = e * [.7, .62, .7]; ca, sa = np.cos(-1.0), np.sin(-1.0); y_, z_ = e[:, 1] * ca - e[:, 2] * sa, e[:, 1] * sa + e[:, 2] * ca; V = V + (b + np.stack([e[:, 0], y_, z_], 1) - V) * w[:, None] # orelhas dobradas para trás
+    t = s.w('tail_1', 'tail_2', 'tail_3', 'tail_4'); V = V + ((V - [0, 1.08 * k[1], 0]) * [1, 1, 0]) * (-.74 * t)[:, None]; z = V[:, 2]
+    B = s.w('hips', 'spine_1', 'spine_2', 'spine_3'); pe = 1 - lim(sum(s.w(b) for b in LR(PE + PF))); co = sv(-.66, -.30, z) * sv(.20, -.05, z) * B * pe; V[:, 0] *= 1 - .44 * co; V[:, 1] += co * lim((1.28 - V[:, 1]) * 4) * .20; V[:, 1] += B * pe * sv(-.7, -.25, z) * sv(.35, -.1, z) * .05 # cintura de galgo, dorso arqueado
+    V[:, 1] += B * pe * sv(1.42, 1.56, V[:, 1]) * (.020 + .020 * np.sin(z * 44)); V[:, 1] -= sv(.10, .38, z) * B * pe * lim((1.24 - V[:, 1]) * 5) * .10; V[:, 0] *= 1 - .13 * s.w('spine_4', 'spine_5'); s.V = V
+    for d in '_l', '_r':
+        for o, f, q_ in (('front_leg_upper', 'front_leg_lower', .84), ('front_leg_lower', 'front_leg_ankle', .66), ('front_leg_ankle', 'front_leg_foot', 1.05), ('back_leg_lower', 'back_leg_ankle', .70), ('back_leg_ankle', 'back_leg_foot', .68)): raio(s, o + d, T[f + d], q_)
+    # focinheira: aros de ouro em volta do focinho e tiras até a nuca; coleira larga
+    hd = np.zeros(len(s.g)); hd[s.i('head')] = 1; n = T['nose'] + (T['nose'] - T['head']) * [-.16, -.24, .26]; h = T['head']; ax = (n - h) / np.linalg.norm(n - h); up = np.array([0, 1., 0]); la = np.array([1., 0, 0]); u2 = np.cross(ax, la); u2 /= np.linalg.norm(u2); Vx, Fx, Wx = [], [], []; o = len(s.V); nv0 = o
+    def aro(c, r1, r2, th, W, a1=la, a2=u2, q=12):
+        nonlocal o
+        an = np.arange(q) / q * 6.2832; v = []
+        for d_ in (0, 1.5708, 3.1416, 4.7124): v.append(c + (np.outer(np.cos(an), a1) * (r1 + th * np.cos(d_)) + np.outer(np.sin(an), a2) * (r2 + th * np.cos(d_)) + np.cross(a1, a2) * th * np.sin(d_)))
+        v = np.stack(v, 1).reshape(-1, 3); F = []
+        for i in range(q):
+            for j in range(4): a_, b_, c_, d2 = i * 4 + j, ((i + 1) % q) * 4 + j, ((i + 1) % q) * 4 + (j + 1) % 4, i * 4 + (j + 1) % 4; F += [[a_, b_, c_], [a_, c_, d2]]
+        F = np.array(F); vol = np.einsum('ij,ij->i', np.cross(v[F[:, 0]] - c, v[F[:, 1]] - c), v[F[:, 2]] - c).sum(); F = F if vol > 0 else F[:, ::-1]; Vx.append(v); Fx.append(F + o); Wx.append(np.repeat(W[None], len(v), 0)); o += len(v)
+    ca_ = s.w('head', 'mouth') > .5; zt = s.V[ca_, 2].max(); ez_ = np.array([0, 0, 1.]); ey_ = np.array([0, 1., 0])
+    def fatia(z0): k_ = ca_ & (np.abs(s.V[:, 2] - z0) < .030); v = s.V[k_]; return np.array([0, (v[:, 1].min() + v[:, 1].max()) / 2, z0]), np.abs(v[:, 0]).max(), np.ptp(v[:, 1]) / 2
+    ZF = [zt - .025, zt - .115, zt - .205]; FA = [fatia(z_) for z_ in ZF]
+    for m_, a_, b_ in FA: aro(m_, a_ + .018, b_ + .016, .012, hd, la, ey_)
+    for a in (.35, 1.57, 2.79, 3.7, 4.71, 5.72): # barras ao longo do focinho
+        L = [m_ + la * np.cos(a) * (a_ + .018) + ey_ * np.sin(a) * (b_ + .016) for m_, a_, b_ in FA][::-1]; L.append(FA[0][0] + ez_ * .055 + la * np.cos(a) * FA[0][1] * .45 + ey_ * np.sin(a) * FA[0][2] * .45)
+        for A_, B_ in zip(L[:-1], L[1:]): e = B_ - A_; l_ = np.linalg.norm(e); e /= l_; x1 = np.cross(e, [.2, .9, .1]); x1 /= np.linalg.norm(x1); x2 = np.cross(e, x1); v = np.array([P_ + .010 * (x1 * cx + x2 * cy) for P_ in (A_, B_) for cx, cy in ((1, 0), (0, 1), (-1, 0), (0, -1))]); F = np.array([f_ for i in range(4) for f_ in ([i, (i + 1) % 4, 4 + i], [(i + 1) % 4, 4 + (i + 1) % 4, 4 + i])]); vol = np.einsum('ij,ij->i', np.cross(v[F[:, 0]] - v.mean(0), v[F[:, 1]] - v.mean(0)), v[F[:, 2]] - v.mean(0)).sum(); Vx.append(v); Fx.append((F if vol > 0 else F[:, ::-1]) + o); Wx.append(np.repeat(hd[None], 8, 0)); o += 8
+    for x_, y_ in ((0, .4), (-.6, -.5), (.6, -.5)): # três espigões na ponta: é com isso que ele fere
+        b = FA[0][0] + ez_ * .05 + la * x_ * FA[0][1] * .5 + ey_ * y_ * FA[0][2] * .5; q_ = np.arange(5) / 5 * 6.2832; v = np.concatenate([b + .014 * (np.outer(np.cos(q_), la) + np.outer(np.sin(q_), ey_)), (b + ez_ * .10)[None]]); Vx.append(v); Fx.append(np.array([[i, (i + 1) % 5, 5] for i in range(5)]) + o); Wx.append(np.repeat(hd[None], 6, 0)); o += 6
+    an_ = T['head'] - T['spine_5']; an_ /= np.linalg.norm(an_); pn = T['spine_5'] * .45 + T['head'] * .55; d_ = (s.V - pn) @ an_; v2 = np.cross(an_, la); k_ = (np.abs(d_) < .035) & (s.w('spine_4', 'spine_5', 'head') > .5); h2 = (s.V[k_] - pn) @ v2; m_ = pn * [0, 1, 1] + v2 * (h2.min() + h2.max()) / 2; r1 = np.abs(s.V[k_, 0]).max(); r2 = np.ptp(h2) / 2; wn = np.zeros(len(s.g)); wn[s.i('spine_5')] = .5; wn[s.i('head')] = .5; [aro(m_ + an_ * f_, r1 * 1.12 + .012, r2 * 1.10 + .012, .026, wn, la, v2, 14) for f_ in (-.022, .022)]
+    s.V, s.F, s.W = np.concatenate([s.V] + Vx), np.concatenate([s.F] + Fx), np.concatenate([s.W] + Wx); a = s.V[s.F]; kf = (s.F[:, 0] >= nv0) * 1.; D_, K_ = [], []
+    for g in ((1/3, 1/3, 1/3), (.7, .15, .15), (.15, .7, .15), (.15, .15, .7), (.45, .45, .1), (.1, .45, .45), (.45, .1, .45)): D_.append(np.einsum('k,ikj->ij', np.array(g), a)); K_.append(kf)
+    s.quem = (cKDTree(np.concatenate(D_)), np.concatenate(K_)); el, er = T.get('eye_l'), None; ol = np.array([[x * .060, h[1] + (n - h)[1] * .30 + .055, h[2] + (n - h)[2] * .30] for x in (1, -1)]); au = T_('ouro')
+    def cor(p, nn):
+        a = np.array([.74, .71, .66])[None] * lim(.84 + .30 * ruido(p * [1.5, .5, .3], 60, 3) + .22 * ruido(p, 22, 4))[:, None]; a = mix(a, np.array([.62, .44, .42]) * lim(.8 + .5 * ruido(p, 26, 6))[:, None], lim(ruido(p, 7, 12) * 3 - .9) * .75) # pele rosada por baixo do pelo ralo
+        tr = (p[:, 2] > -.30) & (p[:, 2] < .42) & (p[:, 1] < 1.50) & (p[:, 1] > .92); co_ = np.abs(((p[:, 2] + .30 * (1.4 - p[:, 1])) * 9) % 1 - .5) * 2; a = mix(a, a * [.46, .38, .38], tr * sv(.60, .08, co_) * .95); a = mix(a, a * 1.18, tr * sv(.62, .95, co_) * .7)
+        a = mix(a, np.array([.30, .05, .05]) * lim(.7 + .7 * ruido(p, 30, 8))[:, None], lim(ruido(p, 9, 31) * 6 - 3.1) + sv(1.28, 1.50, p[:, 2]) * .55 * lim(.5 + ruido(p, 40, 9))); d = np.min(np.linalg.norm(p[:, None] - ol[None], axis=2), 1); a = mix(a, np.array([.10, .05, .06]) * np.ones_like(a), lim(2.2 - d / .026)); a = mix(a, tri3(sal, p, nn, 2.) * 1.02, sv(.50, .10, p[:, 1]) * lim(.4 + ruido(p, 18, 5)))
+        g_ = tri3(au, p, nn, 4.) * 1.25; return mix(a, g_, (quem(s, p) == 1) * 1.)
+    fecha_('galgo', s, cor, 1.25, 1., (1.02, 1.0, .98), 2); M = {k_: {**m, 'H': m['H'] * k, 'O': m['O'] * k, 'passo': m['passo'] * 1.12} for k_, m in MOVS['cao'].items()}; RIGS['galgo'] = s; MOVS['galgo'] = M
+galgo()
 # ================================================================== MULA DE SAL: orelhas compridas, crina curta em pé, crosta de sal
 R = Rig('horse_model', ['hips', 'spine_1', 'spine_2', 'spine_3', 'spine_4', 'spine_5', 'spine_6', 'head', 'mouth', 'ear_1_l', 'ear_1_r', 'tail_1', 'tail_2', 'tail_3', 'front_scapula_l', 'front_scapula_r', 'front_humerus_l', 'front_humerus_r'] + LR(PE) + LR(PF) + ['front_leg_foot_l', 'front_leg_foot_r'])
 tira_(R, 'mula', dict(parado='horse_idle', anda='horse_walk', trota='horse_trot', corre='horse_run', cabeca='horse_headbut', coice='horse_kick', empina='horse_rear', morre='horse_death', come='horse_eating'), LR(['back_leg_foot', 'front_leg_foot']))
+CRU = (R.V.copy(), R.F.copy(), R.W.copy())
 def mula():
     s = R; T = s.todos; V = s.V
     for d in 'lr': w = s.w('ear_1_' + d); b = T['ear_1_' + d]; e = (V - b) * [1.7, 3.5, 2.2]; g = 1 if d == 'l' else -1; a = -.42 * g; x, y = e[:, 0] * np.cos(a) - e[:, 1] * np.sin(a), e[:, 0] * np.sin(a) + e[:, 1] * np.cos(a); V = V + (b + np.stack([x, y, e[:, 2] - .10 * lim(e[:, 1] * 4)], 1) - V) * w[:, None]
@@ -167,6 +210,45 @@ def mula():
         a = mix(a, a * [.45, .42, .42], (p[:, 2] < -.72) * (p[:, 1] > .9) * .7); a = mix(a, np.array([.085, .045, .04]) * lim(.6 + 1.1 * ruido(p, 20, 8))[:, None], (Q == 1) * 1.); a = mix(a, os_ * 1.12, (Q == 2) * 1.); return mix(a, np.array([.80, .88, .92]) * lim(.80 + .35 * n[:, 1] + .3 * ruido(p, 30, 2))[:, None], (Kc.query(p)[0] < .056) * (p[:, 1] > 1.36) * (Q != 2) * 1.)
     fecha_('mula', s, cor, 1.3, 1.0, (1, 1, 1), 3)
 mula()
+# ================================================================== CORCEL: cavalo de guerra morto em pé dentro da armadura: testeira de ferro com chifre, peitoral, manta rasgada até os joelhos, brasa nos olhos
+def corcel():
+    s = R; s.V, s.F, s.W = CRU; T = s.todos; V = s.V.copy()
+    q = s.w('head', 'mouth'); V = V + (V - T['head']) * [.06, .06, .10] * q[:, None]; pc = s.w('spine_4', 'spine_5', 'spine_6'); V[:, 0] *= 1 + .16 * pc; B = s.w('hips', 'spine_1', 'spine_2', 'spine_3'); V[:, 0] *= 1 + .10 * B # pescoço de garanhão
+    t = s.w('tail_1', 'tail_2', 'tail_3'); z = V[:, 2]; k = .85 + .9 * sv(-1.0, -1.5, z) + .22 * (np.sin(z * 34 + V[:, 0] * 40) > .2); V = V + ((V - [0, 1.385, 0]) * [1, 0, 0]) * ((k - 1) * t)[:, None]; s.V = V
+    for d in '_l', '_r':
+        for o, f, k in (('back_leg_ankle', 'back_leg_foot', 1.22), ('front_leg_lower', 'front_leg_ankle', 1.10), ('front_leg_ankle', 'front_leg_foot', 1.28), ('back_leg_foot', 'back_leg_toe', 1.30)): raio(s, o + d, T[f + d], k) # machinhos peludos
+    ol = np.array([[.125, 1.74, 1.27], [-.125, 1.74, 1.27]]); W0_ = s.W; V0c = s.V.copy(); K0 = cKDTree(V0c[lim(s.w('hips', 'spine_1', 'spine_2', 'spine_3', 'spine_4', 'spine_5')) > .7]); WT = W0_[lim(s.w('hips', 'spine_1', 'spine_2', 'spine_3', 'spine_4', 'spine_5')) > .7]; P0 = V0c[lim(s.w('hips', 'spine_1', 'spine_2', 'spine_3', 'spine_4', 'spine_5')) > .7]
+    # manta de guerra: do lombo até abaixo da barriga, com a barra rasgada, dura de sal
+    def larg(z, y): k = (np.abs(P0[:, 2] - z) < .09) & (np.abs(P0[:, 1] - y) < .09); return np.abs(P0[k, 0]).max() if k.any() else 0.
+    def topo(z): k = np.abs(P0[:, 2] - z) < .09; return P0[k, 1].max() if k.any() else 1.4
+    Vs, Fs, Ws, cl_ = [s.V], [s.F], [s.W], [np.zeros(len(s.V))]; o = len(s.V); nz_, ny_ = 26, 13; zz = np.linspace(-.86, .50, nz_); rn = np.random.RandomState(4)
+    for l in (1, -1):
+        G_ = np.zeros((nz_, ny_, 3)); 
+        for i, z_ in enumerate(zz):
+            yt = topo(z_) + .035; fim = .60 + .10 * rn.rand() + (.22 * rn.rand() if rn.rand() < .35 else 0); lm = 0.
+            for j in range(ny_): u = j / (ny_ - 1); y_ = yt - (yt - fim) * max(0, u - .08) / .92; lw = larg(z_, y_); lm = max(lm, lw); x_ = (.03 if j == 0 else max(lw, lm * (1 if y_ < 1.25 else 0)) + .040 + .030 * u * np.sin(i * 1.9 + j * .2)); G_[i, j] = [l * x_, y_, z_]
+        v = G_.reshape(-1, 3); F = []
+        for i in range(nz_ - 1):
+            for j in range(ny_ - 1): a, b, c_, d = i * ny_ + j, (i + 1) * ny_ + j, (i + 1) * ny_ + j + 1, i * ny_ + j + 1; F += [[a, b, c_], [a, c_, d]] if l > 0 else [[a, c_, b], [a, d, c_]]
+        w = WT[K0.query(v * [1, 0, 1] + [0, 1, 0] * np.maximum(v[:, 1:2], 1.05))[1]]; Vs += [v, v * [.985, 1, 1]]; Fs += [np.array(F) + o, np.array(F)[:, ::-1] + o + len(v)]; Ws += [w, w]; cl_ += [np.ones(len(v)), np.full(len(v), 1.)]; o += 2 * len(v)
+    s.V, s.F, s.W, k = np.concatenate(Vs), np.concatenate(Fs), np.concatenate(Ws), np.concatenate(cl_); a = s.V[s.F]; kf = k[s.F[:, 0]]; D_, K_ = [], []
+    # testeira e peitoral: chapa empurrada para fora em cima do próprio corpo, com chifre e espigões
+    N = np.zeros_like(s.V); nn = np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]); [np.add.at(N, s.F[:, c_], nn) for c_ in range(3)]; N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; hd = s.w('head'); tes = (hd > .5) & (s.V[:, 1] > 1.60 - .55 * (s.V[:, 2] - 1.27)) & (s.V[:, 2] > 1.10) & (s.V[:, 2] < 1.62) & (k == 0); pei = (k == 0) & (s.V[:, 2] > .46) & (s.V[:, 1] > 1.02) & (s.V[:, 1] < 1.52) & (s.w('head') < .1) & (sum(s.w(b) for b in LR(['front_leg_upper', 'front_leg_lower', 'front_leg_ankle'])) < .35)
+    s.V = s.V + N * (.020 * tes + .030 * pei)[:, None]; ks = K0; wh = np.zeros(len(s.g)); wh[s.i('head')] = 1.; esp(s, [0, 1.86, 1.27], [0, 2.20, 1.52], .034, wh, 6); n0 = len(s.V)
+    for y_, z_ in ((1.40, .74), (1.24, .76), (1.32, .80)):
+        for x_ in ((-.13, .13) if y_ != 1.32 else (0,)): i_ = np.argmin(np.linalg.norm(V0c - [x_, y_, z_], axis=1)); b = V0c[i_]; esp(s, b, b + [x_ * .5, .03, .17], .026, W0_[i_], 5)
+    kv = np.concatenate([k, np.full(len(s.V) - len(k), 3.)]); a = s.V[s.F]; kf = kv[s.F[:, 0]]; tv = np.concatenate([tes, np.zeros(len(s.V) - len(k), bool)]); pv_ = np.concatenate([pei, np.zeros(len(s.V) - len(k), bool)]); kf = np.where(tv[s.F].sum(1) >= 2, 2., np.where(pv_[s.F].sum(1) >= 2, 2., kf))
+    for g in ((1/3, 1/3, 1/3), (.7, .15, .15), (.15, .7, .15), (.15, .15, .7), (.45, .45, .1), (.1, .45, .45), (.45, .1, .45)): D_.append(np.einsum('k,ikj->ij', np.array(g), a)); K_.append(kf)
+    s.quem = (cKDTree(np.concatenate(D_)), np.concatenate(K_)); pl_ = T_('placa'); dam = T_('damasco')
+    def cor(p, n):
+        Q = quem(s, p); a = pelo((.115, .105, .11), p, n, 60, 23); a = mix(a, a * 2.0, lim(ruido(p, 6, 3) * 2.2) * .6); a = mix(a, np.array([.30, .10, .085]) * lim(.7 + .8 * ruido(p, 30, 6))[:, None], lim(ruido(p, 8, 15) * 6 - 2.7)) # pelo preto, carne nos rasgos
+        a = mix(a, tri3(sal, p, n, 2.4) * .95, lim(ruido(p, 7, 27) * 4 - 1.9 + .5 * lim(n[:, 1])) * .8); d = np.min(np.linalg.norm(p[:, None] - ol[None], axis=2), 1); 
+        cri = (np.abs(p[:, 0]) < .05) * (p[:, 1] > 1.50 + .55 * (p[:, 2] - .55)) * (p[:, 2] > .30) * (p[:, 2] < 1.15); a = mix(a, np.array([.42, .40, .37]) * lim(.6 + .6 * np.sin(p[:, 2] * 90 + p[:, 1] * 50))[:, None], cri * .8); a = mix(a, np.array([.42, .40, .37]) * lim(.7 + .5 * ruido(p * [5, .6, 5], 14, 6))[:, None], ((p[:, 2] < -.95) | (p[:, 1] < .24) * (p[:, 1] > .09)) * .75) # crina, cauda e machinhos cinza
+        pn = tri3(dam, p, n, 1.5) * [1.15, .55, .60] + np.array([.10, .015, .02]); bar = lim(1.6 - np.abs(p[:, 1] - .86) / .022) + lim(1.6 - np.abs(p[:, 1] - .94) / .010); pn = mix(pn, np.array([.60, .45, .18]) * np.ones_like(pn), lim(bar)); pn = pn * lim(.72 + .5 * ruido(p * [2.5, .5, 2.5], 13, 7) + .22 * np.sin(p[:, 2] * 24))[:, None]; pn = mix(pn, tri3(sal, p, n, 2.) * .9, lim(ruido(p, 9, 17) * 4 - 1.5 + 2.2 * lim(.80 - p[:, 1]))); a = mix(a, pn, (Q == 1) * 1.)
+        fe = tri3(pl_, p, n, 2.6) * [1.25, 1.2, 1.12] * lim(1.05 + .5 * ruido(p, 20, 4))[:, None]; fe = mix(fe, np.array([.40, .21, .11]) * lim(.7 + .6 * ruido(p, 30, 5))[:, None], lim(ruido(p, 10, 12) * 4 - 1.2) * .8); a = mix(a, fe, ((Q == 2) | (Q == 3)) * 1.)
+        a = mix(a, np.array([.02, .015, .015]) * np.ones_like(a), lim(2.3 - d / .040)); a = mix(a, np.array([1., .52, .14]) * np.ones_like(a), lim(2.0 - d / .017)); return mix(a, np.array([.10, .09, .085]) * np.ones_like(a), (p[:, 1] < .09) * 1.)
+    fecha_('corcel', s, cor, 1.3, 1.05, (1, 1, 1), 3)
+corcel()
 # ================================================================== AVES: gaivota cega (enorme, asas rasgadas, olhos costurados) e canário de sal
 ASA = ['wing_1', 'wing_2', 'wing_3', 'wing_4', 'wing_5']; LRm = lambda L: [a + s for s in ('_L', '_R') for a in L]
 R = Rig('bird_variations_seagull', ['hips', 'spine_1', 'spine_2', 'spine_3', 'head', 'mouth_lower', 'tail_1'] + LRm(ASA + ['wing_feather_1_1', 'wing_feather_2_1', 'wing_feather_3_1', 'wing_feather_4_1', 'UpperLeg', 'LowerLeg', 'AnkleLeg', 'Foot']))
@@ -204,19 +286,19 @@ camada_('felpa', lambda x, y: cr3((.56, .47, .36), lim(.66 + .30 * np.sin(x * 2 
 def grava(dest):
     buf = bytearray(); man = {}; J = {}
     def put(k, a, t): a = np.asarray(a).reshape(-1).astype({'f4': '<f4', 'u1': 'u1', 'u2': '<u2', 'i2': '<i2'}[t]); buf.extend(b'\0' * (-len(buf) % 4)); man[k] = [len(buf), int(a.size), t]; buf.extend(a.tobytes())
-    CAM = list(TEXF); GN = dict(np.load(f'{OUT}/gente.npz')); PG_ = {}; TG = np.load(f'{OUT}/tex.npz'); gente = [k[:-2] for k in GN if k.endswith('.v') and k[:-2] in ('beata', 'matias', 'santa')]
+    CAM = list(TEXF); GN = dict(np.load(f'{OUT}/gente.npz')); PG_ = {}; TG = np.load(f'{OUT}/tex.npz'); gente = [k[:-2] for k in GN if k.endswith('.v') and k[:-2] in ('beata', 'matias', 'santa', 'carregador', 'escudeiro', 'tratador', 'montador')]
     for n_ in gente: CAM += [k for k in TG.files if k == n_ or k[:-1] == n_ and k[-1].isdigit()]
     ix = {k: i for i, k in enumerate(CAM)}
     def solto(n, G, q4):
         pg = G[n + '.p']; lay = np.array([ix[f'{n}{p}'] if f'{n}0' in ix else ix[n] for p in pg]); put(n + '.pos', G[n + '.v'], 'f4'); put(n + '.uv', G[n + '.u'], 'f4'); put(n + '.lay', lay, 'u1'); put(n + '.idx', G[n + '.f'], 'u2'); i, w = G[n + '.i'], np.round(G[n + '.w'] * 255); w[:, 0] += 255 - w.sum(1); put(n + '.bi', i[:, :2], 'u1'); put(n + '.bw', w[:, :2], 'u1')
         if q4: put(n + '.bi2', i[:, 2:], 'u1'); put(n + '.bw2', w[:, 2:], 'u1')
-    for n in ('cao', 'mula', 'gaivota', 'canario'): solto(n, SAIF, 1)
+    for n in ('cao', 'mula', 'gaivota', 'canario', 'galgo', 'corcel'): solto(n, SAIF, 1)
     for n in gente:
         solto(n, GN, 0); put(n + '.osso', GN[n + '.r'], 'f4')
         for k in GN:
             if k.startswith(n + '.') and k[len(n):] in ('.g', '.h'): PG_[n if k.endswith('.g') else n + '.h'] = np.round(GN[k], 4).tolist()
     rig = {}
-    for r, s in RIGS.items(): rig[r] = dict(osso=s.g, pai=s.pai, r=np.round(s.R, 4).tolist(), mov={k: dict(n=m['n'], T=round(m['T'], 4), p=round(m['passo'], 3), ex=m['ex']) for k, m in MOVS[r].items()}); [(put(f'{r}.{k}.q', np.round(m['Q'] * 32767), 'i2'), put(f'{r}.{k}.h', m['H'], 'f4'), put(f'{r}.{k}.o', np.round(m['O'] * 8192), 'i2')) for k, m in MOVS[r].items()]
+    for r, s in RIGS.items(): rig[r] = dict(osso=s.g, pai=s.pai, r=np.round(s.R, 4).tolist(), mov={k: dict(n=m['n'], T=round(m['T'], 4), p=round(m['passo'], 3), ex=m['ex']) for k, m in MOVS[r].items()}); [(man.__setitem__(f'{r}.{k}.q', man[f'cao.{k}.q']) if r == 'galgo' else put(f'{r}.{k}.q', np.round(m['Q'] * 32767), 'i2'), put(f'{r}.{k}.h', m['H'], 'f4'), put(f'{r}.{k}.o', np.round(m['O'] * 8192), 'i2')) for k, m in MOVS[r].items()]
     json.dump(dict(cam=CAM, a=man, punho=PG_, rig=rig), open(dest + '/feras.json', 'w'), separators=(',', ':')); open(dest + '/feras.bin', 'wb').write(buf); W = 8; H_ = -(-len(CAM) // W); A = np.zeros((H_ * 128, W * 128, 4), np.uint8); A[..., 3] = 255
     for i, k in enumerate(CAM): t = TEXF[k] if k in TEXF else TG[k]; A[i // W * 128:i // W * 128 + 128, i % W * 128:i % W * 128 + 128, :t.shape[2]] = t
     Image.fromarray(A).save(dest + '/feras.webp', lossless=True, quality=100, method=6, exact=True); print('feras.bin', len(buf) // 1024, 'KB  feras.webp', os.path.getsize(dest + '/feras.webp') // 1024, 'KB', len(CAM), 'camadas', gente)
