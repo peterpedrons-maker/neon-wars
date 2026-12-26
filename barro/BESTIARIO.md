@@ -31,38 +31,44 @@ Afogado (30), Eremita (26) e Cortesão (24) são 48% deles. Dos 13 comuns, 8 tê
 
 Não está claro se as contagens de fã incluem chefes. O que se repete: cada área tem o seu elenco; em Shadow Tower há criatura de uma sala só.
 
-## Proposta: 30 comuns e 18 chefes (48 criaturas)
-Regra: corpo, silhueta e IDEIA diferentes. Trocar cor, arma ou vida não conta como inimigo novo.
+## Proposta 2: 60 comuns e 25 chefes (85 criaturas), com 6 áreas novas
+A primeira proposta (30 comuns e 18 chefes) o dono achou pouca. Regra: corpo, silhueta e IDEIA diferentes. Trocar cor, arma ou vida não conta como criatura nova.
 
-**Leva 1, o começo do jogo (6 comuns, 2 chefes)**
-- Cão do naufrágio (Gargantas): quatro patas, anda em dupla, um distrai e o outro morde por trás.
-- Centopeia de pedra (Gargantas, Mina): anda no teto e cai; só a barriga é mole.
-- Mariposa de pavio (Jardim Cego, Escada das Lanternas): voa, é atraída por fogo e magia.
-- Arca viva (vários lugares): baú que morde; respira devagar para quem repara.
-- Carregador (Casa das Rodas): enorme e lento, arremessa sacos de sal.
-- Escudeiro afundado (Casa da Guarda): corpo largo atrás de uma porta; abre só para bater.
-- Chefe **A Santa do Sal** (Vila dos Salineiros): estátua sem rosto que ataca com o rosto de quem a olha.
-- Chefe **Matias, o que correu** (Gargantas): o sexto homem do escaler; foge, arma emboscada, volta.
+### Áreas que já existem: 29 comuns e 7 chefes novos
+| Lugar | Comuns novos | Chefes novos |
+|---|---|---|
+| Praia e Goela | **Gaivota cega** (mergulha do alto); **Rede viva** (rede de pesca que se arrasta e prende os pés) | |
+| Gargantas | **Cão do naufrágio** (em dupla, um distrai e o outro morde por trás); **Centopeia de pedra** (anda nas paredes e no teto, só a barriga é mole); **Sanguessuga** (gruda e bebe vida até ser sacudida) | **Matias, o que correu** (foge, arma emboscada, volta) |
+| Jardim Cego | **Mariposa de pavio** (atraída por fogo e magia); **Lesma-mãe** (o rastro queima) | |
+| Mina e Vila | **Mula de sal** (dispara em linha arrastando o carrinho); **Canário** (gaiola que grita e chama todos); **Beata** (reza e protege os outros, matar primeiro) | **A Santa do Sal** (ataca com o rosto de quem a olha) |
+| Átrio, Guarda, Rodas | **Arca viva** (baú que morde); **Escudeiro da porta** (abre só para bater); **Carregador** (gigante lento, joga sacos de sal) | |
+| Cidade Baixa | **Rato de maré** (bando, foge do fogo); **Acendedor** (incendeia o chão); **Lavadeira** (pano molhado na vista); **Marionete** (pendurada em cordas; cortar as cordas) | **O Bibliotecário** (páginas e silêncio, sem magia) |
+| Bairro Afundado | **Polvo de parede** (da cor da pedra); **Afogada dos cabelos** (o cabelo prende debaixo d'água) | |
+| Jardim de Sal | **Leão de folhas** (arbusto podado que acorda); **Cisne de sal** (bonito até abrir as asas) | |
+| Paço | **Cozinheiro de sal** (cutelos); **Armadura vazia** (desmonta e remonta pelas costas); **Retrato** (sai do quadro) | **O Par do Baile** (casal que dança a luta inteira) |
+| Torre | **Berço** (móvel com pernas, chama as Amas); **Boneca de corda** (acelera até a corda acabar) | **O Relojoeiro** (atrasa e adianta os golpes) |
+| Ossário | **Coveiro** (levanta Ossadas); **Monte** (bola de ossos que cresce com os mortos em volta) | **O Primeiro da Fila** |
+| O Boa Hora | **Arraia** (inimigo de nado) | **Os Irmãos Faria** (dois ao mesmo tempo) |
 
-**Leva 2, a cidade e a água (6 comuns, 3 chefes)**
-- Rato de maré (Cidade Baixa): bando pequeno, foge do fogo.
-- Acendedor (Rua dos Sinos): vara comprida com fogo, incendeia o chão.
-- Lavadeira (Pátio dos Varais): joga pano molhado que cobre a vista.
-- Polvo de parede (Bairro Afundado, canais): da cor da pedra, puxa para a água.
-- Arraia (O Boa Hora, água funda): inimigo de nado.
-- Gaivota cega (Praia alta, Muro): mergulha do alto.
-- Chefe **A Coisa do Rio** (Rio de Baixo): a batalha sobre o bote que o dono já pediu.
-- Chefe **Os Irmãos Faria** (O Boa Hora): dois ao mesmo tempo, um com o remo.
-- Chefe **O Bibliotecário** (Casa dos Livros): luta com páginas e silêncio (sem magia).
+### Seis áreas novas: 18 comuns e 8 chefes
+| Área | Como se chega | Comuns | Chefes |
+|---|---|---|---|
+| **Canil e Cavalariças do Rei** | porta fechada na Casa da Guarda | **Galgo do rei**, **Cavalo de guerra**, **Tratador** (comanda os cães) | **A Matilha** (vários cães, uma vida só) e **O Montador** (a cavalo; derrubado, luta a pé) |
+| **Cemitério de Navios** | de bote, pelo Rio de Baixo | **Figura de proa** (estátua de madeira), **Gancheiro** (balança em cordas), **Caranguejo-canhão** | **Almirante Ferrugem** e **A Coisa do Rio** (batalha sobre o bote) |
+| **Lazareto** (hospital dos meio sal) | Cidade Baixa | **Enfaixado** (levanta da cama), **Costurados** (dois corpos, quatro braços), **Enfermeira** (cura e envenena) | **O Cirurgião** |
+| **Termas do Rei** (vapor quente) | por baixo do Paço | **Banhista** (enorme, escorrega), **Salamandra**, **Vulto** (só aparece no vapor) | **A Dama do Vapor** |
+| **Muralhas Altas e Farol** | com o salto, pelo jardim | **Vigia** (atira de longe), **Pipa** (pano que voa no vento), **Gárgula de calha** (cospe água) | **O Faroleiro** (a luz que gira) |
+| **O Fundo** (de onde veio a Maré) | secreta, fim do jogo | **Sem-rosto** (copia a arma do jogador), **Vértebra** (serpente de ossos), **Olho** (não pode ser encarado) | **A Que Veio Antes** (chefe secreto) |
 
-**Leva 3, paço, torre e ossário (5 comuns, 3 chefes)**
-- Galgo do rei (Jardim de Sal, Paço): corre em círculos e salta.
-- Cozinheiro de sal (Cozinha do Paço): cutelos arremessados.
-- Armadura vazia (Paço): desmonta, remonta pelas costas.
-- Berço (Torre): móvel com pernas finas, chama as Amas.
-- Coveiro (Ossário): levanta Ossadas; matar primeiro.
-- Chefe **O Par do Baile** (salão): casal que dança a luta inteira.
-- Chefe **O Relojoeiro** (sótão da Torre): atrasa e adianta os próprios golpes.
-- Chefe **O Primeiro da Fila** (embaixo do Ossário).
+### Ordem: seis levas, cada uma publicada e testada pelo dono
+1. Começo do jogo: Praia, Goela, Gargantas, Jardim Cego, Mina e Vila (10 comuns, 2 chefes).
+2. Átrio, Guarda, Rodas e o Canil (6 comuns, 2 chefes).
+3. Cidade Baixa, Bairro Afundado e Lazareto (9 comuns, 2 chefes).
+4. O Boa Hora e Cemitério de Navios (4 comuns, 3 chefes).
+5. Jardim, Paço, Termas e Muralhas (11 comuns, 3 chefes).
+6. Torre, Ossário e O Fundo (7 comuns, 3 chefes).
 
-Cada criatura nova precisa de: corpo e ossos próprios, movimento gravado ou medido, sons CC0, quatro valores de dano em `BEST`, uma queda própria, página no Diário, avaliador `APROVADO`, luta simulada e medida de desempenho. Entra sempre no FIM da lista.
+### Cuidados
+- Os dados do mapa já têm 27 MB: área nova vai em arquivo próprio, carregado só ao chegar perto.
+- Bicho de quatro patas, ave, aranha e cobra: usar os movimentos prontos (CC0) do mesh2motion, como os de gente. O avaliador precisa aprender a medir esses corpos ANTES da leva 1.
+- Cada criatura precisa de corpo e ossos próprios, sons CC0, quatro valores de dano em `BEST`, queda própria, página no Diário, avaliador `APROVADO`, luta simulada e medida de desempenho. Entra sempre no FIM da lista. Os inimigos repetidos de hoje dão lugar aos novos: não é só somar.

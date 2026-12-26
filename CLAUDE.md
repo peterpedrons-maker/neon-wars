@@ -604,3 +604,4 @@ Grunk (goblin), Morvath (esqueleto), Gorgash (ogro), Rei dos Ratos, **Rei Esquec
 - **32ª RODADA, VARIEDADE DE INIMIGOS (dono: "O jogo está com pouquíssima variedade de inimigo… até mesmo os chefes estão poucos"):**
   - **REGRA DO DONO:** mais tipos de inimigo e mais chefes. Hoje são 13 comuns e 10 chefes; Dark Souls tem cerca de 67 tipos e 22 chefes. Contagem, comparação com outros jogos e plano em três levas: `barro/BESTIARIO.md` (LER antes de criar criatura; atualizar quando uma entrar).
   - Inimigo novo = corpo, silhueta e ideia novos (quatro patas, voa, anda no teto, disfarce, bando). Trocar cor, arma ou vida não conta. Cada lugar precisa do seu próprio elenco.
+  - **30 inimigos ainda é pouco (dono: "eu queria ainda mais… aumente mais áreas se for necessário").** Proposta 2 em `barro/BESTIARIO.md`: 60 comuns, 25 chefes e 6 áreas novas, em seis levas. Área nova está liberada se servir para dar elenco próprio. Só construir depois do OK dele à proposta.
