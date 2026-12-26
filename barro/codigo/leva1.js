@@ -5,7 +5,7 @@ export const passo8 = dt => { passoPocas(dt, J); passoLacos(dt, J); }; export co
 // sempre no fim da lista geral: a posição é o que o jogo salvo lembra
 export const LISTA8 = [
   // praia (só depois da primeira ida à gruta) e Goela
-  [Gaivota, { praia: 2, x: 11.4, z: 12.2, a: -2, y: 2 }], [Gaivota, { praia: 2, x: -13.6, z: 13.4, a: 1.6, y: 2 }], [Rede, { praia: 2, x: 5.4, z: 14.6, a: 3, y: 2 }], [Rede, { x: 9.8, z: -9.6, a: .4, y: 1.6 }], [Rede, { x: 14.6, z: -17.2, a: -1, y: 1.4 }],
+  [Gaivota, { praia: 2, x: 11.4, z: 12.2, a: -2, y: 2 }], [Gaivota, { praia: 2, x: -13.6, z: 13.4, a: 1.6, y: 2 }], [Rede, { praia: 2, x: 7.4, z: 14.9, a: 3, y: 2 }], [Rede, { x: 9.8, z: -9.6, a: .4, y: 1.6 }], [Rede, { x: 14.6, z: -17.2, a: -1, y: 1.4 }],
   // Gargantas
   [Cao, { x: 32.6, z: -11.6, a: -1.4, y: -1.6, dorme: 1 }], [Cao, { x: 34.4, z: -13.6, a: -2.2, y: -1.6, dorme: 1, cor: [.86, .92, 1.04] }], [Centopeia, { x: 27.0, z: -15.4, a: 1.2, y: -1 }], [Sanguessuga, { x: 30.4, z: -17.6, a: -1, y: -1.6 }], [Sanguessuga, { x: 80.4, z: -4.6, a: -2, y: -15 }], [Sanguessuga, { x: 85.0, z: -8.6, a: -1.6, y: -15 }], [Cao, { x: 60.4, z: .6, a: -1.4, y: -7.4 }], [Cao, { x: 63.8, z: 1.6, a: -1.4, y: -7.4, cor: [.86, .92, 1.04] }],
   // Jardim Cego

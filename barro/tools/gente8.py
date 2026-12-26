@@ -28,7 +28,13 @@ if QUER('matias'):
     cabelo(fio((.26, .18, .11)), .020, .010, .064, 230, .10); SAI['matias.g'] = np.array(punho(c.P, 'R')); SAI['matias.h'] = np.array(punho(c.P, 'L')); c.fecha('matias', 1.25, .95, pag=3)
 # ================================================================== A SANTA DO SAL: mulher talhada em sal, manto até o chão, e no lugar do rosto uma superfície lisa
 if QUER('santa'):
-    corpo([('caucasian-female-young', 1.), ('universal-female-young-averagemuscle-averageweight', 1.)], 'FECHA', 'FECHA'); talha = lambda t=1.0, k=.0: lambda p, n, q: mix(mix(np.array([.70, .72, .74]) * t * lim(.90 + ruido(p * [3.4, .45, 3.4], 14, 3) * .55 + ruido(p, 40, 8) * .30)[:, None], tri3(salch, p, n, 2.4) * [1.02, 1.04, 1.06] * t, lim(ruido(p, 9, 21) * 3 + .15) * .7), np.array([.40, .36, .34]) * np.ones_like(p), lim(ruido(p * [1.6, .35, 1.6], 7, 14) * 8 - 3.9) * .45)
+    corpo([('caucasian-female-young', 1.), ('universal-female-young-averagemuscle-averageweight', 1.)], 'FECHA', 'FECHA')
+    def talha(t=1.0, k=.0): # sal talhado: sulcos finos que descem com o pano, veios claros de cristal e trincas estreitas; nada de mancha larga (vira borrão de perto)
+        def f(p, n, q):
+            an = np.arctan2(p[:, 0], p[:, 2]); su = np.abs(np.sin(an * 13 + p[:, 1] * 1.1 + ruido(p, 5, 3) * .9)); sh = .74 + .34 * lim(su * 1.5) + ruido(p * [1, .5, 1], 46, 8) * .22; a = np.array([.70, .72, .74]) * t * sh[:, None]
+            a = mix(a, tri3(salch, p, n, 4.2) * [1.02, 1.04, 1.06] * t, .30 + .25 * lim(ruido(p, 30, 21) * 3)); tr = np.abs(ruido(p * [1, .7, 1], 9, 14)); a = mix(a, a * .45, lim(1.6 - tr / .012) * .8)
+            return mix(a, np.array([.92, .94, .96]) * np.ones_like(p) * t, lim(ruido(p, 70, 31) * 6 - 2.6) * .6)
+        return f
     fz = X[:, 2] - hd[2]; rs_ = (cab > .5) & (fz > .02); c.pele(corpo_mask & (maos_() | (cab > .3) | (pn > .8)), pele('young_caucasian_female'), lambda p, n, q: talha(1.05)(p, n, q), 420)
     V, F = sub(*torno([(0, -.135), (.050, -.122), (.082, -.080), (.098, -.02), (.100, .05), (.088, .115), (.05, .155), (0, .165)], 16, ez=1.12), 1); c.peca(V + hd + [0, .032, .024], F, 'head', lambda p, n, q: np.array([.86, .87, .88]) * lim(.97 + ruido(p, 30, 5) * .12)[:, None], 330) # rosto liso, sem nada
     c.casca(corpo_mask & (cab < .2) & (y > cint - .12) & (br < .86) & (y < pesc + .02), .024 + .06 * lim(br - .3) * (eb > .4), talha(.92), 340, 3); saia(c, cint + .04, .02, .175, .40, talha(.94), 420, dob=.05); V, F = sub(*torno([(.142, -.028), (.150, 0), (.142, .028)], 20, ez=.86), 1); c.peca(V + [0, cint + .02, .0], F, 'hips', talha(.7), 120)

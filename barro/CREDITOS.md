@@ -14,5 +14,6 @@ Mundo, criaturas, animações, história, interface e música foram feitos para 
 ## Movimentos dos inimigos
 - Andares, corridas e esperas: captura de movimento do **CMU Graphics Lab Motion Capture Database** (mocap.cs.cmu.edu), criada com apoio da NSF EIA-0196217, na conversão BVH de B. Hahne. Uso livre, inclusive comercial.
 - Golpes de corpo inteiro, quedas e andares de morto-vivo: **mesh2motion** (github.com/scottpetrovic/mesh2motion-app), de Scott Petrovic e colaboradores, CC0.
+- Cão, carcaça e aves da leva 1 (corpo, ossos e movimentos; pele refeita por nós): **mesh2motion**, CC0.
 - Estocada curta, reação ao golpe e queda do esqueleto: **KayKit Adventurers Character Pack 1.0**, de Kay Lousberg (www.kaylousberg.com), CC0.
 - Convertidos para o esqueleto do jogo por `tools/movimento.py`.

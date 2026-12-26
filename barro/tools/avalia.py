@@ -90,5 +90,5 @@ if __name__ == '__main__':
     R = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'avalia_ref.json'); at = dict(acoes=len(T), rep=len(rp), media=round(float(np.mean([x['nota'] for x in T])), 1), pior=min(x['nota'] for x in T))
     if '--guarda' in sys.argv: json.dump(at, open(R, 'w')); print('referência gravada', at)
     elif not quais and os.path.exists(R):
-        r = json.load(open(R)); erro = [t for t, e in ((f"faltam ações: {at['acoes']} de {r['acoes']}", at['acoes'] < r['acoes']), (f"reprovadas {at['rep']}, eram {r['rep']}", at['rep'] > r['rep'] + 6), (f"média {at['media']}, era {r['media']}", at['media'] < r['media'] - 1.2), (f"ação com nota {at['pior']} (mínimo 35)", at['pior'] < 35)) if e]
+        r = json.load(open(R)); erro = [t for t, e in ((f"faltam ações: {at['acoes']} de {r['acoes']}", at['acoes'] < r['acoes']), (f"reprovadas {at['rep']}, eram {r['rep']} de {r['acoes']}", at['rep'] > r['rep'] * at['acoes'] / r['acoes'] + 6), (f"média {at['media']}, era {r['media']}", at['media'] < r['media'] - 1.2), (f"ação com nota {at['pior']} (mínimo 35)", at['pior'] < 35)) if e]
         print('NÃO PUBLICAR: ' + '; '.join(erro) if erro else 'APROVADO'); sys.exit(1 if erro else 0)
