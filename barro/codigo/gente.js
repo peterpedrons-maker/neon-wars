@@ -1,5 +1,5 @@
 // Esqueleto de 19 ossos: a pose diz para onde cada osso aponta; o corpo acha o chão sozinho
-import { D, T, arr, peca, sonda, geo, matMovel } from './motor.js'; import { comSaia, OSSOS } from './vida.js';
+import { D, T, arr, peca, sonda, geo, matMovel } from './motor.js'; import { comSaia, OSSOS } from './vida.js'; import { coreo, danca } from './coreo.js';
 const PAR = [-1, 0, 1, 2, 3, 2, 5, 6, 7, 2, 9, 10, 11, 0, 13, 14, 0, 16, 17], V = T.Vector3, Q = T.Quaternion, E = new T.Euler(), G = Math.PI / 180, q1 = new Q(), v1 = new V(), v2 = new V(), m1 = new T.Matrix4(), m2 = new T.Matrix4();
 export const N = 45; // raiz3 quadril3 lombar3 peito3 cabeça3 | braçoE6 braçoD6 | pernaE6 pernaD6 | mãoD3 mãoE3
 const CH = { raiz: [0, 3], quad: [3, 3], lomb: [6, 3], pei: [9, 3], cab: [12, 3], bE: [15, 6], bD: [21, 6], pE: [27, 6], pD: [33, 6], mD: [39, 3], mE: [42, 3] };
@@ -30,4 +30,4 @@ function trecho(S, t, o, i0, n) { let i = 0; while (i < S.length - 1 && t >= S[i
   const k = curva(S[i + 1][2] ?? 1, Math.max(0, (t - S[i][0]) / (S[i + 1][0] - S[i][0]))), e = an && P !== A ? sobra(S[i - 1][2] ?? 1, S[i][0] - S[i - 1][0]) : 0; if (i0 < 15 || i0 >= 39) { for (let q = i0; q < i0 + n; q++) { const a = A[q] + (A[q] - P[q]) * e; o[q] = a + (B[q] - a) * k; } return; }
   for (let q = i0; q < i0 + n; q += 3) { let ax = A[q] + (A[q] - P[q]) * e, ay = A[q + 1] + (A[q + 1] - P[q + 1]) * e, az = A[q + 2] + (A[q + 2] - P[q + 2]) * e, l = Math.hypot(ax, ay, az) || 1; ax /= l; ay /= l; az /= l; let bx = B[q], by = B[q + 1], bz = B[q + 2]; l = Math.hypot(bx, by, bz) || 1; bx /= l; by /= l; bz /= l; let c = ax * bx + ay * by + az * bz, w = k; if (c < -.3) { let mx = ax + bx + .55, my = ay + by, mz = az + bz + .45; l = Math.hypot(mx, my, mz) || 1; mx /= l; my /= l; mz /= l; if (k < .5) { bx = mx; by = my; bz = mz; w = k * 2; } else { ax = mx; ay = my; az = mz; w = k * 2 - 1; } c = ax * bx + ay * by + az * bz; } /* volta grande: o braço passa pela frente, não por dentro do corpo */
     const th = Math.acos(Math.max(-1, Math.min(1, c))), s = Math.sin(th), u = s > .01 ? Math.sin((1 - w) * th) / s : 1 - w, v = s > .01 ? Math.sin(w * th) / s : w; o[q] = ax * u + bx * v; o[q + 1] = ay * u + by * v; o[q + 2] = az * u + bz * v; } }
-export function toca(S, t, o) { for (const [i, n, a] of ADI) trecho(S, t + a * PESO.k, o, i, n); return t >= S[S.length - 1][0]; }
+export function toca(S, t, o) { const c = coreo(S); if (c) return danca(c, t, o); /* sequência com batida */ for (const [i, n, a] of ADI) trecho(S, t + a * PESO.k, o, i, n); return t >= S[S.length - 1][0]; }
