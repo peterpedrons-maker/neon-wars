@@ -5,7 +5,7 @@ export const AR9 = { arreios: { nm: 'Sala dos Arreios', f: [.030, .026, .022, .0
 export const onde9 = (x, z, y) => !naCan(x, z, y) ? '' : z < -40.9 && x > -37.5 || z < -30.9 && x > -46.1 && y < 5.0 && x < -32.8 ? 'arreios' : y > 4.4 && (x < -69 || z < -28 || z < 0 && z > -4.2) || z < -30.9 && x < -46 ? 'tribuna' : x < -70.2 && z < -2.9 ? 'canil' : z > -5 ? 'cavalarica' : 'cacada';
 export const LISTA9 = [ // sempre no fim da lista geral: a posição é o que o jogo salvo lembra
   // quem ficou com a chave: arrancou a porta do canil para usar de escudo e foi servir no paço
-  [Escudeiro, { x: 78.2, z: -76.2, a: .4, y: 2.4, nome: 'O Escudeiro da porta', max: 150, dano: 27, xp: 90, luas: 44, leva: ['chavecanil', 'chavecanil'] }],
+  [Escudeiro, { x: 78.2, z: -76.2, a: .4, y: 2.4, nome: 'O Escudeiro da porta', max: 112, dano: 22, xp: 90, luas: 44, leva: ['chavecanil', 'chavecanil'] }],
   // arreios e pátio
   [Escudeiro, { x: -43.0, z: -33.6, a: .9, y: 3 }], [Galgo, { x: -47.6, z: -13.0, a: 1, y: 2 }], [Galgo, { x: -62.6, z: -21.6, a: 2, y: 2 }], [Galgo, { x: -60.6, z: -11.4, a: 1.2, y: 2, cor: [.88, .86, .84] }], [Tratador, { x: -53.4, z: -10.8, a: .6, y: 2 }], [Carregador, { x: -65.0, z: -16.6, a: 1.57, y: 2 }],
   // canil
