@@ -90,3 +90,9 @@ Textos em `codigo/historias.js`: 54 das 100 peças de vestir e empunhar contam h
 - Ele responde de um jeito para cada origem (`REAGE` em `codigo/praia.js`) e comenta a arma escolhida (`PEGOU`). Pistas, sem revelar: o punhal "tem fibra de cabo no fio"; o castiçal era o da vela que ele levava "a alguém"; ao carpinteiro diz que cabo de âncora não arrebenta sozinho.
 - Diz que vai "cobrir a retaguarda" e some quando o jogador entra na gruta. As pegadas param numa pedra sem porta. No Jardim de Sal ele já está lá em cima e não explica como.
 - Jogo salvo antigo não o encontrou na praia: a fala do primeiro encontro no jardim continua a de antes (`h.capP`).
+
+## Matias e a Santa (33ª rodada)
+- **Matias** é o sexto do escaler. Os outros cinco desceram; ele ouviu alguma coisa e correu, e desde então dá a volta e cai sempre no mesmo bote, a trinta passos deles. Riscou a parede do corredor (carta `c_matias`). Na luta foge duas vezes, deixa laços de corda pelo caminho e pede perdão de joelhos (é mentira). Vencido, "parou de correr". Deixa a Faca de amarras ou a Corda do escaler.
+- **A Santa do Sal:** a vila prometeu um rosto à estátua quando os de baixo subissem. Ninguém subiu. Quem olha muito para ela empresta o próprio rosto, e ela faz um reflexo de sal com a arma do jogador. Deixa a Mão ou o Véu da Santa.
+- Os dois são **opcionais**: dá para passar sem lutar.
+- **Beatas** acendiam vela por quem estava embaixo; a reza delas ainda protege quem está perto. **Canário:** o que levavam à mina para saber quando o ar acabava.

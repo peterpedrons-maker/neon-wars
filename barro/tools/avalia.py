@@ -31,10 +31,11 @@ def mede(D):
         if not (D['saia'] == 2) and k not in DEITA: poe('joelho', jo)
         mi = [i for i in range(n) if 'ma' in Q[i]]; mv = np.array([max(Q[i]['ma'][0] * (0 if D['saia'] == 2 else 1), Q[i]['ma'][1] * .8) for i in mi]); q = int(mv.argmax()); M['malha'] = (float(max(0, mv[q] - base + .01)), mi[q])
         pes = np.minimum(W[:, 15, 1], W[:, 18, 1]) - O[:, 1]; quad = J[:, 0, 1] - np.maximum(0, pes - R[15, 1]); al = quad / R[0, 1]; ar = pes > R[15, 1] + .12 * L
-        if k not in CAIDO and not D['flutua']: poe('agacha', -al, dur=.16); M['agacha'] = (-M['agacha'][0], M['agacha'][1])
+        jo_ = np.minimum(W[:, 14, 1], W[:, 17, 1]) - O[:, 1] < .19 * L; jo_ = np.array([jo_[max(0, i - 12):i + 13].any() for i in range(n)]) # joelho no chão (ou a caminho dele): ajoelhado de propósito, o joelho também é apoio
+        if k not in CAIDO and not D['flutua']: poe('agacha', np.where(jo_, -1, -al), dur=.16); M['agacha'] = (-M['agacha'][0], M['agacha'][1])
         cm = (J[:, 0] * .36 + J[:, 2] * .30 + J[:, 4] * .10 + (J[:, 7] + J[:, 11]) * .05 + (J[:, 14] + J[:, 17]) * .07)[:, [0, 2]]; e, f = J[:, 15][:, [0, 2]], J[:, 18][:, [0, 2]]; vr = np.linalg.norm(np.gradient(O, axis=0) * 60, axis=-1); vr = np.array([vr[max(0, i - 9):i + 10].max() for i in range(n)])
         c = (J[:, 14] + J[:, 17]) # quem se ajoelha apoia também no joelho
-        if k not in DEITA and not D['flutua']: d = seg(cm, e, f)[0] / L - .12; poe('apoio', np.where(ar | (vr > .9 * L), 0, d), dur=.18)
+        if k not in DEITA and not D['flutua']: d = seg(cm, e, f)[0] / L - .12; poe('apoio', np.where(ar | jo_ | (vr > .9 * L), 0, d), dur=.18)
         if k not in ('morre', 'ergue') and not D['flutua']: # o pé mais baixo, apoiado, não anda
             v = np.stack([np.linalg.norm(np.gradient(W[:, i][:, [0, 2]], axis=0) * 60, axis=-1) / L for i in (15, 18)], 1); h = np.stack([W[:, i, 1] - O[:, 1] - R[15, 1] for i in (15, 18)], 1) / L; ap = h < .035
             if 'pt' in Q[0]: pp = np.array([q['pt'] for q in Q]).reshape(n, 2, 3); vp = np.linalg.norm(np.gradient(pp[:, :, [0, 2]], axis=0) * 60, axis=-1) / L; v = np.minimum(v, np.where(pp[:, :, 1] < .07 * L, vp, 9)) # num giro a ponta fica no lugar e o tornozelo roda em volta dela
@@ -89,5 +90,5 @@ if __name__ == '__main__':
     R = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'avalia_ref.json'); at = dict(acoes=len(T), rep=len(rp), media=round(float(np.mean([x['nota'] for x in T])), 1), pior=min(x['nota'] for x in T))
     if '--guarda' in sys.argv: json.dump(at, open(R, 'w')); print('referência gravada', at)
     elif not quais and os.path.exists(R):
-        r = json.load(open(R)); erro = [t for t, e in ((f"faltam ações: {at['acoes']} de {r['acoes']}", at['acoes'] < r['acoes']), (f"reprovadas {at['rep']}, eram {r['rep']}", at['rep'] > r['rep'] + 6), (f"média {at['media']}, era {r['media']}", at['media'] < r['media'] - 1.2), (f"ação com nota {at['pior']} (mínimo 35)", at['pior'] < 35)) if e]
+        r = json.load(open(R)); erro = [t for t, e in ((f"faltam ações: {at['acoes']} de {r['acoes']}", at['acoes'] < r['acoes']), (f"reprovadas {at['rep']}, eram {r['rep']} de {r['acoes']}", at['rep'] > r['rep'] * at['acoes'] / r['acoes'] + 6), (f"média {at['media']}, era {r['media']}", at['media'] < r['media'] - 1.2), (f"ação com nota {at['pior']} (mínimo 35)", at['pior'] < 35)) if e]
         print('NÃO PUBLICAR: ' + '; '.join(erro) if erro else 'APROVADO'); sys.exit(1 if erro else 0)

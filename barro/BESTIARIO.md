@@ -1,8 +1,12 @@
 # DROWNED CROWN: levantamento e plano de criaturas
 
-Situação do plano: **PROPOSTA, ainda não aprovada pelo dono.** Nada daqui está no jogo, fora a coluna "hoje".
+Situação do plano: Proposta 2 **aprovada pelo dono**, em seis levas; ele testa cada uma antes da próxima. **LEVA 1 FEITA** (33ª rodada). As levas 2 a 6 só depois do teste dele.
 
-## Hoje
+**No jogo agora: 23 tipos comuns e 12 chefes (35 criaturas).** Entraram: Gaivota cega, Rede viva, Cão do naufrágio, Centopeia de pedra, Sanguessuga, Mariposa de pavio, Lesma-mãe, Carcaça do sal (era a mula), Canário e Beata; chefes Matias, o que correu, e A Santa do Sal.
+
+**Regra do dono sobre bichos:** animal comum de fazenda ou de casa não entra como é (matar um cavalo é estranho; gato, nunca). Cavalo, galgo e outros só mortos-vivos ou deformados. Aves e cães deformados, tudo bem. Vale para o cavalo de guerra e os galgos da leva das Cavalariças.
+
+## Antes da leva 1
 13 tipos comuns e 10 chefes (23 criaturas); 167 inimigos comuns no mapa num jogo novo.
 Afogado (30), Eremita (26) e Cortesão (24) são 48% deles. Dos 13 comuns, 8 têm corpo de gente e nenhum tem quatro patas nem voa como ave.
 
