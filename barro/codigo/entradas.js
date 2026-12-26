@@ -23,12 +23,12 @@ export const ENT = {
     { d: 2.8, nome: 1, a: [1.7, .4, 3.4, 0, 1.5, 0, 56], b: [1.5, .35, 3.9, 0, 1.7, 0, 58], i: b => { b.rosto = 0; b.b.cara_.material.uniforms.some.value = 1; }, q: [[0, 'espera'], [.6, PG.abre, 3], [2.0, PG.abre], [2.7, PG.luta]], e: [[.5, (b, J) => { J.som('santa_v', 1, 1, b); J.treme(.3, 1.4); jorro(b.x, b.y + .2, b.z, 40, { cor: [.88, .93, .98], forca: 5, add: .3 }); }]] }] },
   matilha: { nome: 'A Matilha', sub: 'Nove dias sem comer', mus: 'm_matilha', T: () => [
     { d: 2.8, a: [2.6, 3.4, 5.4, 0, .3, 0, 50], b: [1.6, 2.4, 4.6, 0, .4, 0, 46], i: b => b.muda('espera'), e: [[.5, S_('corrente', .35, 1.1)], [1.6, S_('galgo_r', .8, .8)]] },
-    { d: 2.4, a: [.9, .75, 1.7, 0, .8, .4, 38], b: [.6, .85, 1.4, 0, .9, .5, 34], i: b => b.muda('espera'), e: [[1.1, S_('galgo_r', 1, .65)]] },
+    { d: 2.4, a: [1.7, 1.0, 2.3, 0, .95, .85, 38], b: [1.3, 1.05, 2.0, 0, 1.0, .9, 34], i: b => b.muda('espera'), e: [[1.1, S_('galgo_r', 1, .65)]] },
     { d: 3.2, nome: 1, a: [-2.2, .7, 3.4, 0, .8, 0, 52], b: [-1.8, .6, 4.2, 0, .9, 0, 54], i: (b, J) => { b.muda('uiva'); for (const c of b.vivos()) c.muda('ergue'); }, e: [[.45, (b, J) => { J.som('galgo_u', 1, .85, b); J.treme(.18, 1.6); }]] }] },
   montador: { nome: 'O Montador', sub: 'O rei disse ao amanhecer', mus: 'm_caca', T: () => [
     { d: 3.0, a: [-.4, 1.2, 7.0, 0, 1.9, 0, 40], b: [-.2, 1.3, 5.2, 0, 2.0, 0, 38], e: [[.4, S_('casco_1', .8, .8)], [1.0, S_('casco_0', .8, .8)], [1.9, S_('corcel_v', .8, .8)]] },
-    { d: 3.2, a: [1.4, 2.7, 2.2, 0, 2.75, .1, 34], b: [1.1, 2.8, 1.9, 0, 2.85, .1, 30], f: ['O Montador', 'Eu ouvi a trompa. Majestade?'], e: [[.2, S_('montador_v', .5, .8)]] },
-    { d: 2.6, a: [-1.8, 2.2, 3.0, 0, 2.5, 0, 42], b: [-1.6, 2.2, 3.2, 0, 2.5, 0, 44], f: ['O Montador', 'Não. Então a caça é você.'], e: [[.2, S_('montador_v', .6, 1)]] },
+    { d: 3.2, a: [1.9, 2.35, 2.3, 0, 2.30, 0, 36], b: [1.6, 2.4, 2.0, 0, 2.32, 0, 32], f: ['O Montador', 'Eu ouvi a trompa. Majestade?'], e: [[.2, S_('montador_v', .5, .8)]] },
+    { d: 2.6, a: [1.5, 1.1, 3.1, 0, 2.0, 0, 42], b: [1.7, 1.2, 3.3, 0, 2.05, 0, 40], f: ['O Montador', 'Não. Então a caça é você.'], e: [[.2, S_('montador_v', .6, 1)]] },
     { d: 3.0, nome: 1, a: [1.3, .5, 5.2, 0, 1.9, 0, 54], b: [1.0, .45, 5.9, 0, 2.1, 0, 56], i: b => { b.cv.muda('empina'); b.cv.fez = 1; }, e: [[.25, (b, J) => { J.som('corcel_v', 1, .95, b); J.som('trompa', .5, 1.2, b); }], [1.0, (b, J) => { J.som('impacto', .9, .8, b); J.treme(.4, .8); }]] }] },
   capataz: { nome: 'O Capataz', sub: 'A cota nunca fecha', mus: 'm_capataz', T: () => [
     { d: 3.0, a: [-2.8, 1.5, -3.0, .2, 1.3, .8, 46], b: [-2.2, 1.7, -3.2, .2, 1.4, .8, 44], f: ['O Capataz', 'Falta pouco.'], q: [[0, PG.arma2], [.35, PG.desce2, 2], [.9, PG.desce2], [1.5, PG.arma2, 3], [1.8, PG.arma2], [1.98, PG.desce2, 2], [3, PG.desce2]], e: [golpe(.33), golpe(1.96)] },

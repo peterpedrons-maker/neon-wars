@@ -5,7 +5,7 @@ export const AR9 = { arreios: { nm: 'Sala dos Arreios', f: [.030, .026, .022, .0
 export const onde9 = (x, z, y) => !naCan(x, z, y) ? '' : z < -40.9 && x > -37.5 || z < -30.9 && x > -46.1 && y < 5.0 && x < -32.8 ? 'arreios' : y > 4.4 && (x < -69 || z < -28 || z < 0 && z > -4.2) || z < -30.9 && x < -46 ? 'tribuna' : x < -70.2 && z < -2.9 ? 'canil' : z > -5 ? 'cavalarica' : 'cacada';
 export const LISTA9 = [ // sempre no fim da lista geral: a posição é o que o jogo salvo lembra
   // quem ficou com a chave: arrancou a porta do canil para usar de escudo e foi servir no paço
-  [Escudeiro, { x: 78.2, z: -76.2, a: .4, y: 2.4, nome: 'O Escudeiro da porta', max: 112, dano: 22, xp: 90, luas: 44, leva: ['chavecanil', 'chavecanil'] }],
+  [Escudeiro, { x: 79.4, z: -75.2, a: .4, y: 2.4, nome: 'O Escudeiro da porta', max: 112, dano: 22, xp: 90, luas: 44, leva: ['chavecanil', 'chavecanil'] }],
   // arreios e pátio
   [Escudeiro, { x: -43.0, z: -33.6, a: .9, y: 3 }], [Galgo, { x: -47.6, z: -13.0, a: 1, y: 2 }], [Galgo, { x: -62.6, z: -21.6, a: 2, y: 2 }], [Galgo, { x: -60.6, z: -11.4, a: 1.2, y: 2, cor: [.88, .86, .84] }], [Tratador, { x: -53.4, z: -10.8, a: .6, y: 2 }], [Carregador, { x: -65.0, z: -16.6, a: 1.57, y: 2 }],
   // canil
@@ -13,7 +13,7 @@ export const LISTA9 = [ // sempre no fim da lista geral: a posição é o que o 
   // cavalariça, palheiro, galeria, tribuna
   [Corcel, { x: -49.6, z: 2.4, a: -1.57, y: 2 }], [Corcel, { x: -62.0, z: 7.0, a: 3.1, y: 2, cor: [1.05, 1.0, 1.1] }], [Carregador, { x: -65.6, z: 2.6, a: 1.57, y: 2 }], [Escudeiro, { x: -71.5, z: -15.0, a: 0, y: 6 }], [Galgo, { x: -71.4, z: -24.6, a: 0, y: 6 }], [Escudeiro, { x: -62.0, z: -30.8, a: -1.57, y: 6 }],
   // baús que não são baús
-  [Arca, { x: -45.2, z: -1.0, a: -1.57, y: 6 }], [Arca, { x: -12.9, z: -47.2, a: .6, y: 9.6, max: 74, dano: 20, xp: 54, luas: 40 }], [Arca, { x: -44.9, z: -88.4, a: 1.57, y: 0, max: 74, dano: 20, xp: 54, luas: 40 }], [Arca, { x: 113.6, z: -92.0, a: 0, y: 5, max: 130, dano: 30, xp: 110, luas: 90 }] ];
+  [Arca, { x: -45.2, z: -1.0, a: -1.57, y: 6 }], [Arca, { x: -12.9, z: -47.2, a: .6, y: 9.6, max: 74, dano: 20, xp: 54, luas: 40 }], [Arca, { x: -41.1, z: -77.7, a: 1.57, y: 0, max: 74, dano: 20, xp: 54, luas: 40 }], [Arca, { x: 118.2, z: -96.2, a: 0, y: 5, max: 130, dano: 30, xp: 110, luas: 90 }] ];
 const mv = (F, cor = [1, 1, 1], esp = .8) => { const m = new T.Mesh(F.geo(), matMovel({ duplo: 1 })); m.material.uniforms.cor.value.set(...cor); m.material.uniforms.esp.value = esp; return m; };
 // trompa de caça pendurada num gancho, com o cordão vermelho
 function fazTrompa() { const g = new T.Group(), F = new Forma(), O = new Forma(), n = 15, p = k => { const a = -.5 + k / n * 4.2; return [Math.cos(a) * .26, Math.sin(a) * .26]; }; for (let k = 0; k < n; k++) { const [x, y] = p(k), [x1, y1] = p(k + 1), l = Math.hypot(x1 - x, y1 - y), R = .022 + k * .0055, M = new T.Matrix4().makeRotationZ(Math.atan2(y1 - y, x1 - x) - Math.PI / 2).setPosition(x, y, 0); F.torno([[R, 0], [R + .0055, l * 1.05]], 9, 'osso', M, 0, 1); if (k % 5 === 1) O.torno([[R + .004, 0], [R + .016, .02], [R + .008, .045]], 9, 'latao', M, 0, 1); } { const [x, y] = p(n), [x0, y0] = p(n - 1), M = new T.Matrix4().makeRotationZ(Math.atan2(y - y0, x - x0) - Math.PI / 2).setPosition(x, y, 0); O.torno([[.104, 0], [.135, .06], [.165, .09], [.15, .09], [.10, .02]], 11, 'latao', M, 0, 1); } O.caixa([-.02, .30, -.10], [.02, .34, .02], 'ferrugem', 2); g.add(mv(F, [1.15, 1.0, .82], .7), mv(O, [1.35, 1.1, .7], 1.2)); g.userData.raio = .6; return g; }
@@ -35,6 +35,8 @@ export function iniciar9(c) { C = c; J = c.J; P = J.pl; const { INT, item, bau, 
   olha(-81.5, -.2, -26.4, 'Olhar a jaula', ['As barras estão tortas para fora. Ao lado, um banco e uma tigela para gente.', 'Alguém dormiu aqui, do lado de cá, para eles não ficarem sozinhos.'], 2.2);
   olha(-61., 6.2, -31.4, 'Olhar o trono de caça', ['Uma cadeira de caçador, para um rei que gostava de ver de cima. A almofada não tem marca.', 'Daqui se vê o pátio inteiro, e do pátio todos veem a cadeira.'], 2.0);
   olha(-54.0, 2.0, 6.6, 'Olhar os ossos', ['Um cavalo que ninguém soltou. O cocho está cheio.', 'Na placa da baia: ALVORADA. Do rei.', 'Então o Montador está no cavalo errado.'], 2.2);
+  // ---------- a arca viva se oferece como qualquer baú
+  for (const [Cl, o] of LISTA9) if (Cl === Arca) { const b = () => BICHOS.find(q => q.tipo === 'arca' && Math.hypot(q.x0 - o.x, q.z0 - o.z) < 1.2); INT.push({ p: new V3(o.x, o.y + .3, o.z), r: 2, quando: () => { const q = b(); return q && q.hp > 0 && q.est === 'finge'; }, txt: 'Abrir o baú', on() { b()?.abocanha(J); } }); }
   // ---------- cartas, baús, jarros
   item('c_tratador', -82.4, .4, -3.9, 'c_tratador'); item('c_cacada', -58.4, 6.4, -31.7, 'c_cacada'); item('c_moco', -52.4, 5.6, -1.2, 'c_moco');
   bau(-83.6, -.6, -6.2, 0, 'k1', [['escama', 3]]); bau(-66.9, 5.2, -1.2, 1.57, 'k2', [['luas', 120]]); bau(-36.1, 1.6, -16.6, -1.57, 'k3', [['perola', 2]]);

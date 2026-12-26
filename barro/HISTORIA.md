@@ -96,3 +96,12 @@ Textos em `codigo/historias.js`: 54 das 100 peças de vestir e empunhar contam h
 - **A Santa do Sal:** a vila prometeu um rosto à estátua quando os de baixo subissem. Ninguém subiu. Quem olha muito para ela empresta o próprio rosto, e ela faz um reflexo de sal com a arma do jogador. Deixa a Mão ou o Véu da Santa.
 - Os dois são **opcionais**: dá para passar sem lutar.
 - **Beatas** acendiam vela por quem estava embaixo; a reza delas ainda protege quem está perto. **Canário:** o que levavam à mina para saber quando o ar acabava.
+
+## O Canil e as Cavalariças do Rei (36ª rodada)
+- **A Caçada do Alvorecer:** o rei marcou uma caçada e nunca desceu. Mandou não alimentar os cães, para correrem melhor; é o nono dia há cem anos. Ninguém sabe que bicho iam caçar: só trouxeram os devedores (carta `c_cacada`). Não explicar mais que isso.
+- **O homem de capuz** (Amaro saindo da cidade) passou a pé pela cavalariça naquela noite, encostou a testa na égua ALVORADA e desceu para a praia. O moço da palha reconheceu a bota (`c_moco`). O Montador também viu e não disse nada: não se fala na presença do rei (`elmomonta`).
+- **O Montador** espera o som da trompa. Alvorada morreu na baia, com o cocho cheio: ele está em outro cavalo. Acha que o jogador é o rei por um instante e depois decide que o jogador é a caça. Os cães fogem do pátio quando ele sai.
+- **A estátua:** serraram o cavaleiro com cuidado e puseram areia embaixo da cabeça. Vergonha, não raiva.
+- **O Escudeiro** arrancou a porta do canil para usar de escudo e foi servir no Paço, com a chave no bolso. **O Tratador** costurava no casaco o nome de cada cão que morria e dormia do lado da jaula. **A Matilha:** a velha tem a focinheira limada e podia comer quando quisesse; esperou a ordem.
+- A Matilha dá a chave da cavalariça; a trompa fica ao lado do trono, na tribuna. O Montador é opcional, a área inteira também.
+

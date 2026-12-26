@@ -16,5 +16,12 @@ Números de fãs e de lojas, só por resultados de busca; ordem de grandeza. "?"
 
 **Onde estamos fracos, em ordem:** magias, escudos, luvas e botas, montantes e estoques.
 
-## Proposta (AINDA NÃO aprovada pelo dono)
+## Entrou na 36ª rodada (leva 2)
+O dono confirmou que quer mais equipamento e mais coisas de usar.
+- **Armas:** Lança do alvorecer, Espada de montaria (abre ferida). **Escudo:** Porta do canil. **Armadura:** Elmo de balde, Casacão do tratador, Elmo sem boca, Esporas do Montador. **Pescoço:** Apito do tratador (cães só atacam depois de feridos), Focinheira de ouro (todo golpe abre mais a ferida). **Feitiço:** Os que voltaram (três cães de luz).
+- **De usar, 8 novos:** Atadura de vela, Água de chuva, Vinagre de bordo (uma cura para cada mal), Panela de fogo e Punhado de cal (de arremesso), Raiz de gengibre, Pedra de amolar, Fel de moreia.
+- **Males** (`codigo/males.js`): Sangrando, Cego e Salgado, além do veneno. Regra: enche uma barra, avisa, tem UMA cura que se carrega, nunca mata sozinho nem tira o controle.
+- Totais agora: 49 armas, 6 escudos, 40 peças de armadura, 7 feitiços.
+
+## Proposta (o dono quer crescer; fazer junto com as levas)
 Crescer junto com as levas de inimigos, porque peça nova sai de inimigo, chefe ou loja (nunca de graça): armas 47 → 80, escudos 5 → 14, armaduras 36 → 64 peças (12 conjuntos), anéis e colares 16 → 28, magias 6 → 20. Cada peça com forma e ideia próprias.
