@@ -103,8 +103,10 @@ OUTRO = dict(dorB='Hit_B', caiB='Death_B')
 UE = dict(bacia='pelvis', lombar='spine_01', peito='spine_03', cabeca='head', oE='upperarm_l', cE='lowerarm_l', mE='hand_l', oD='upperarm_r', cD='lowerarm_r', mD='hand_r', qE='thigh_l', jE='calf_l', tE='foot_l', pE='ball_l', qD='thigh_r', jD='calf_r', tD='foot_r', pD='ball_r')
 # golpes de corpo inteiro: arquivos emendados + quadros (a 60 por segundo) em que termina de carregar, em que a arma chega na frente e em que ela para; o 4º número corta o fim
 M2G = dict(espA=(['sword-regular-a', 'sword-regular-a-rec'], 11, 16, 20, 0), espB=(['sword-regular-b', 'sword-regular-b-rec'], 11, 16, 20, 0), espC=(['sword-regular-c'], 35, 39, 45, 0), esp=(['sword-attack'], 26, 32, 38, 60), varre2=(['two-handed-horizontal-swing'], 22, 35, 42, 0), lenha2=(['chop-wood'], 1, 17, 23, 0), marra2=(['two-handed-overhead-slam'], 29, 41, 48, 0), pica2=(['mining'], 47, 66, 70, 0), lanca2=(['spear-thrust'], 14, 27, 32, 60))
-M2C = dict(caiA='death-a', caiC='death-c', caiD='death-d')
-M2A = dict(zumbi='zombie-walk', zumbi2='zombie-walk-2', zumbi3='zombie-walk-3', grande='walk-large')
+M2C = dict(caiA='death-a', caiC='death-c', caiD='death-d', u_ergue='laytoidle')
+M2A = dict(zumbi='zombie-walk', zumbi2='zombie-walk-2', zumbi3='zombie-walk-3', grande='walk-large', c_haste='polearm-run', c_ombro='run-anime')
+# laços do corpo inteiro, no lugar: sem fôlego, ferido, tonto, invocando
+M2L = dict(l_ferido='idle-hurt', l_tonto='dizzy', l_magia='spell-simple-idle', l_curva='zombie-idle')
 def nome1(f): b = open(f, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; return json.loads(b[20:20 + n])['animations'][0]['name']
 class Mesh2:
     def __init__(s, pasta): s.A = pasta; s.r = s.le('rest-pose'); r = s.r; s.ix = {k: r['nome'].index(v) for k, v in UE.items()}; s.base = {k: r['R'][0, i] for k, i in s.ix.items()}; P = r['P'][0]; s.per = np.linalg.norm(P[s.ix['qE']] - P[s.ix['jE']]) + np.linalg.norm(P[s.ix['jE']] - P[s.ix['tE']]); s.alt = P[s.ix['bacia']] / s.per; s.pe0 = s.q(r)[0, 45]
@@ -144,5 +146,6 @@ if __name__ == '__main__':
     m2 = Mesh2(U)
     for k, f in M2A.items(): q, L, t = m2.anda(f); poe(k, q, L=round(L, 3), t=round(t, 3)); print(k, round(L, 2), round(t, 2), 'chão', q[:, 47].mean().round(2), q[:, 48].mean().round(2))
     for k, (f, a, b, c, fim) in M2G.items(): q = m2.golpe(f); q = q[:fim or None]; q = np.concatenate([q[56:], q[:56]]) if k == 'pica2' else q; print(k, len(q) / 60, 'arma no alvo', q[b, 49:52].round(2), 'raiz', q[:, 0:3].min(0).round(2), q[:, 0:3].max(0).round(2)); poe(k, q[::2], f=30, m=[round(x / 60, 3) for x in (a, b, c)])
+    for k, f in M2L.items(): q = m2.golpe([f]); print(k, len(q) / 60); poe(k, q[:-1:4], f=15)
     for k, f in M2C.items(): q = m2.golpe([f]); print(k, len(q) / 60); poe(k, q[::3], f=20)
     np.concatenate(D).tofile(S + '.bin'); json.dump(J, open(S + '.json', 'w'), separators=(',', ':')); print(n0, 'quadros')
