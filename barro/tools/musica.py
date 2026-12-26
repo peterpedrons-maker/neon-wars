@@ -177,3 +177,22 @@ for r_ in range(3):
         if i == 0: s.note(5, b, 6, n('C4'), 84)
 for o in (32, 64): s.seq(3, o, [('C4', 2), ('G3', 1), ('Ab3', 1), ('C4', 3), ('Bb3', 1), ('Ab3', 2), ('F3', 2), ('G3', 4), ('Ab3', 2), ('C4', 2), ('Eb4', 3), ('Db4', 1), ('F4', 2), ('Db4', 2), ('D4', 2), ('B3', 2)], 84)
 s.seq(7, 64, [('G5', 3), ('Ab5', 1), ('G5', 2), ('Eb5', 2), ('F5', 3), ('Ab5', 1), ('G5', 4), ('C6', 3), ('Bb5', 1), ('Bb5', 2), ('G5', 2), ('Ab5', 3), ('F5', 1), ('G5', 4)], 72); fim('m_capataz', s, 96, -19, 2.8, .26, 7500, tail=4.)
+# Matias: perseguição. Pizzicato e violoncelo correndo sem parar, tambor de mão, um violino que sempre recomeça a mesma frase (mi frígio, 7 tempos: a conta nunca fecha)
+s = Score(138, 17); s.inst(0, 45, vol=98, pan=46); s.inst(1, 42, vol=88, pan=78); s.inst(2, 40, vol=84, pan=56); s.inst(3, 47, vol=90); s.inst(4, 44, vol=60, pan=30); s.inst(5, 32, vol=92, pan=64)
+B7 = ['E2', 'E2', 'F2', 'E2', 'C2', 'D2', 'E2', 'B1']
+for i, k in enumerate(B7 * 2):
+    b = i * 7; q = n(k); s.note(5, b, 1.4, q, 84); s.note(5, b + 3, .9, q + 7, 66); s.note(5, b + 5, .9, q + 12, 70); s.note(3, b, 1.5, q, 78); s.note(3, b + 4, .8, q, 50); s.note(3, b + 5.5, .8, q, 60)
+    [s.note(0, b + j * .5, .4, q + 12 + (0, 7, 12, 7, 13, 12, 7, 0, 7, 12, 15, 12, 7, 5)[j], 74 if j in (0, 6, 10) else 52, jit=.008, vj=6) for j in range(14)]
+    if i > 3: [s.note(1, b + t, d, q + 12 + o, 70, jit=.01, vj=5) for t, d, o in ((0, .9, 0), (1, .9, 1), (2, 1.8, 0), (4, .9, 3), (5, .9, 1), (6, .9, 0))]
+    if i % 4 == 3: s.note(4, b, 6.6, q + 24, 52); s.note(4, b, 6.6, q + 25, 46)
+for a in (28, 56, 84): s.seq(2, a, [('E5', 1.5), ('F5', .5), ('E5', 1), ('C5', 1), ('D5', 1), ('B4', 2), ('E5', 1.5), ('F5', .5), ('G5', 1), ('F5', 1), ('E5', 1), ('D5', 2), ('C5', 1), ('B4', 1), ('C5', 2), ('A4', 3), ('B4', 5), (None, 2)], 74)
+fim('m_matias', s, 112, -19.5, 2., .24, 7600, tail=4.)
+# A Santa: capela. Coro e órgão numa ladainha lenta, sinos, e o bombo entrando por baixo como quem sobe a escada (dó menor harmônico)
+s = Score(84, 23); s.inst(0, 19, vol=72); s.inst(1, 52, vol=96, pan=54); s.inst(2, 14, vol=70, pan=78); s.inst(3, 47, vol=100); s.inst(4, 48, vol=78, pan=40); s.inst(5, 43, vol=88, pan=70); s.inst(6, 53, vol=70, pan=74)
+CS = [('C2', 'G3', 'C4', 'Eb4'), ('Ab1', 'Ab3', 'C4', 'Eb4'), ('F2', 'Ab3', 'C4', 'F4'), ('G1', 'G3', 'B3', 'F4'), ('C2', 'G3', 'C4', 'Eb4'), ('Db2', 'Ab3', 'Db4', 'F4'), ('G1', 'G3', 'B3', 'D4'), ('C2', 'G3', 'C4', 'G4')]
+for i, c in enumerate(CS * 2):
+    b = i * 6; acorde(s, 0, b, 6, c[1:], 48); acorde(s, 1, b, 5.8, c[1:], 64 + 8 * (i > 7)); s.note(5, b, 5.8, n(c[0]), 74); s.note(0, b, 6, n(c[0]), 56)
+    for t, v in ((0, 92), (1.5, 48), (3, 74), (4.5, 48), (5.25, 58)): s.note(3, b + t, 1.2, n(c[0]), v if i > 1 else v - 26, vj=5)
+    if i % 2 == 0: s.note(2, b, 5, n(c[1]) + 12, 60)
+    if i > 7: [s.note(4, b + j * .5, .42, n(c[1 + (j % 3)]) + 12 * (j % 4 == 3), 66 if j % 3 == 0 else 50, jit=.01, vj=5) for j in range(12)]
+s.seq(6, 24, [('G5', 2), ('Ab5', 1), ('G5', 3), ('F5', 2), ('Eb5', 1), ('F5', 3), ('D5', 2), ('Eb5', 1), ('D5', 3), ('C5', 6)], 66); s.seq(6, 72, [('C6', 2), ('B5', 1), ('C6', 3), ('Ab5', 2), ('G5', 1), ('F5', 3), ('G5', 2), ('F5', 1), ('D5', 3), ('C5', 6)], 72); fim('m_santa', s, 96, -19.5, 4., .34, 6800, tail=5.)

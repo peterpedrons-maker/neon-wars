@@ -39,7 +39,7 @@ export const MOV = {
 };
 // ------------------------------------------------------------------ a sequência de cada arma: [movimento, força do golpe]
 export const SEQ = {
-  punhal: ['espeta', 'talho', 'espetaE'], faca: ['talho', 'talhoV', 'espeta'], presa: ['apunhala', 'espetaE'], estilete: ['espeta', 'espetaE', 'apunhala'], leque: ['talhoV', 'talho', 'risco'], pluma: ['risco', 'talho', 'espeta'],
+  punhal: ['espeta', 'talho', 'espetaE'], faca: ['talho', 'talhoV', 'espeta'], amarras: ['talhoV', 'talho', 'apunhala'], maosanta: ['macaV', 'maca', 'malho'], presa: ['apunhala', 'espetaE'], estilete: ['espeta', 'espetaE', 'apunhala'], leque: ['talhoV', 'talho', 'risco'], pluma: ['risco', 'talho', 'espeta'],
   cutelo: ['picada', 'tomba'], sabre: ['direita', 'volta', 'tomba'], espguarda: ['tomba', 'volta', 'estoca'], vazante: ['ergue', 'direita', 'racha'], tesoura: ['tomba', 'tombaV', 'estoca'], sabrecap: ['estoca', 'volta', 'direita', 'racha'],
   espada: ['estoca', 'baixa', 'alta'], florete: ['estoca', 'dentro', 'longa'], agulha: ['costura', 'dentro', 'longa'],
   machadinha: ['tomba', 'volta', 'racha'], algoz: ['racha', 'direita'], dobre: ['ceifa', 'abate'],

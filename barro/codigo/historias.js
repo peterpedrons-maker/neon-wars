@@ -58,6 +58,10 @@ export const HIST = {
   // o caminho de baixo
   marrao: ['Era de fincar estaca, e precisava de três homens: dois na corda e um no ritmo. O Moleiro ficou sozinho e fez o trabalho dos três.'],
   picagrande: ['Ainda tem cristal preso no ferro. No cabo há riscos de dez em dez, a conta do dia. Perto da ponta eles se encostam e já não contam nada. ~', li('c_cota'), 'O rei nunca escreveu de quanto era a cota.'],
+  amarras: ['Afiada só no meio, onde corta cabo molhado. No punho alguém amarrou um nó de quem tem que ser encontrado: ponta para dentro, laço para fora. ~', li('c_escaler'), 'Cabia a ele soltar o escaler e ser o último a subir. Foi o primeiro, e remou de costas para os outros a noite toda.'],
+  cordao: ['Um palmo da corda que prendia o escaler ao navio. Está cortada, não arrebentada, e o corte é limpo. ~', li('amarras'), 'O fio da faca dele encaixa no corte. Os outros cinco viram, e ninguém contou nada no escrito do banco.'],
+  maosanta: ['A mão que ela erguia para abençoar. Os dedos têm marca de cinzel pequeno, de quem trabalhou com pena de machucar. ~', li('c_santa'), 'A palma tem as linhas da mão de alguém da vila. Copiaram a de quem esperou mais tempo.'],
+  veusal: ['Pesa menos do que parece. De dentro se veem as pessoas inteiras, menos o rosto. ~', () => h().dita > 1, 'Num dedo do véu, riscado baixinho por criança: a santa não tem cara porque também está procurando.'],
   gaiola: ['Quem a usa não consegue ver o escuro, nem a cara de ninguém. A portinhola só fecha por fora: alguém da vila fechou para ele, a pedido, e subiu a escada sem perguntar por quê.'],
   capvela: ['Cada turno acendia a vela no toco do turno que saía. O último turno não foi rendido, e a vela também não apagou. ~', () => h().dita > 1, 'Por dentro, em letra torta de criança: papai da Benedita. Ela escreveu em todos os capacetes do turno, para ele nunca pegar o errado.'],
   carapaca: ['Um pedaço da casa dela, com uma alça de corda. Por dentro há riscos, cada um um pouco mais alto que o outro: ela media os filhotes na parede, como se faz em qualquer casa.'],
