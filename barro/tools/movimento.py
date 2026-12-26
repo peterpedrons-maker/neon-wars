@@ -1,7 +1,7 @@
 # Movimento de gente de verdade: lê capturas (BVH da CMU) e os golpes da KayKit (GLB) e passa tudo para os 19 ossos do jogo.
-#   /usr/bin/python3 -I movimento.py <pasta dos .bvh> <personagem .glb> <saída>      -> dados/mov.bin (Int16) e o índice em dados/mov.json
+#   /usr/bin/python3 -I movimento.py <pasta dos .bvh> <personagem .glb> <saída> <pasta dos .glb do mesh2motion, já abertos por descompacta.cjs>   -> dados/mov.bin (Int16) e dados/mov.json
 # Cada quadro tem 52 números: os 45 da pose (gente.js) + [ponta do pé E, pé D (inclinação, graus), giro do pé E, D] + direção da arma no corpo todo (3).
-# Fontes: mocap.cs.cmu.edu (uso livre) e KayKit Adventurers, de Kay Lousberg (CC0). Ver CREDITOS.
+# Fontes: mocap.cs.cmu.edu (uso livre) KayKit Adventurers, de Kay Lousberg (CC0), e mesh2motion, de Scott Petrovic (CC0): quase todos os golpes, quedas e andares de morto-vivo. Ver CREDITOS.
 import sys, json, struct, re
 import numpy as np
 G = np.pi / 180
@@ -96,10 +96,28 @@ def ciclo(f, n=32, tras=0):
 def parado(f, t0, seg, fps=10):
     """gente esperando: pedaço longo que se emenda, só o que muda em relação à média"""
     m = bvh(f); ix = {k: m['nome'].index(v) for k, v in CMU.items()}; P, R, F = m['P'], m['R'], m['fps']; per = np.linalg.norm(P[0, ix['qE']] - P[0, ix['jE']]) + np.linalg.norm(P[0, ix['jE']] - P[0, ix['tE']]); a, L = int(t0 * F), int(seg * F); a = min(a, max(0, len(P) - L - 1)); L = min(L, len(P) - 1 - a); f = P[a:a + L, ix['pE']] - P[a:a + L, ix['tE']] + P[a:a + L, ix['pD']] - P[a:a + L, ix['tD']]; g = np.full(len(P), np.arctan2(f[:, 0].mean(), f[:, 2].mean())); q = quadros(P, R, ix, per, g)[a:a + L + 1]; w = int(F * .8); x = np.linspace(0, 1, w)[:, None]; x = x * x * (3 - 2 * x); c = q[:-w].copy(); c[:w] = q[-w:] * (1 - x) + c[:w] * x; n = int(len(c) / F * fps); t = np.linspace(0, len(c), n, endpoint=False); o = np.stack([np.interp(t, np.arange(len(c)), c[:, i]) for i in range(52)], -1); return o
-ANDA = dict(normal='16_31', forte='137_42', macho='91_33', triste='91_13', arrasta='91_25', curvado='142_05', manco='142_12', morto='104_41', bebado='137_16', pesado='17_05', dama='137_24', marcha='138_01', corre='35_17', investe='127_03', atras='136_25')
+ANDA = dict(normal='16_31', forte='137_42', macho='91_33', curvado='142_05', manco='142_12', bebado='137_16', pesado='17_05', dama='137_24', corre='35_17', investe='127_03', atras='136_25')
 ESPERA = dict(e_forte='137_41', e_velho='137_32', e_bebado='137_15', e_dama='137_23', e_normal='137_28')
-GOLPE = dict(desce1='1H_Melee_Attack_Chop', diag1='1H_Melee_Attack_Slice_Diagonal', corta1='1H_Melee_Attack_Slice_Horizontal', fura1='1H_Melee_Attack_Stab', desce2='2H_Melee_Attack_Chop', corta2='2H_Melee_Attack_Slice', gira2='2H_Melee_Attack_Spin', fura2='2H_Melee_Attack_Stab')
-OUTRO = dict(dorA='Hit_A', dorB='Hit_B', cai='Death_A', caiB='Death_B')
+GOLPE = dict(fura1='1H_Melee_Attack_Stab')
+OUTRO = dict(dorB='Hit_B', caiB='Death_B')
+UE = dict(bacia='pelvis', lombar='spine_01', peito='spine_03', cabeca='head', oE='upperarm_l', cE='lowerarm_l', mE='hand_l', oD='upperarm_r', cD='lowerarm_r', mD='hand_r', qE='thigh_l', jE='calf_l', tE='foot_l', pE='ball_l', qD='thigh_r', jD='calf_r', tD='foot_r', pD='ball_r')
+# golpes de corpo inteiro: arquivos emendados + quadros (a 60 por segundo) em que termina de carregar, em que a arma chega na frente e em que ela para; o 4º número corta o fim
+M2G = dict(espA=(['sword-regular-a', 'sword-regular-a-rec'], 11, 16, 20, 0), espB=(['sword-regular-b', 'sword-regular-b-rec'], 11, 16, 20, 0), espC=(['sword-regular-c'], 35, 39, 45, 0), esp=(['sword-attack'], 26, 32, 38, 60), varre2=(['two-handed-horizontal-swing'], 22, 35, 42, 0), lenha2=(['chop-wood'], 1, 17, 23, 0), marra2=(['two-handed-overhead-slam'], 29, 41, 48, 0), pica2=(['mining'], 47, 66, 70, 0), lanca2=(['spear-thrust'], 14, 27, 32, 60))
+M2C = dict(caiA='death-a', caiC='death-c', caiD='death-d')
+M2A = dict(zumbi='zombie-walk', zumbi2='zombie-walk-2', zumbi3='zombie-walk-3', grande='walk-large')
+def nome1(f): b = open(f, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; return json.loads(b[20:20 + n])['animations'][0]['name']
+class Mesh2:
+    def __init__(s, pasta): s.A = pasta; s.r = s.le('rest-pose'); r = s.r; s.ix = {k: r['nome'].index(v) for k, v in UE.items()}; s.base = {k: r['R'][0, i] for k, i in s.ix.items()}; P = r['P'][0]; s.per = np.linalg.norm(P[s.ix['qE']] - P[s.ix['jE']]) + np.linalg.norm(P[s.ix['jE']] - P[s.ix['tE']]); s.alt = P[s.ix['bacia']] / s.per; s.pe0 = s.q(r)[0, 45]
+    def le(s, k): f = f'{s.A}/{k}.glb'; return glb(f)(nome1(f))
+    def q(s, m): # a arma sai do punho fechado: do mindinho para o indicador, um pouco para a frente
+        P, n = m['P'], m['nome']; un = lambda v: v / np.linalg.norm(v, axis=-1, keepdims=True); g = un(P[:, n.index('index_01_r')] - P[:, n.index('pinky_01_r')]); f = un(P[:, n.index('middle_01_r')] - P[:, n.index('hand_r')]); ix = {k: n.index(v) for k, v in UE.items()}; return quadros(P, m['R'], ix, s.per, np.zeros(len(P)), un(g + .25 * f), s.base)
+    def golpe(s, k): q = np.concatenate([s.q(s.le(a))[i > 0:] for i, a in enumerate(k)]); q[:, 0:3] -= s.alt; q[:, 45:47] -= s.pe0; return q
+    def anda(s, k, n=32): # anda sem sair do lugar: o pé apoiado corre para trás; a velocidade dele diz o tamanho da passada
+        m = s.le(k); q = s.q(m); P = m['P'][:-1]; q = q[:-1]; N_ = len(q); ch = []; vs = []
+        for e, t in (('tE', 'pE'), ('tD', 'pD')): z = P[:, s.ix[t], 2]; y = P[:, s.ix[t], 1]; v = (np.roll(z, -1) - np.roll(z, 1)) * 30; c = (y < y.min() + .05 * s.per) & (v < 0); ch.append(c); vs.append(v[c])
+        v = -np.median(np.concatenate(vs)); L = v * N_ / 60 / s.per; pt = np.minimum(P[:, s.ix['pE'], 1], P[:, s.ix['pD'], 1]); q[:, 49] = np.maximum(0, pt - np.percentile(pt, 20) - .02) / s.per; q[:, 47] = ch[0]; q[:, 48] = ch[1]; t = np.linspace(0, N_, n, endpoint=False); C = np.concatenate([q, q[:1]]); o = np.stack([np.interp(t, np.arange(N_ + 1), C[:, i]) for i in range(52)], -1); o[:, 47:49] = o[:, 47:49] > .5
+        for i in (45, 46): o[:, i] -= np.median(o[o[:, i + 2] > 0, i])
+        o[:, 0] -= o[:, 0].mean(); o[:, 2] -= o[:, 2].mean(); return o, float(L), N_ / 60
 def marca(m, h, q, nome): # quando o corpo termina de carregar, quando a arma chega na frente e quando ela para
     pt = m['P'][:, h] + m['R'][:, h] @ np.array([0, .9, 0]); v = np.linalg.norm(np.gradient(pt, axis=0), axis=-1); a = q[:, 49:52]; n = len(v); i0 = int(n * .22); pk = i0 + int(v[i0:].argmax()); w = pk
     while w > 0 and v[w] > .16 * v[pk]: w -= 1
@@ -109,14 +127,22 @@ def marca(m, h, q, nome): # quando o corpo termina de carregar, quando a arma ch
     else: c = f
     return [round(x / 60, 3) for x in (w, max(c, w + 3), max(f, c + 1))]
 if __name__ == '__main__':
-    B, K, S = sys.argv[1:4]; D, J, n0 = [], {}, 0
+    B, K, S, U = sys.argv[1:5]; D, J, n0 = [], {}, 0
     def poe(nome, q, **o):
         global n0
-        q = q.copy(); q[:, 3:15] = np.unwrap(q[:, 3:15] * G, axis=0) / G; q[:, 45:47] = np.clip(q[:, 45:47], -89, 89); E = np.full(52, 9000.); E[3:15] = 50; E[39:47] = 50; E[47:49] = 1; J[nome] = dict(i=n0, n=len(q), **o); n0 += len(q); D.append(np.round(q * E).clip(-32767, 32767).astype('<i2'))
+        q = q.copy(); q[:, 3:15] = np.unwrap(q[:, 3:15] * G, axis=0) / G
+        for i in range(1, len(q) - 1): # quadro estragado na fonte: destoa dos dois vizinhos, que combinam entre si
+            viz = np.abs(q[i + 1, 3:15] - q[i - 1, 3:15]).max(); fora = np.abs(q[i, 3:15] - (q[i + 1, 3:15] + q[i - 1, 3:15]) / 2).max()
+            if fora > 15 and fora > 2.5 * viz: print('quadro refeito', nome, i, round(float(fora)), round(float(viz))); q[i] = (q[i + 1] + q[i - 1]) / 2
+        q[:, 45:47] = np.clip(q[:, 45:47], -89, 89); E = np.full(52, 9000.); E[3:15] = 50; E[39:47] = 50; E[47:49] = 1; J[nome] = dict(i=n0, n=len(q), **o); n0 += len(q); D.append(np.round(q * E).clip(-32767, 32767).astype('<i2'))
     for k, f in ANDA.items(): q, L, t, e = ciclo(f'{B}/{f}.bvh', tras=k == 'atras'); poe(k, q, L=round(L, 3), t=round(t, 3)); print(k, round(L, 2), round(t, 2), 'chão', q[:, 47].mean().round(2), q[:, 48].mean().round(2))
     for k, f in ESPERA.items():
         q = parado(f'{B}/{f}.bvh', 1.5, 9); q[:, 0:3] -= q[:, 0:3].mean(0); poe(k, q, f=10); print(k, len(q), 'balanço', np.ptp(q[:, 0]).round(2), q[:, 3:15].std(0).round(1))
     kk = glb(K); t = kk('T-Pose'); ix = {k: t['nome'].index(v) for k, v in KAY.items()}; h = t['nome'].index('handslot.r'); base = {k: t['R'][0, ix[k]] for k in ix}; per = np.linalg.norm(t['P'][0, ix['qE']] - t['P'][0, ix['tE']]); alt = t['P'][0, ix['bacia']] / per; pe0 = quadros(t['P'], t['R'], ix, per, np.zeros(1))[0, 45]
     for k, a in {**GOLPE, **OUTRO}.items():
         m = kk(a); q = quadros(m['P'], m['R'], ix, per, np.zeros(len(m['P'])), m['R'][:, h] @ np.array([0, 1, 0]), base); q[:, 0:3] -= alt; q[:, 45:47] -= pe0; o = dict(m=marca(m, h, q, k)) if k in GOLPE else {}; print(k, len(q) / 60, o, 'raiz', q[:, 0:3].min(0).round(2), q[:, 0:3].max(0).round(2), 'arma no alvo', q[int(o['m'][1] * 60), 49:52].round(2) if o else ''); poe(k, q[::2], f=30, **o)
+    m2 = Mesh2(U)
+    for k, f in M2A.items(): q, L, t = m2.anda(f); poe(k, q, L=round(L, 3), t=round(t, 3)); print(k, round(L, 2), round(t, 2), 'chão', q[:, 47].mean().round(2), q[:, 48].mean().round(2))
+    for k, (f, a, b, c, fim) in M2G.items(): q = m2.golpe(f); q = q[:fim or None]; q = np.concatenate([q[56:], q[:56]]) if k == 'pica2' else q; print(k, len(q) / 60, 'arma no alvo', q[b, 49:52].round(2), 'raiz', q[:, 0:3].min(0).round(2), q[:, 0:3].max(0).round(2)); poe(k, q[::2], f=30, m=[round(x / 60, 3) for x in (a, b, c)])
+    for k, f in M2C.items(): q = m2.golpe([f]); print(k, len(q) / 60); poe(k, q[::3], f=20)
     np.concatenate(D).tofile(S + '.bin'); json.dump(J, open(S + '.json', 'w'), separators=(',', ':')); print(n0, 'quadros')
