@@ -45,7 +45,7 @@ A primeira proposta (30 comuns e 18 chefes) o dono achou pouca. Regra: corpo, si
 | Gargantas | **Cão do naufrágio** (em dupla, um distrai e o outro morde por trás); **Centopeia de pedra** (anda nas paredes e no teto, só a barriga é mole); **Sanguessuga** (gruda e bebe vida até ser sacudida) | **Matias, o que correu** (foge, arma emboscada, volta) |
 | Jardim Cego | **Mariposa de pavio** (atraída por fogo e magia); **Lesma-mãe** (o rastro queima) | |
 | Mina e Vila | **Mula de sal** (dispara em linha arrastando o carrinho); **Canário** (gaiola que grita e chama todos); **Beata** (reza e protege os outros, matar primeiro) | **A Santa do Sal** (ataca com o rosto de quem a olha) |
-| Átrio, Guarda, Rodas | **Arca viva** (baú que morde); **Escudeiro da porta** (abre só para bater); **Carregador** (gigante lento, joga sacos de sal) | |
+| Átrio, Guarda, Rodas | **Arca viva** (baú que morde); **Escudeiro da porta** (abre só para bater); **Carregador** (homem enorme com três sacos nas costas, joga um por um) | |
 | Cidade Baixa | **Rato de maré** (bando, foge do fogo); **Acendedor** (incendeia o chão); **Lavadeira** (pano molhado na vista); **Marionete** (pendurada em cordas; cortar as cordas) | **O Bibliotecário** (páginas e silêncio, sem magia) |
 | Bairro Afundado | **Polvo de parede** (da cor da pedra); **Afogada dos cabelos** (o cabelo prende debaixo d'água) | |
 | Jardim de Sal | **Leão de folhas** (arbusto podado que acorda); **Cisne de sal** (bonito até abrir as asas) | |
@@ -57,7 +57,7 @@ A primeira proposta (30 comuns e 18 chefes) o dono achou pouca. Regra: corpo, si
 ### Seis áreas novas: 18 comuns e 8 chefes
 | Área | Como se chega | Comuns | Chefes |
 |---|---|---|---|
-| **Canil e Cavalariças do Rei** | porta fechada na Casa da Guarda | **Galgo do rei**, **Cavalo de guerra**, **Tratador** (comanda os cães) | **A Matilha** (vários cães, uma vida só) e **O Montador** (a cavalo; derrubado, luta a pé) |
+| **Canil e Cavalariças do Rei** | porta fechada na Casa da Guarda | **Galgo do rei**, **Cavalo de guerra**, **Tratador** (comanda os cães) | **A Matilha** (nove cães, uma vida só) e **O Montador** (a cavalo; derrubado, luta a pé) |
 | **Cemitério de Navios** | de bote, pelo Rio de Baixo | **Figura de proa** (estátua de madeira), **Gancheiro** (balança em cordas), **Caranguejo-canhão** | **Almirante Ferrugem** e **A Coisa do Rio** (batalha sobre o bote) |
 | **Lazareto** (hospital dos meio sal) | Cidade Baixa | **Enfaixado** (levanta da cama), **Costurados** (dois corpos, quatro braços), **Enfermeira** (cura e envenena) | **O Cirurgião** |
 | **Termas do Rei** (vapor quente) | por baixo do Paço | **Banhista** (enorme, escorrega), **Salamandra**, **Vulto** (só aparece no vapor) | **A Dama do Vapor** |
