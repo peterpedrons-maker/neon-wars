@@ -196,3 +196,35 @@ for i, c in enumerate(CS * 2):
     if i % 2 == 0: s.note(2, b, 5, n(c[1]) + 12, 60)
     if i > 7: [s.note(4, b + j * .5, .42, n(c[1 + (j % 3)]) + 12 * (j % 4 == 3), 66 if j % 3 == 0 else 50, jit=.01, vj=5) for j in range(12)]
 s.seq(6, 24, [('G5', 2), ('Ab5', 1), ('G5', 3), ('F5', 2), ('Eb5', 1), ('F5', 3), ('D5', 2), ('Eb5', 1), ('D5', 3), ('C5', 6)], 66); s.seq(6, 72, [('C6', 2), ('B5', 1), ('C6', 3), ('Ab5', 2), ('G5', 1), ('F5', 3), ('G5', 2), ('F5', 1), ('D5', 3), ('C5', 6)], 72); fim('m_santa', s, 96, -19.5, 4., .34, 6800, tail=5.)
+# ---------------- leva 2. Pátio da Caçada: uma trompa que chama e ninguém responde (ré menor, bem devagar)
+s = Score(54, 31); s.inst(0, 60, vol=74, pan=40); s.inst(1, 46, vol=70, pan=78); s.inst(2, 42, vol=78, pan=54); s.inst(3, 48, vol=52); s.inst(4, 47, vol=56); s.inst(5, 60, vol=40, pan=100)
+C9 = [('D2', 'A2', 'F3', 'D4'), ('D2', 'A2', 'E3', 'C4'), ('Bb1', 'F2', 'D3', 'Bb3'), ('A1', 'E2', 'C3', 'A3'), ('G1', 'D2', 'Bb2', 'G3'), ('D2', 'A2', 'F3', 'A3'), ('Bb1', 'F2', 'D3', 'F3'), ('A1', 'E2', 'C#3', 'G3')]
+for i, c in enumerate(C9 * 2):
+    b = i * 4; s.note(2, b, 3.9, n(c[0]) + 12, 54); acorde(s, 3, b, 4.1, c[1:], 34 + 8 * (i > 7)); [s.note(1, b + t, 2, n(x) + 12, 44, jit=.03, vj=6) for t, x in ((1, c[1]), (1.5, c[2]), (2, c[3]))]
+    if i % 4 == 0: s.note(4, b, 3, n('D2'), 46)
+CH_ = [('D4', 1), ('A4', 3), (None, 4), ('D4', .5), ('F4', .5), ('A4', 3), ('G4', 1), ('F4', 3), (None, 3), ('E4', 4)]; s.seq(0, 4, CH_, 58); s.seq(5, 10, [('D4', 1), ('A4', 3)], 34); s.seq(0, 36, CH_, 62); s.seq(5, 42, [('D4', 1), ('A4', 3)], 36); fim('m_canil', s, 64, -25, 6., .5, 4800)
+# A Matilha: corrida em 6. Graves que rosnam, tambor por todo lado, violinos que se respondem de um lado e do outro (si menor)
+s = Score(152, 37); s.inst(0, 43, vol=104, pan=60); s.inst(1, 42, vol=94, pan=46); s.inst(2, 40, vol=80, pan=16); s.inst(3, 40, vol=80, pan=112); s.inst(4, 116, vol=104); s.inst(5, 47, vol=96); s.inst(6, 44, vol=62); s.inst(7, 57, vol=82, pan=70)
+M8 = ['B1', 'B1', 'C2', 'B1', 'G1', 'A1', 'Bb1', 'F#1']
+for i, k in enumerate(M8 * 3):
+    b = i * 6; q = n(k); g = i // 8
+    [s.note(0, b + t, .7, q, v, vj=5) for t, v in ((0, 92), (1, 58), (1.5, 66), (3, 82), (4, 56), (5, 70))]; [s.note(1, b + j * .5, .42, q + 12 + (0, 0, 1, 0, 0, 3, 0, 0, 1, 0, 6, 1)[j], 78 if j % 6 == 0 else 54, jit=.008, vj=6) for j in range(12)]
+    [s.note(4, b + t, .5, 40 + o, v, vj=6) for t, o, v in ((0, 0, 100), (1.5, 5, 60), (2, 5, 66), (3, 0, 90), (4.5, 7, 62), (5, 7, 70), (5.5, 7, 76))]
+    if g: L_ = (0, 1, 0, -1, 0, 3); [s.note(2 if i % 2 else 3, b + j, .8, q + 36 + L_[j], 66, vj=5) for j in range(6)]; [s.note(3 if i % 2 else 2, b + j + .5, .4, q + 36 + L_[j], 52, vj=5) for j in range(6)]
+    if g == 2: s.note(7, b, 2.6, q + 24, 82); s.note(7, b + 3, 2.6, q + 25, 78); s.note(5, b, 1, q + 12, 84); s.note(5, b + 4.5, 1, q + 12, 70)
+    if i % 4 == 3: s.note(6, b, 5.7, q + 36, 58); s.note(6, b, 5.7, q + 42, 52)
+s.seq(7, 48, [('B3', 2), ('C4', 1), ('B3', 3), ('F#3', 3), ('G3', 3), ('E4', 2), ('D4', 1), ('C4', 3), ('B3', 6)], 74); fim('m_matilha', s, 144, -19, 1.8, .22, 7600, tail=3.5)
+# O Montador: a caçada de verdade. Trompas em chamada, cordas a galope, tímpano (ré menor, 6/8)
+s = Score(132, 41); s.inst(0, 60, vol=104, pan=44); s.inst(1, 61, vol=84, pan=80); s.inst(2, 48, vol=90, pan=36); s.inst(3, 43, vol=98, pan=66); s.inst(4, 47, vol=104); s.inst(5, 45, vol=78, pan=90); s.inst(6, 52, vol=70); s.inst(7, 60, vol=70, pan=96)
+G8 = [('D2', 'F3', 'A3', 'D4'), ('D2', 'F3', 'A3', 'D4'), ('Bb1', 'F3', 'Bb3', 'D4'), ('C2', 'E3', 'G3', 'C4'), ('D2', 'F3', 'A3', 'D4'), ('G1', 'D3', 'G3', 'Bb3'), ('Bb1', 'D3', 'F3', 'Bb3'), ('A1', 'E3', 'A3', 'C#4')]
+for i, c in enumerate(G8 * 4):
+    b = i * 3; q = n(c[0]); g = i // 8 # tempo = colcheia pontuada em grupos de três
+    [s.note(3, b + t, .4, q + (12 if t > 2 else 0), v, vj=5) for t, v in ((0, 90), (.5, 54), (1, 66), (1.5, 80), (2, 54), (2.5, 66))]; [s.note(2, b + t, .34, n(x), v, jit=.006, vj=5) for t, v in ((0, 80), (1, 52), (1.5, 72), (2.5, 56)) for x in c[1:]]
+    s.note(4, b, .9, q + 12, 88 if i % 2 == 0 else 66); s.note(4, b + 1.5, .5, q + 12, 58)
+    if i % 4 == 3: [s.note(4, b + 2 + j * .25, .24, q + 12, 60 + j * 9) for j in range(4)]
+    if g in (1, 3): acorde(s, 1, b, 2.7, c[1:], 66)
+    if g == 2: [s.note(5, b + j * .5, .4, n(c[1 + j % 3]) + 12, 62, vj=6) for j in range(6)]; acorde(s, 6, b, 2.9, c[1:], 62)
+T1 = [('D4', 1), ('D4', .5), ('A4', 1.5), ('A4', 1), ('F4', .5), ('D4', 1.5), ('D4', 1), ('F4', .5), ('Bb4', 1.5), ('G4', 1), ('E4', .5), ('C4', 1.5), ('D4', 1), ('F4', .5), ('A4', 1), ('D5', 2), ('Bb4', .5), ('G4', 1), ('F4', 1), ('D4', .5), ('F4', 1.5), ('E4', 1.5), ('A4', 1.5)]
+s.seq(0, 0, T1, 84); s.seq(0, 24, T1, 90); s.seq(7, 25.5, T1[:9], 56); s.seq(0, 72, T1, 94); s.seq(7, 73.5, T1[:9], 62); s.seq(0, 48, [('A4', 3), ('F4', 3), ('G4', 3), ('E4', 3), ('F4', 3), ('D4', 3), ('F4', 3), ('E4', 3)], 74); fim('m_caca', s, 96, -18.5, 2.4, .24, 7600, tail=4.)
+# a trompa de caça que o jogador toca (uma vez só, sem repetir)
+s = Score(60, 43); s.inst(0, 60, vol=110, pan=60); s.inst(1, 60, vol=60, pan=100); s.seq(0, 0, [('D3', .35), ('A3', 1.9)], 104); s.seq(0, 2.35, [('A3', .3), ('D4', 2.2)], 108); s.seq(1, 2.9, [('A3', .3), ('D4', 2.)], 50); fim('trompa', s, 6, -16, 4.5, .42, 5200, volta=False, tail=3.)
