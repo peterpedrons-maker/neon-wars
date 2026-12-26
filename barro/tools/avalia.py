@@ -5,14 +5,16 @@
 #   pose     pernas+tronco ou braços+tronco longe de qualquer pose gravada      joelho   dobra além do possível        malha   pele esticada ou amassada
 #   agacha   quadril baixo demais para quem está de pé                          apoio    corpo fora dos pés            pé      pé apoiado que escorrega
 #   arma     arma dentro do próprio corpo                                       mão      cabo de duas mãos com a mão esquerda solta perto dele
+#   tronco   corpo dobrado demais num golpe (a coluna passa de deitada para quem está de pé)      costas   bate de costas para o alvo       nada     a ação pedida não aconteceu
+#   pendura  parado, tonto ou cansado com uma perna no ar (nem o pé nem o joelho dela tocam o chão)
 #   braço    braço dentro do tronco ou da cabeça                                tranco   junta que pula de um quadro ao outro      foto    corpo parado no meio da ação
 import sys, json, os, glob, numpy as np
 from scipy.spatial import cKDTree
 A = [a for a in sys.argv[1:] if not a.startswith('--')]; P = A[0] if A and __name__ == '__main__' else os.environ.get('CORPUS', '.'); quais = A[1].split(',') if len(A) > 1 else None; TUDO = '--tudo' in sys.argv
 C = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'corpus.npz')); X = C['X'].astype(float); NC = C['N']; GP, GB = [0, 6, 7, 8, 9], [0, 2, 3, 4, 5]
 TP, TB = cKDTree(X[:, GP].reshape(len(X), -1)), cKDTree(X[:, GB].reshape(len(X), -1)); gr = lambda d, n: np.degrees(2 * np.arcsin(np.clip(d / np.sqrt(n) / 2, 0, 1))) # distância -> graus por parte do corpo
-LIM = dict(pose=(18, 31), joelho=(126, 145), malha=(.035, .09), agacha=(.62, .43), apoio=(.20, .45), pe=(.45, 1.4), arma=(.045, .14), mao=(.17, .30), braco=(.05, .13), tranco=(.14, .30), foto=(.28, .7))
-PESO = dict(pose=30, joelho=25, malha=22, agacha=20, apoio=16, pe=16, arma=30, mao=18, braco=16, tranco=22, foto=20); DEITA = ('morre', 'tonto', 'tonta', 'ergue'); CAIDO = DEITA + ('folga', 'atordoa', 'dor')
+LIM = dict(pose=(18, 31), joelho=(126, 145), malha=(.035, .09), agacha=(.62, .43), apoio=(.20, .45), pe=(.45, 1.4), arma=(.045, .14), mao=(.17, .30), braco=(.05, .13), tranco=(.14, .30), foto=(.28, .7), tronco=(56, 82), costas=(112, 150), pendura=(.16, .30))
+PESO = dict(pose=30, joelho=25, malha=22, agacha=20, apoio=16, pe=16, arma=30, mao=18, braco=16, tranco=22, foto=20, tronco=30, costas=16, pendura=32); DEITA = ('morre', 'tonto', 'tonta', 'ergue'); CAIDO = DEITA + ('folga', 'atordoa', 'dor')
 def seg(p, a, b): e = b - a; u = np.clip(((p - a) * e).sum(-1) / np.maximum(1e-9, (e * e).sum(-1)), 0, 1); return np.linalg.norm(p - a - e * u[..., None], axis=-1), u
 def mede(D):
     R = np.array(D['R']) * D['alt']; L = np.linalg.norm(R[13] - R[14]) + np.linalg.norm(R[14] - R[15]); co = np.array(D['corpo']); S = [(13, 14), (14, 15), (16, 17), (17, 18), (0, 2), (2, 4), (6, 7), (4, 4)]; raio = []
@@ -30,6 +32,13 @@ def mede(D):
         fx = lambda a, b, c: np.degrees(np.arccos(np.clip((un(J[:, b] - J[:, a]) * un(J[:, c] - J[:, b])).sum(-1), -1, 1))); jo = np.maximum(fx(13, 14, 15), fx(16, 17, 18))
         if not (D['saia'] == 2) and k not in DEITA: poe('joelho', jo)
         mi = [i for i in range(n) if 'ma' in Q[i]]; mv = np.array([max(Q[i]['ma'][0] * (0 if D['saia'] == 2 else 1), Q[i]['ma'][1] * .8) for i in mi]); q = int(mv.argmax()); M['malha'] = (float(max(0, mv[q] - base + .01)), mi[q])
+        an = np.array([[np.sin(q['a']), 0, np.cos(q['a'])] for q in Q]); la = np.array([[np.cos(q['a']), 0, -np.sin(q['a'])] for q in Q]); tr = un(J[:, 3] - J[:, 0]); omb = J[:, 6] - J[:, 10]; pf = un(np.stack([-omb[:, 2], 0 * omb[:, 0], omb[:, 0]], -1))
+        if k not in CAIDO: # dobrar para a frente é natural até certo ponto; de lado ou para trás, bem menos
+            inc = np.degrees(np.arccos(np.clip(tr[:, 1], -1, 1))); lt = np.degrees(np.arctan2(np.abs((tr * la).sum(1)), np.maximum(.05, tr[:, 1]))); poe('tronco', np.maximum(inc, lt * 1.45), dur=.12)
+            hs = [i for i, q in enumerate(Q) if q['h']]
+            if hs and k not in ('espera', 'anda', 'recua'): gi = np.degrees(np.arccos(np.clip((pf * an).sum(1), -1, 1))); i = max(hs, key=lambda i: gi[i]); M['costas'] = (float(gi[i]), i)
+        if k in ('espera', 'folga', 'atordoa', 'tonta') and not D['flutua']: poe('pendura', np.maximum(np.minimum(W[:, 15, 1] - R[15, 1], W[:, 14, 1] - .11 * L), np.minimum(W[:, 18, 1] - R[15, 1], W[:, 17, 1] - .11 * L)) / L - O[:, 1] / L, dur=.45)
+        if k in ('folga', 'atordoa', 'tonta'): poe('tronco', np.degrees(np.arccos(np.clip(tr[:, 1], -1, 1))) - 14, dur=.4)
         pes = np.minimum(W[:, 15, 1], W[:, 18, 1]) - O[:, 1]; quad = J[:, 0, 1] - np.maximum(0, pes - R[15, 1]); al = quad / R[0, 1]; ar = pes > R[15, 1] + .12 * L
         jo_ = np.minimum(W[:, 14, 1], W[:, 17, 1]) - O[:, 1] < .19 * L; jo_ = np.array([jo_[max(0, i - 12):i + 13].any() for i in range(n)]) # joelho no chão (ou a caminho dele): ajoelhado de propósito, o joelho também é apoio
         if k not in CAIDO and not D['flutua']: poe('agacha', np.where(jo_, -1, -al), dur=.16); M['agacha'] = (-M['agacha'][0], M['agacha'][1])
@@ -68,6 +77,7 @@ def mede(D):
         for c, v in M.items():
             a, z = LIM[c] if c != 'tranco' or k in ('espera', 'anda', 'recua', 'folga') else (.18, .38) # golpes de animador profissional, na velocidade do jogo, chegam a .25
             s = ((v[0] - a) / (z - a)); s = float(np.clip(s, 0, 1.3)); nota -= PESO[c] * s; mot += [(s, c, v)] if s > 0 else []
+        if ac.get('nao'): nota = 0; mot.append((9, 'nada', (1, 0)))
         mot.sort(key=lambda x: -x[0]); rep = nota < 70 or any(s >= .8 for s, *_ in mot); sai.append(dict(tipo=D['tipo'], k=k, q=ac['q'], nota=max(0, round(nota)), rep=rep, mot=[(c, round(v[0], 3), round(v[1] / 60, 2), *(v[2:])) for s, c, v in mot]))
     return sai
 OSSO = 'bacia lombar peito pescoço cabeça ombroE braçoE cotoveloE mãoE ombroD braçoD cotoveloD mãoD quadrilE joelhoE péE quadrilD joelhoD péD'.split()
@@ -90,5 +100,5 @@ if __name__ == '__main__':
     R = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'avalia_ref.json'); at = dict(acoes=len(T), rep=len(rp), media=round(float(np.mean([x['nota'] for x in T])), 1), pior=min(x['nota'] for x in T))
     if '--guarda' in sys.argv: json.dump(at, open(R, 'w')); print('referência gravada', at)
     elif not quais and os.path.exists(R):
-        r = json.load(open(R)); erro = [t for t, e in ((f"faltam ações: {at['acoes']} de {r['acoes']}", at['acoes'] < r['acoes']), (f"reprovadas {at['rep']}, eram {r['rep']} de {r['acoes']}", at['rep'] > r['rep'] * at['acoes'] / r['acoes'] + 6), (f"média {at['media']}, era {r['media']}", at['media'] < r['media'] - 1.2), (f"ação com nota {at['pior']} (mínimo 35)", at['pior'] < 35)) if e]
+        r = json.load(open(R)); erro = [t for t, e in ((f"faltam ações: {at['acoes']} de {r['acoes']}", at['acoes'] < r['acoes']), (f"reprovadas {at['rep']}, eram {r['rep']} de {r['acoes']}", at['rep'] > r['rep'] * at['acoes'] / r['acoes'] + 2), (f"média {at['media']}, era {r['media']}", at['media'] < r['media'] - 1.2), (f"ação com nota {at['pior']} (mínimo 35)", at['pior'] < 35)) if e]
         print('NÃO PUBLICAR: ' + '; '.join(erro) if erro else 'APROVADO'); sys.exit(1 if erro else 0)

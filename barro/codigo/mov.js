@@ -14,7 +14,7 @@ const MED = {}; export const media = n => { let m = MED[n]; if (m) return m; con
 export const TIPO = new WeakMap(); export const marca = (p, k, b) => { if (p) TIPO.set(p, { k, b }); };
 // qual golpe gravado cada um usa: a lista é a ordem dos cortes de uma mesma sequência. 'du' = quem luta com as duas mãos no cabo
 const CLI = { corta: ['espA', 'espB', 'espC'], desce: ['esp', 'espC'], fura: ['fura1'], volta: ['espB'], du: { corta: ['varre2', 'lenha2'], desce: ['marra2'], fura: ['lanca2'], volta: ['varre2'] } };
-const DELE = { afogado: { corta: ['esp', 'espA'] }, ossada: { corta: ['espB', 'espA', 'espC'] }, capataz: { desce: ['pica2'] }, mineiro: { desce: ['pica2'], corta: ['varre2'] }, cortesao: { corta: ['espB', 'espA', 'espC'] } };
+const DELE = { afogado: { corta: ['esp', 'espA'] }, ossada: { corta: ['espB', 'espA', 'espC'] }, capataz: { desce: ['pica2'] }, mineiro: { desce: ['pica2'], corta: ['varre2'] }, cortesao: { corta: ['espB', 'espA', 'espC'] }, montador: { corta: ['varre2', 'lenha2'], desce: ['marra2'], fura: ['lanca2'], volta: ['varre2'] } };
 const CAI = { afogado: ['caiA', 'caiD'], marujo: ['caiB', 'caiA', 'caiD'], ossada: ['caiB'], cortesao: ['caiD', 'caiA'], mineiro: ['caiA', 'caiD'], alabardeiro: ['caiA', 'caiB', 'caiD'], sineiro: ['caiA', 'caiD'] }, RIT = { caiA: 1.85, caiB: 1.36, caiC: 1.12, caiD: 1.15 };
 const DUAS = new Set(['guardiao', 'alabardeiro', 'mineiro']); // arma de cabo comprido, golpe com as duas mãos
 const ADIA = { fura1: 0, espA: .02, lenha2: .11, varre2: .09, marra2: .05, pica2: .04 };

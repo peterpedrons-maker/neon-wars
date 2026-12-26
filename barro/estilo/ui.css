@@ -172,3 +172,12 @@ body:has(#abre) #semmouse{display:none}
 
 #males>div{display:none;align-items:center;gap:calc(3*var(--p));margin-top:calc(2*var(--p));padding-left:calc(14.8*var(--p));font-size:calc(var(--u)*1.25);color:#d9cda9;text-shadow:0 1px 2px #000,0 0 4px #000}#males>div.on{display:flex}#males .ic{--s:calc(var(--p)*.42)}#males .mb{position:relative;width:calc(44*var(--p));height:calc(4*var(--p));background:#0b0908;box-shadow:0 0 0 var(--p) #3a2c1a;overflow:hidden}#males .mb u{position:absolute;inset:0;transform-origin:0 0}#males .pegou .mb{box-shadow:0 0 0 var(--p) #e6c062}#males .pegou .ic{animation:malp .8s steps(2) infinite}@keyframes malp{50%{filter:brightness(1.7)}}
 #nums .sangra{font-size:calc(30*var(--p));color:#ff5a48}
+
+/* CONTROLE: teclas viram botões. A cor é a do botão de verdade em cada marca */
+html.pad.mouse [data-t]:before{content:attr(data-p)}html.pad.mouse [data-t][data-p=""]:before,html.pad kbd[data-p=""]{display:none}
+html.pad kbd,html.pad.mouse [data-t]:before{min-width:1.7em;height:1.7em;border-radius:1em;padding:0 .35em;line-height:1;box-shadow:0 0 0 calc(.7*var(--p)) #b9b2a0,0 calc(1.2*var(--p)) 0 calc(.7*var(--p)) #4a4538}
+html.pad[data-pad=xb] kbd[data-p=A],html.pad[data-pad=xb].mouse [data-p=A]:before{color:#8fe06a}html.pad[data-pad=xb] kbd[data-p=B],html.pad[data-pad=xb].mouse [data-p=B]:before{color:#ff7a66}html.pad[data-pad=xb] kbd[data-p=X],html.pad[data-pad=xb].mouse [data-p=X]:before{color:#74b6ff}html.pad[data-pad=xb] kbd[data-p=Y],html.pad[data-pad=xb].mouse [data-p=Y]:before{color:#ffd45c}
+html.pad[data-pad=ps] kbd[data-p="✕"],html.pad[data-pad=ps].mouse [data-p="✕"]:before{color:#8db4ff}html.pad[data-pad=ps] kbd[data-p="○"],html.pad[data-pad=ps].mouse [data-p="○"]:before{color:#ff8a80}html.pad[data-pad=ps] kbd[data-p="□"],html.pad[data-pad=ps].mouse [data-p="□"]:before{color:#f0a0d8}html.pad[data-pad=ps] kbd[data-p="△"],html.pad[data-pad=ps].mouse [data-p="△"]:before{color:#7fe0c0}
+html:not(.pad) .sopad{display:none!important}html.pad #semmouse{display:none!important}html.pad #area,html.pad #tela,html.pad #tela *{cursor:none!important}
+.cmds{display:none}html.mouse .cmds{display:grid;gap:.12em;margin-top:.5em;color:#c9c1a6;font-size:.80em;line-height:1.1}.cmds span{display:grid;grid-template-columns:4em 1fr;align-items:center;gap:.5em}.cmds kbd{justify-self:end}
+.cmds kbd{height:1.55em!important}.painel .lado .est{padding-top:.4em}
