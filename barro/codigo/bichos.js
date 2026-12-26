@@ -10,7 +10,7 @@ export const BICHOS = [];
 // O casco do bote, para quem vive na água não atravessar (quem preenche é bote.js). dentro(): o ponto está no casco, com folga f?
 export const CASCO = { on: 0, x: 0, y: 0, z: 0, a: 0, viaja: 0, dentro(x, y, z, f = .45) { if (!this.on || Math.abs(y - this.y) > 2) return false; const dx = x - this.x, dz = z - this.z, s = Math.sin(this.a), c = Math.cos(this.a); return Math.abs(dx * c - dz * s) < .85 + f && Math.abs(dx * s + dz * c) < 2.45 + f; } };
 // DUREZA (dono: "fácil demais, pode aumentar sem medo"): pv/pvc = vida dos comuns e dos chefes; dano/danoc = quanto dói (aplicado em ferir, no jogo.js)
-const f01 = x => Math.max(0, Math.min(1, x)); export const DUR = { pv: m => 1.72 + .38 * f01((m - 70) / 80), pvc: m => m < 700 ? 1.6 : 1.85, dano: d => 1.28 + .32 * f01((d - 17) / 12) + .35 * f01((d - 25) / 7), danoc: 1.65, danoc3: 2.2 }; // crescem com o lugar: a armadura do jogador também cresce
+const f01 = x => Math.max(0, Math.min(1, x)); export const DUR = { pv: m => 1.45 + .36 * f01((m - 70) / 80), pvc: m => m < 700 ? 1.42 : 1.65, dano: d => 1.28 + .32 * f01((d - 17) / 12) + .35 * f01((d - 25) / 7), danoc: 1.65, danoc3: 2.2 }; // crescem com o lugar: a armadura do jogador também cresce
 // ------------------------------------------------------------------ cabeça dos inimigos
 // O jogo mede se o jogador vive de bater e dar um passo para trás (J.manha, de 0 a 1). Quanto maior, mais eles perseguem e atrasam o golpe.
 let PJ = null, ultA = 0, agora = 0; export function mira(J, dt) { PJ = J; agora += dt; J.manha = Math.max(0, J.manha - dt * .018); }
