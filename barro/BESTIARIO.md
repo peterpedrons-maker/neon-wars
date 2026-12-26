@@ -72,3 +72,19 @@ A primeira proposta (30 comuns e 18 chefes) o dono achou pouca. Regra: corpo, si
 - Os dados do mapa já têm 27 MB: área nova vai em arquivo próprio, carregado só ao chegar perto.
 - Bicho de quatro patas, ave, aranha e cobra: usar os movimentos prontos (CC0) do mesh2motion, como os de gente. O avaliador precisa aprender a medir esses corpos ANTES da leva 1.
 - Cada criatura precisa de corpo e ossos próprios, sons CC0, quatro valores de dano em `BEST`, queda própria, página no Diário, avaliador `APROVADO`, luta simulada e medida de desempenho. Entra sempre no FIM da lista. Os inimigos repetidos de hoje dão lugar aos novos: não é só somar.
+
+### Quantas áreas (contando ambientes grandes, com visual próprio)
+Hoje 14: Praia, Gargantas (com a Goela), Jardim Cego, Mina, Vila, Fortaleza (Salão, Átrio, Casa da Guarda), Casa das Rodas (com a Comporta), Cidade Baixa, Bairro Afundado, Jardim de Sal, Paço, Torre, Ossário, O Boa Hora. Com a proposta 2: **20**.
+
+| Jogo | Áreas | Inimigos por área |
+|---|---|---|
+| Drowned Crown hoje | 14 | cerca de 1 |
+| Drowned Crown, proposta 2 | 20 | 3 |
+| Queen's Domain | 11 ou 12 | cerca de 16 (188 já conta chefes) |
+| Lunacid | 17 | não achado |
+| King's Field IV | cerca de 22 | não achado |
+| Dark Souls | 21 (27 com a expansão) | cerca de 3 |
+| Bloodborne | 17 (cerca de 20 com a expansão) | cerca de 3 |
+| Shadow Tower | mais de 24 | cerca de 5 |
+
+Contagens de fãs, só por resultados de busca. Número de áreas não é tamanho: as nossas são menores que as de Dark Souls.
