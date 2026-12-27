@@ -255,3 +255,44 @@ for i, c in enumerate(L9 * 3):
     if g == 2 and not cala: [s.note(5, b + t, .4, n(c[0]) + 12, 72, vj=6) for t in (2.5, 3, 3.5)]
 LV = [('A4', 1.5), ('B4', .5), ('C5', 2), ('D5', 1.5), ('C5', .5), ('A4', 2), ('Bb4', 1.5), ('A4', .5), ('F4', 2), ('G#4', 3), (None, 1), ('A4', 1.5), ('C5', .5), ('F5', 2), ('E5', 1.5), ('D5', .5), ('A4', 2), ('G#4', 1.5), ('B4', .5), ('D5', 2), ('E5', 2)]
 s.seq(6, 32, LV, 74); s.seq(7, 32, LV, 44); s.seq(6, 64, LV, 86); s.seq(4, 64, LV, 72); fim('m_leitor', s, 96, -19, 3., .32, 7000, tail=5.)
+# ---------------- leva 4. Cemitério de Navios: 6/8 devagar, sanfona longe, sino de bordo, cello (mi menor, balança como casco parado)
+s = Score(46, 61); s.inst(0, 21, vol=50, pan=84); s.inst(1, 43, vol=84, pan=58); s.inst(2, 14, vol=48, pan=100); s.inst(3, 42, vol=74, pan=44); s.inst(4, 52, vol=46); s.inst(5, 46, vol=56, pan=30)
+Q1 = [('E2', 'B2', 'G3', 'B3'), ('C2', 'G2', 'E3', 'B3'), ('A1', 'E2', 'C3', 'G3'), ('B1', 'F#2', 'D#3', 'A3'), ('E2', 'B2', 'G3', 'D4'), ('G1', 'D2', 'B2', 'G3'), ('F2', 'C3', 'A3', 'E4'), ('B1', 'F#2', 'A3', 'D#4')]
+for i, c in enumerate(Q1 * 2):
+    b = i * 3; s.note(1, b, 2.9, n(c[0]), 58); acorde(s, 4, b, 3.1, c[1:3], 34 + 6 * (i > 7)); [s.note(5, b + k * .5, 2, n(c[(0, 1, 2, 3, 2, 1)[k]]) + 12, 44 - k * 2, jit=.02, vj=6) for k in range(6)]
+    if i % 4 == 0: s.note(2, b, 6, n('E4'), 50); s.note(2, b + .33, 6, n('E4'), 40)
+s.seq(0, 0, [('B4', 1.5), ('A4', .5), ('G4', 1), ('E4', 3), ('C5', 1.5), ('B4', .5), ('A4', 1), ('F#4', 3), ('G4', 1.5), ('A4', .5), ('B4', 1), ('D5', 2), ('B4', 1), ('C5', 1.5), ('A4', 1.5), ('F#4', 3)], 52); s.seq(3, 24, [('E4', 2), ('G4', 1), ('B4', 3), ('A4', 2), ('G4', 1), ('F#4', 3), ('E4', 2), ('D4', 1), ('G4', 3), ('F4', 1.5), ('E4', 1.5), ('D#4', 3)], 60); fim('m_cemiterio', s, 48, -25.5, 5., .44, 4800)
+# Os Irmãos Faria: a mesma cantiga de remo, cortada ao meio. Sanfona num lado, rabeca no outro, nunca juntas, até o fim da volta (lá menor, 6/8)
+s = Score(126, 63); s.inst(0, 21, vol=88, pan=22); s.inst(1, 110, vol=88, pan=106); s.inst(2, 43, vol=100, pan=60); s.inst(3, 45, vol=74, pan=74); s.inst(4, 116, vol=92); s.inst(5, 48, vol=72); s.inst(6, 58, vol=74, pan=44)
+RF = [('A1', 'E3', 'A3', 'C4'), ('A1', 'E3', 'A3', 'C4'), ('F1', 'F3', 'A3', 'C4'), ('G1', 'D3', 'G3', 'B3'), ('A1', 'E3', 'A3', 'C4'), ('D2', 'F3', 'A3', 'D4'), ('E2', 'E3', 'G#3', 'B3'), ('E2', 'E3', 'G#3', 'D4')]
+for i, c in enumerate(RF * 6):
+    b = i * 3; g = i // 16; [s.note(2, b + t, .7, n(c[0]) + 12 * (t == 1.5), v, vj=5) for t, v in ((0, 96), (1.5, 78))]; [s.note(3, b + t, .3, n(x) + 12, 62, jit=.006, vj=6) for t in (1, 1.25, 2.5) for x in c[2:]]; s.note(4, b, 1, n('A1'), 92 if i % 2 == 0 else 74, vj=5); s.note(4, b + 1.5, .7, n('E2'), 66, vj=6)
+    if g: acorde(s, 5, b, 2.9, c[1:], 56 + 8 * g)
+    if g == 2: [s.note(4, b + t, .3, n('A1'), 62, vj=6) for t in (2, 2.25, 2.5, 2.75)]; s.note(6, b, 2.6, n(c[0]) + 12, 74)
+F1, F2 = [('A4', 1), ('B4', .5), ('C5', 1), ('A4', .5), ('E5', 1.5), ('C5', 1.5)], [('D5', 1), ('C5', .5), ('B4', 1), ('G4', .5), ('A4', 3)]
+F3, F4 = [('C5', 1), ('D5', .5), ('E5', 1), ('C5', .5), ('F5', 1.5), ('D5', 1.5)], [('E5', 1), ('D5', .5), ('B4', 1), ('G#4', .5), ('A4', 1.5), ('E4', 1.5)]
+for v in range(2):
+    o = v * 48
+    for j, (x, y) in enumerate(((F1, F2), (F3, F4), (F1, F2), (F3, F4))): s.seq(0, o + j * 12, x, 92); s.seq(1, o + j * 12 + 6, y, 92)
+for j, (x, y) in enumerate(((F1, F2), (F3, F4), (F1, F2), (F3, F4))): [s.seq(q, 96 + j * 12, x + y, 94) for q in (0, 1)]
+fim('m_faria', s, 144, -18.6, 1.9, .20, 7600, tail=4.)
+# Almirante Ferrugem: marcha de quatro batidas que não anda; a quarta é sempre a mais pesada (ré menor, com o sino da hora)
+s = Score(112, 67); s.inst(0, 58, vol=92, pan=48); s.inst(1, 60, vol=82, pan=84); s.inst(2, 43, vol=100, pan=62); s.inst(3, 47, vol=104); s.inst(4, 116, vol=88); s.inst(5, 48, vol=82, pan=40); s.inst(6, 14, vol=66, pan=96); s.inst(7, 52, vol=70)
+MA = [('D2', 'D3', 'F3', 'A3'), ('D2', 'D3', 'F3', 'Bb3'), ('C2', 'C3', 'E3', 'G3'), ('A1', 'C#3', 'E3', 'A3'), ('Bb1', 'D3', 'F3', 'Bb3'), ('G1', 'D3', 'G3', 'Bb3'), ('Eb2', 'Eb3', 'G3', 'Bb3'), ('A1', 'C#3', 'G3', 'A3')]
+for i, c in enumerate(MA * 4):
+    b = i * 4; g = i // 8; [s.note(3, b + t, .6, n(c[0]) + 12, v, vj=4) for t, v in ((0, 74), (1, 74), (2, 74), (3, 106))]; [s.note(4, b + t, .3, n('D2'), v, vj=5) for t, v in ((3, 100), (3.5, 64), (3.75, 70))]; [s.note(2, b + t, .45, n(c[0]) + (12 if t % 1 else 0), 82 if t % 1 == 0 else 58, vj=5) for t in (0, .5, 1, 1.5, 2, 2.5, 3)]
+    [s.note(5, b + t * .25, .2, n(c[1 + (t % 3)]) + 12, 70 if t % 4 == 0 else 48, jit=.005, vj=6) for t in range(16)] if g else acorde(s, 5, b, 3.6, c[1:], 54)
+    if i % 8 == 0: [s.note(6, b + t, 5, n('D5'), 62) for t in (0, .5, 1.5, 2)]
+    if g > 1: acorde(s, 7, b, 3.9, c[1:], 60)
+MT = [('D4', 1), ('A3', .5), ('D4', .5), ('F4', 1), ('A4', 1), ('Bb4', 1.5), ('A4', .5), ('F4', 1), ('D4', 1), ('E4', 1), ('C4', .5), ('E4', .5), ('G4', 1), ('C5', 1), ('A4', 2), ('C#4', 2), ('D4', 1), ('F4', .5), ('Bb4', .5), ('D5', 2), ('C5', 1), ('Bb4', 1), ('G4', 2), ('G4', 1), ('Bb4', .5), ('Eb5', .5), ('D5', 1), ('Bb4', 1), ('A4', 3), (None, 1)]
+s.seq(0, 0, MT, 84); s.seq(1, 32, MT, 88); s.seq(0, 64, MT, 92); s.seq(1, 65, MT[:16], 62); s.seq(0, 96, MT, 98); s.seq(1, 96, [(k and k[:-1] + str(int(k[-1]) - 1), d) for k, d in MT], 90); fim('m_almirante', s, 128, -18.6, 2.6, .26, 7200, tail=4.)
+# A Coisa do Rio: sete tempos, contrabaixos que sobem e afundam, coro sem palavras, tambor de casco (dó# menor)
+s = Score(138, 71); s.inst(0, 43, vol=108, pan=58); s.inst(1, 44, vol=84, pan=40); s.inst(2, 52, vol=88); s.inst(3, 116, vol=108); s.inst(4, 58, vol=88, pan=80); s.inst(5, 60, vol=84, pan=94); s.inst(6, 47, vol=100); s.inst(7, 48, vol=80, pan=34)
+RC = [('C#2', 'G#2', 'E3', 'G#3'), ('C#2', 'A2', 'E3', 'A3'), ('D2', 'A2', 'F3', 'A3'), ('B1', 'F#2', 'D3', 'F#3'), ('C#2', 'G#2', 'E3', 'C#4'), ('F#2', 'C#3', 'A3', 'C#4'), ('G2', 'D3', 'Bb3', 'D4'), ('G#1', 'D#3', 'F#3', 'C4')]
+for i, c in enumerate(RC * 3):
+    b = i * 7; g = i // 8; q = n(c[0]); [s.note(0, b + k * .5, .4, q + d, 92 if k in (0, 4, 8, 11) else 62, jit=.005, vj=5) for k, d in enumerate((0, 0, 7, 0, 8, 0, 7, 0, 12, 7, 0, 13, 12, 7))]; [s.note(3, b + t, .8, n('C2'), v, vj=5) for t, v in ((0, 104), (2, 72), (4, 96), (5.5, 82))]; s.note(6, b, 1, q + 12, 86)
+    acorde(s, 1, b, 6.8, [c[2], c[3]], 54 + 8 * g)
+    if g: acorde(s, 2, b, 6.9, c[1:], 58 + 8 * g)
+    if g == 2: [s.note(3, b + t, .4, n('G2'), 66, vj=6) for t in (1, 3, 5, 6, 6.5)]; s.note(4, b, 3.8, q + 12, 86); s.note(4, b + 4, 2.8, q + 19, 78)
+RT = [('G#4', 4), ('A4', 1.5), ('G#4', 1.5), ('E4', 4), ('C#4', 3), ('F4', 4), ('A4', 3), ('F#4', 4), ('D4', 3), ('E4', 2), ('G#4', 2), ('C#5', 3), ('C#5', 4), ('A4', 3), ('Bb4', 4), ('D5', 3), ('C5', 4), ('G#4', 3)]
+s.seq(5, 56, RT, 84); s.seq(5, 112, RT, 94); s.seq(7, 112, [(k[:-1] + str(int(k[-1]) + 1), d) for k, d in RT], 76); fim('m_coisa', s, 168, -18.4, 3., .30, 6800, tail=5.)

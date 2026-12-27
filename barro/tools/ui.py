@@ -71,6 +71,12 @@ def silencio(X, Y): # livro aberto com a boca riscada
 def linha(X, Y): # agulha com linha
     u, v = (X - Y) * .7071, (X + Y) * .7071; ag = (np.abs(v) < .10 * np.clip((1.24 - u) * .9, .1, 1)) & (u > -1.0) & (u < 1.24); ol = (np.abs(u + .82) < .11) & (np.abs(v) < .045); w = u + .82; f = (np.abs(v - .42 * np.sin(w * 3.6) - .02) < .075) & (w > -.02) & (w < 1.8)
     return np.where(ag & ~ol, .96 - .4 * (v > 0), .30), (ag & ~ol) | f
+def bordada(X, Y): # três balas de canhão lado a lado, cada uma com a cauda de fogo
+    m = np.zeros(X.shape, bool); t = np.zeros(X.shape)
+    for x0, y0, r_, l in ((.30, -.62, .27, 1.05), (.62, .02, .30, 1.45), (.30, .66, .27, 1.05)):
+        u = (x0 + .1 - X) / l; w = r_ * 1.12 * np.sqrt(np.clip(1 - u, 0, 1)); c = (u > 0) & (u < 1) & (np.abs(Y - y0 - .05 * np.sin(u * 7)) < w); t = np.where(c, np.clip(1.05 - u * .8 - np.abs(Y - y0) / (r_ * 1.1) * .35, .2, .98), t); m |= c
+        D_ = np.hypot(X - x0, Y - y0); b = D_ < r_; t = np.where(b, np.where(np.hypot(X - x0 - r_ * .3, Y - y0 + r_ * .3) < r_ * .28, .5, .02), t); m |= b
+    return t, m
 def pavio(X, Y): # rastro de chama que corre pelo chão
     m = np.zeros_like(X, bool); t = np.zeros_like(X)
     for cx, b, h in ((-.66, .62, .52), (-.12, .66, .92), (.52, .70, 1.42)): w = .40 * h ** .5; y = (b - Y) / h; q = (y > 0) & (y < 1) & (np.abs(X - cx - .10 * np.sin(y * 5)) < w * np.sqrt(np.clip(1 - y, 0, 1)) * (.55 + 1.1 * y * (1 - y))); t = np.where(q, np.clip(1.0 - np.hypot((X - cx) / w, (y - .22) * 1.2) * .95, .12, .98), t); m |= q
@@ -88,15 +94,16 @@ def m_san(X, Y): t, m = gota(X, Y); c = np.abs(X + Y * .62 - .10) < .085; return
 def m_ceg(X, Y): z = .46 * np.sqrt(np.clip(1 - (X / .95) ** 2, 0, 1)); m = np.abs(Y) < z; i = np.hypot(X, Y * 1.05) < .33; r = (np.abs(X - Y * .95) < .13) & (np.hypot(X, Y) < 1.08); k = (np.abs(X - Y * .95) < .24) & (np.hypot(X, Y) < 1.0) & ~r; return np.where(r, .97, np.where(i, .22, .70 - .25 * Y)), (m & ~k) | r
 def m_sal(X, Y): t, m = geada(X, Y * 1.25 + .25); b = (np.abs(Y - .70) < .15) & (np.abs(X) < .92); return np.where(b, .30 + .2 * (np.sin(X * 14) > 0), t), m | b
 def m_ven(X, Y): t, m = gota(X, Y); o = (np.hypot(np.abs(X) - .20, Y - .20) < .13) | (np.abs(X) < .22) & (np.abs(Y - .56) < .05); return np.where(o, .04, t), m
-DES = dict(m_san=(m_san, CR), m_ceg=(m_ceg, RX), m_sal=(m_sal, GE), m_ven=(m_ven, VD), luas=(luas, GE), centelha=(centelha, AZ), balsamo=(balsamo, VD), ressaca=(ressaca, AZ), lume=(lume, FO), geada=(geada, GE), lamento=(lamento, RX), caes=(caes, FO2), silencio=(silencio, AZ), linha=(linha, QUE), pavio=(pavio, FO), vida=(coracao, CR), magia=(gota, AZ), trocar=(troca, OS), fechar=(xis, OS), concha=(concha, OS), seta=(seta, OS), t_corte=(t_corte, GE), t_ponta=(t_ponta, OS), t_peso=(t_peso, FO2), fraco=(fraco, QUE), resiste=(resiste, INT_))
+DES = dict(m_san=(m_san, CR), m_ceg=(m_ceg, RX), m_sal=(m_sal, GE), m_ven=(m_ven, VD), luas=(luas, GE), centelha=(centelha, AZ), balsamo=(balsamo, VD), ressaca=(ressaca, AZ), lume=(lume, FO), geada=(geada, GE), lamento=(lamento, RX), caes=(caes, FO2), silencio=(silencio, AZ), linha=(linha, QUE), pavio=(pavio, FO), bordada=(bordada, FO), vida=(coracao, CR), magia=(gota, AZ), trocar=(troca, OS), fechar=(xis, OS), concha=(concha, OS), seta=(seta, OS), t_corte=(t_corte, GE), t_ponta=(t_ponta, OS), t_peso=(t_peso, FO2), fraco=(fraco, QUE), resiste=(resiste, INT_))
 # ------------------------------------------------------------------ folha de ícones
 OP = dict(alga=dict(cor=(1.75, .62, .55), lum=1.4), algarainha=dict(lum=1.3), camisa=dict(con=1.5), chapeu=dict(lum=1.6, cor=(1.25, 1.02, .75)), luvas=dict(corta=(0, .28, .62, 1), lum=1.4), manoplas=dict(corta=(0, 0, .74, 1), lum=1.35), mao=dict(corta=(.30, .36, .70, 1), gira=180, lum=1.45, con=1.5), couro=dict(lum=1.3), botas=dict(lum=1.35), bolsa=dict(lum=1.3), contas=dict(lum=1.35), punhal=dict(grosso=1, lum=1.7, con=1.05), croque=dict(grosso=1, lum=1.6, con=1.1), arpao=dict(grosso=1, lum=1.6, con=1.1), tridente=dict(grosso=1, lum=1.6, con=1.1), espada=dict(grosso=1, lum=1.8, con=1.05), sal=dict(cor=(.92, 1.30, 1.42), lum=1.6, con=1.1), sabre=dict(grosso=1, lum=1.7, con=1.05), machadinha=dict(lum=1.4), vazante=dict(lum=1.4), casca=dict(lum=1.4), figa=dict(lum=2.0), escama=dict(lum=1.3), pena=dict(gira=-35, grosso=1, cor=(1.15, 1.12, 1.05)))
 for k in ('florete', 'agulha', 'lanca', 'espguarda', 'espadao', 'montante', 'estilete', 'ancora', 'faca', 'amarras', 'presa', 'montvelho', 'remo', 'arcocaca', 'arcobarb', 'arcocost', 'arcosebe', 'flecha', 'lancaj', 'espmonta'): OP[k] = dict(grosso=1, lum=1.6, con=1.1)
 for k in ('algoz', 'dobre', 'badalo', 'cutelo'): OP[k] = dict(lum=1.4)
 for k in ('elmocoral', 'peitocoral', 'maocoral', 'pecoral'): OP[k] = dict(cor=(1.55, .80, .68), lum=1.3)
 OP['braceiras'] = OP['luvas'] | dict(corta=(0, 0, .74, 1)); OP['maocoral']['corta'] = (0, 0, .74, 1); OP['capuz'] = dict(lum=1.2)
-for k in ('buzio', 'dente', 'lagrima', 'medalha', 'figa'): OP.setdefault(k, {}).update(corta=(.2, .44, .8, 1), grosso=1)
+for k in ('buzio', 'dente', 'lagrima', 'medalha', 'figa', 'nogemeo', 'olhofig'): OP.setdefault(k, {}).update(corta=(.2, .44, .8, 1), grosso=1)
 for k in ('lagrima', 'medalha', 'buzio', 'dente'): OP[k].update(lum=1.7, con=1.1)
+for k in ('nogemeo', 'olhofig', 'sabrealm', 'dentecoisa'): OP.setdefault(k, {})['lum'] = 1.5
 for k in ('picareta', 'picagrande', 'chavesal', 'gotaluz', 'gaiola', 'capvela', 'veusal', 'cordao', 'maosanta', 'aneltendao', 'estiva'): OP[k] = dict(lum=1.4)
 for k in ('pena',): OP[k]['lum'] = 1.9
 F.pop('luas', None); ARMAS = 'punhal machadinha croque malho castical sabre maca espada arpao vazante tridente faca presa estilete cutelo espguarda florete agulha algoz dobre badalo ancora lanca espadao montante remo marrao malhao montvelho arcocaca arcobarb arcocost arcosebe leque alabarda tesoura sabrecap marreta cetro pluma frigideira lancamare picareta picagrande amarras maosanta'.split(); ids = list(F) + list(DES); C = 10; n = 32; q = 34; L = nova(C * q, math.ceil(len(ids) / C) * q)
