@@ -99,6 +99,16 @@ export const HIST = {
   bandeja: ['Prata de hospital. Tem doze lugares marcados no fundo, um para cada ferro, e o do meio está vazio. ~', li('c_custodia'), 'No lugar vazio ela guardava uma chave. Ficou a sombra, limpa, no meio da ferrugem.'],
   tomo: ['As leis da cidade inteira, num volume só. Foi feito para não ser levantado por ninguém sozinho. ~', () => h().d?.bibliotecario, 'A última lei está sem número: o que for lido em voz alta não se desfaz. A tinta é de outra mão.'],
   cartola: ['Feltro preto com cera de vela na aba. Por dentro, o papel de forrar é um mapa das ruas, com as janelas numeradas. ~', () => h().laz, 'Uma janela foi riscada e escrita de novo muitas vezes. É a do quarto dos que melhoraram.'],
+  // as termas
+  aticador: ['Ferro comprido, gancho na ponta. O fogueiro deu nome às três salamandras e cutucava cada uma com o lado que não queima. ~', li('c_fogueiro'), 'A quarta nasceu depois que ele parou de contar os dias. Essa não tem nome.'],
+  registrob: ['Uma roda de bronze com um metro de cano. Está gasta em quatro lugares, onde quatro dedos puxavam. ~', () => h().d?.violante, 'São dedos finos, e puxavam para fechar.'],
+  coroatorn: ['Sete bicos de bronze, tirados de sete torneiras. Numa festa de criança, uma coroa se faz com o que há em casa. ~', li('c_violante'), 'Por dentro, riscado com grampo: para a mamãe, da Íris.'],
+  tampacal: ['Tem um amassado redondo por dentro. Alguma coisa bateu dali para fora, durante muito tempo, e desistiu.'],
+  turbante: ['Dobrado por quem sabe. O número bordado na barra não é o mesmo da ficha. ~', () => h().roup, 'Faustino diz que trocaram as toalhas na fila, rindo.'],
+  tamanco: ['Fazem um barulho alegre no mármore. Um barulho que se ouve de longe, num lugar onde não convém.'],
+  luvavul: ['Parecem luvas. São o que sobrou quando a mão foi embora com o vapor.'],
+  roupao: ['Número onze. Nunca foi usado, e está gasto nos cotovelos. ~', () => h().fauV, 'Faustino também entrou, uma vez. Disse que foi só para ver se a água estava boa.'],
+  pedrafria: ['Uma pedra redonda do fundo do poço. Uma menina jogou para fazer um pedido. ~', li('c_violante'), 'Pediu que a mãe saísse do banho.'],
   // o baile
   espvalsa: ['Espada de enfeite, dessas que se aluga com a casaca. Alguém a afiou depois, numa pedra de amolar ferradura. ~', li('c_danca'), 'O moço da estrebaria nunca tinha segurado uma. Teve cem anos para aprender, e aprendeu dançando.'],
   lequelua: ['Seda rosa, varetas de aço. Uma dama fala com o leque: aberto é sim, fechado é não. Este não fecha mais. ~', li('c_danca'), 'Ela abriu na quarta valsa.'],

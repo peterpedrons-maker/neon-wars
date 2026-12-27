@@ -316,3 +316,25 @@ for i, c in enumerate(VH * 2):
     else: [s.note(1, b + t * .5, 1.2, n(c[1 + t % 3]) + 12 * (t // 3), 60, jit=.004) for t in range(6)]; acorde(s, 6, b, 2.9, c[1:], 58); s.note(7, b, .8, n('A2') if i % 2 == 0 else n('E2'), 72)
 VM = [('E5', 2), ('A5', 1), ('G#5', 1.5), ('A5', .5), ('B5', 1), ('A5', 2), ('F5', 1), ('D5', 3), ('B4', 2), ('E5', 1), ('D5', 1.5), ('C5', .5), ('B4', 1), ('C5', 2), ('B4', 1), ('A4', 3), ('C5', 2), ('F5', 1), ('E5', 1.5), ('F5', .5), ('A5', 1), ('G5', 2), ('D5', 1), ('E5', 3), ('F5', 1), ('D5', 1), ('Bb4', 1), ('G#4', 1), ('B4', 1), ('E5', 1), ('A4', 3), (None, 1), ('B4', 1), ('D5', 1)]
 s.seq(4, 0, VM, 76); s.seq(4, 48, VM, 90); s.seq(6, 48, VM, 70); s.seq(5, 24, [(k and k[:-1] + str(int(k[-1]) - 1), d) for k, d in VM[15:]], 54); s.seq(8, 48, [('A3', 3), ('C4', 2), ('B3', 1), ('A3', 3), ('F3', 3), ('E3', 3), ('G#3', 3), ('A3', 2), ('B3', 1), ('C4', 3), ('F3', 3), ('A3', 3), ('B3', 3), ('C4', 3), ('D4', 3), ('B3', 3), ('C4', 3), ('G#3', 3)], 72); fim('m_valsa', s, 96, -19.6, 2.6, .28, 7600, tail=5.)
+# As Termas do Rei: ré dórico, devagar. Celesta e vibrafone pingam como goteira, cordas graves seguram o vapor, clarineta canta uma cantiga de ninar que não termina
+s = Score(58, 91); s.inst(0, 8, vol=74, pan=88); s.inst(1, 11, vol=72, pan=40); s.inst(2, 48, vol=62); s.inst(3, 43, vol=80); s.inst(4, 71, vol=80, pan=56); s.inst(5, 46, vol=66, pan=78); s.inst(6, 52, vol=46); s.inst(7, 73, vol=62, pan=74)
+TM = [('D2', 'A3', 'D4', 'F4'), ('B1', 'A3', 'D4', 'F4'), ('G2', 'B3', 'D4', 'G4'), ('A2', 'C4', 'E4', 'G4'), ('Bb1', 'Bb3', 'D4', 'F4'), ('F2', 'A3', 'C4', 'F4'), ('G2', 'Bb3', 'D4', 'E4'), ('A2', 'A3', 'C#4', 'E4')]
+for i, c in enumerate(TM * 2):
+    b = i * 4; g = i // 8; s.note(3, b, 3.9, n(c[0]), 58 + 8 * g); acorde(s, 2, b, 4.1, c[1:], 46 + 8 * g)
+    for k, t in enumerate((0, .75, 1.5, 2.75, 3.25) if i % 2 == 0 else (.5, 1.25, 2.5, 3.5)): s.note(0, b + t, 1.4, n(c[1 + (k * 2 + i) % 3]) + 24, 50 - 4 * k, jit=.02, vj=8)
+    s.note(1, b + (1 if i % 2 else 2), 2.4, n(c[3]) + 12, 52, jit=.02); s.note(1, b + 3, 2.4, n(c[2]) + 12, 44, jit=.02)
+    if g: acorde(s, 6, b, 4.1, c[2:], 44); [s.note(5, b + k * .5, 1.6, n(c[1 + k % 3]) + (12 if k > 2 else 0), 46, jit=.01) for k in range(6)]
+TC = [('A4', 1.5), ('G4', .5), ('F4', 1), ('D4', 1), ('F4', 3), (None, 1), ('G4', 1.5), ('B4', .5), ('A4', 1), ('G4', 1), ('E4', 3), (None, 1), ('F4', 1.5), ('G4', .5), ('F4', 1), ('D4', 1), ('C4', 2), ('A4', 2), ('Bb4', 1), ('A4', 1), ('G4', 1), ('D4', 1), ('E4', 3), (None, 1)]
+s.seq(4, 0, TC, 62); s.seq(7, 32, [(k and k[:-1] + str(int(k[-1]) + 1), d) for k, d in TC], 56); s.seq(4, 32, [('D4', 4), ('F4', 4), ('D4', 4), ('C4', 4), ('D4', 4), ('F4', 4), ('Bb3', 4), ('C#4', 4)], 52); fim('m_termas', s, 64, -23.2, 3.2, .42, 5600, tail=6.)
+# A Dama do Vapor: a mesma cantiga, agora com pressa. Soprano sem palavras e harpa por cima de cordas que martelam em cinco; no fim o coro inteiro
+s = Score(132, 92); s.inst(0, 46, vol=80, pan=80); s.inst(1, 48, vol=92, pan=46); s.inst(2, 43, vol=104); s.inst(3, 42, vol=92, pan=84); s.inst(4, 53, vol=92); s.inst(5, 52, vol=82); s.inst(6, 47, vol=104); s.inst(7, 60, vol=84, pan=46); s.inst(8, 11, vol=70, pan=90); s.inst(9, 45, vol=80, pan=56)
+DM_ = [('D2', 'D4', 'F4', 'A4'), ('D2', 'D4', 'F4', 'Bb4'), ('C2', 'C4', 'Eb4', 'G4'), ('A1', 'C#4', 'E4', 'A4'), ('Bb1', 'D4', 'F4', 'Bb4'), ('G1', 'D4', 'G4', 'Bb4'), ('Eb2', 'Eb4', 'G4', 'Bb4'), ('A1', 'C#4', 'G4', 'A4')]
+for i, c in enumerate(DM_ * 4):
+    b = i * 5; g = i // 8; [s.note(2, b + t, .8, n(c[0]) + (12 if t in (2, 4) else 0), 88 + 5 * (g > 1)) for t in (0, 1.5, 2, 3, 4)]; [s.note(3, b + t * .5, .42, n(c[1 + t % 3]) - 12, 72 + 6 * g, vj=6) for t in range(10)]
+    [s.note(0, b + t * .5, 1.1, n(c[1 + t % 3]) + 12 * (1 + (t // 3) % 2), 58, jit=.004) for t in range(10)] if g in (0, 2) else [s.note(9, b + t, .4, n(c[1 + (t * 2) % 3]) + 12, 74) for t in range(5)]
+    s.note(6, b, 1, n('D2'), 92 if i % 2 == 0 else 74); s.note(6, b + 3, 1, n('A1'), 76)
+    if g > 0: acorde(s, 1, b, 4.8, c[1:], 66 + 7 * g)
+    if g == 3: acorde(s, 7, b, 2.8, [c[1], c[3]], 82); acorde(s, 5, b, 4.9, c[1:], 74)
+    if g > 1 and i % 2: s.note(8, b + 4, 1.4, n(c[3]) + 12, 66)
+DC = [('A4', 3), ('G4', 2), ('F4', 3), ('D4', 2), ('Eb4', 3), ('G4', 2), ('E4', 5), ('F4', 3), ('Bb4', 2), ('A4', 2.5), ('G4', 2.5), ('G4', 3), ('Eb4', 2), ('C#4', 5)]
+s.seq(4, 40, [(k[:-1] + str(int(k[-1]) + 1), d) for k, d in DC], 78); s.seq(4, 80, [(k[:-1] + str(int(k[-1]) + 1), d) for k, d in DC], 86); s.seq(4, 120, [(k[:-1] + str(int(k[-1]) + 1), d) for k, d in DC], 94); s.seq(5, 80, DC, 72); fim('m_dama', s, 160, -18.8, 3., .30, 7000, tail=5.)

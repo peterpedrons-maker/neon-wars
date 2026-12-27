@@ -43,5 +43,10 @@ O dono confirmou que quer mais equipamento e mais coisas de usar.
 - **Armas:** Cutelo da ceia, Pluma de cisne (adaga; pelas costas fere mais), Espadim da valsa (do Par; poder Três por Quatro), Leque da lua (do Par; na outra mão, Sopro devolve o que vem voando). **Outra mão:** Moldura vazia (escudo leve, do Mestre da Música).
 - **Armadura e adornos:** Chapéu do cozinheiro, Juba de cobre, Elmo e Couraça de ninguém, Máscara do sol, Cartão de dança. **Feitiço:** Punhado de sal (jato curto e largo, deixa lento).
 
+## Entrou na 44ª rodada (leva 5, segunda parte: as Termas)
+- **Armas:** Atiçador da fornalha (haste leve que põe fogo; das salamandras), Registro da Rainha (duas mãos, da Dama). **Outra mão:** Tampa da caldeira (escudo pesado contra vapor).
+- **Armadura e adornos:** Turbante de toalha, Tamancos de banho, Mãos de vulto, Roupão sem dono (cinco fichas para o Faustino), Coroa de sete bicos (da Dama), Pedra do fundo do poço (segredo do mergulho). **Feitiço:** Jorro fervente. **De usar:** Caneca de água fria.
+- Campo novo `calor`: quanto a peça segura de vapor e água fervendo.
+
 ## Proposta (o dono quer crescer; fazer junto com as levas)
 Crescer junto com as levas de inimigos, porque peça nova sai de inimigo, chefe ou loja (nunca de graça): armas 47 → 80, escudos 5 → 14, armaduras 36 → 64 peças (12 conjuntos), anéis e colares 16 → 28, magias 6 → 20. Cada peça com forma e ideia próprias.

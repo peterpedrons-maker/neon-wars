@@ -27,7 +27,7 @@ def mede(D):
     sai = []
     base = np.median([max(q['ma'][0], q['ma'][1] * .8) for a in D['acoes'] if a['k'] == 'espera' for q in a['Q'] if 'ma' in q] or [0]) # o que a malha já estica só de baixar os braços da pose de modelagem
     for ac in D['acoes']:
-        k, Q = ac['k'], ac['Q']; Q = Q[18:] if k in ('espera', 'anda', 'recua') else Q; n = len(Q); J = np.array([q['j'] for q in Q]).reshape(n, 19, 3); O = np.array([[q['x'], q['y'], q['z']] for q in Q]); W = J + O[:, None]; t = np.arange(n) / 60; M = {}
+        k, Q = ac['k'], ac['Q']; k = 'ergue' if D['tipo'] == 'banhista' and k == 'desliza' else k; Q = Q[18:] if k in ('espera', 'anda', 'recua') else Q; n = len(Q); J = np.array([q['j'] for q in Q]).reshape(n, 19, 3); O = np.array([[q['x'], q['y'], q['z']] for q in Q]); W = J + O[:, None]; t = np.arange(n) / 60; M = {}
         plano = np.array([1 if 'pl' in q else 0 for q in Q]) # Retrato de perfil: é uma linha, não há corpo para medir
         def poe(nome, v, i=None, dur=.10):
             if nome == 'pe' and any('gli' in q for q in Q): v = np.where(np.convolve([1 if 'gli' in q else 0 for q in Q], np.ones(9), 'same')[:len(v)] > 0, 0, v) # a dama atravessa o salão rodando na ponta dos pés, de saia até o chão: é para deslizar
@@ -91,7 +91,7 @@ def mede(D):
             a, z = LIM[c] if c != 'tranco' or k in ('espera', 'anda', 'recua', 'folga') else (.18, .38) # golpes de animador profissional, na velocidade do jogo, chegam a .25
             s = ((v[0] - a) / (z - a)); s = float(np.clip(s, 0, 1.3)); nota -= PESO[c] * s; mot += [(s, c, v)] if s > 0 else []
         if ac.get('nao'): nota = 0; mot.append((9, 'nada', (1, 0)))
-        mot.sort(key=lambda x: -x[0]); rep = nota < 80 or any(s >= .55 for s, *_ in mot); sai.append(dict(tipo=D['tipo'], k=k, q=ac['q'], nota=max(0, round(nota)), rep=rep, mot=[(c, round(v[0], 3), round(v[1] / 60, 2), *(v[2:])) for s, c, v in mot]))
+        mot.sort(key=lambda x: -x[0]); rep = nota < 80 or any(s >= .55 for s, *_ in mot); sai.append(dict(tipo=D['tipo'], k=ac['k'], q=ac['q'], nota=max(0, round(nota)), rep=rep, mot=[(c, round(v[0], 3), round(v[1] / 60, 2), *(v[2:])) for s, c, v in mot]))
     return sai
 OSSO = 'bacia lombar peito pescoço cabeça ombroE braçoE cotoveloE mãoE ombroD braçoD cotoveloD mãoD quadrilE joelhoE péE quadrilD joelhoD péD'.split()
 un = lambda v: v / np.maximum(1e-6, np.linalg.norm(v, axis=-1, keepdims=True))

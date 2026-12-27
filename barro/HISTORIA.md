@@ -132,3 +132,11 @@ Textos em `codigo/historias.js`: 54 das 100 peças de vestir e empunhar contam h
 - **Como começa:** a partitura do coreto para no meio de um compasso; a página está com o Mestre da Música, na galeria. Posta na estante, os músicos terminam a frase e o par, que era uma estátua num canto do salão, volta a dançar. Só depois do Valença.
 - **Fim:** "Acabou?" "Acabou. Obrigado pela dança." Viram sal no mesmo compasso.
 - **O cozinheiro** (`c_ceia`) perdeu o gosto quando provou do sal errado, e tempera para ver se volta. **As armaduras** ficaram de guarda sozinhas. **Os leões** são podas do jardineiro (nove, mas alguém contou onze). **Os cisnes** foram postos nas fontes para a festa.
+
+## As Termas e a rainha (leva 5, segunda parte)
+- **A rainha Violante**, mãe da Íris. No paço diz-se que morreu de febre, em viagem, antes de a cidade ser trocada, e que foi a única que escapou. Não escapou: o rei mandou que não saísse da água quente até sarar, e a água nunca mais esfriou. Tirou o anel com os dedos inchados e mandou enterrar nas roseiras. Na carta que não saiu do toucador (`c_violante`) pede à filha que não deixe o pai fazer o brinde.
+- **O fogueiro** (`c_fogueiro`) recebeu a ordem de manter a água quente "até ela sair". Acabou o carvão; o fogo não. As brasas aprenderam a andar: são as salamandras.
+- **Faustino, o roupeiro:** 63 pessoas entraram na noite do baile e nenhuma saiu. Ele guarda a roupa de todas e engraxa os sapatos. Cada ficha devolvida é alguém "dado por saído": ele dobra a roupa e vira o par de sapatos para a porta. O número onze nunca existiu, e o roupão do onze está gasto nos cotovelos (é dele). Havia um gancho a mais, sem número: o dela. Com a Dama vencida a conta fecha em 64.
+- **Os banhistas** ficaram "só mais um minuto". **Os vultos** são os que evaporaram: só têm corpo dentro do vapor.
+- **A coroa de sete bicos** foi feita de torneiras numa festa de criança; por dentro está riscado "para a mamãe, da Íris". A pedra do fundo do poço foi um pedido dela: que a mãe saísse do banho.
+- **Fim da luta:** a água esfria e a louça racha. Ela não era má; estava presa no único lugar quente.

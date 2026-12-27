@@ -8,9 +8,9 @@ for i, (g, q) in enumerate(fb): sao.setdefault((g, q[1:]), []).append(i)
 pega = set()
 for i, (g, q) in enumerate(fa):
     if (g, q[1:]) in sao: mp[i] = [sao[g, q[1:]][0]]; pega.add(mp[i][0])
-for i, (g, q) in enumerate(fa): # bloco que ganhou coisa: vale o novo que ocupa o mesmo lugar
+for i, (g, q) in enumerate(fa): # bloco que ganhou coisa: vale o novo que ocupa o mesmo lugar, na mesma altura (senão o andar de baixo aparece por baixo do chão)
     if i in mp: continue
-    e = .05; v = lambda p: max(0, min(q[5], p[5]) - max(q[2], p[2]) + 2 * e) * max(0, min(q[7], p[7]) - max(q[4], p[4]) + 2 * e); L = [(v(p), k) for k, (h, p) in enumerate(fb) if h == g and k not in pega]; A = (q[5] - q[2] + 2 * e) * (q[7] - q[4] + 2 * e); mp[i] = [k for s, k in L if s > .3 * A]; assert mp[i], ('sem par', g, q)
+    e = .05; v = lambda p: max(0, min(q[5], p[5]) - max(q[2], p[2]) + 2 * e) * max(0, min(q[7], p[7]) - max(q[4], p[4]) + 2 * e); L = [(v(p), k) for k, (h, p) in enumerate(fb) if h == g and k not in pega and min(q[6], p[6]) - max(q[3], p[3]) >= .25 * min(q[6] - q[3], p[6] - p[3])]; A = (q[5] - q[2] + 2 * e) * (q[7] - q[4] + 2 * e); mp[i] = [k for s, k in L if s > .3 * min(A, (fb[k][1][5] - fb[k][1][2] + 2 * e) * (fb[k][1][7] - fb[k][1][4] + 2 * e))] # pedaço pequeno que saiu de dentro do antigo também conta; assert mp[i], ('sem par', g, q)
 P = []; p = 12
 for _ in range(n): k = struct.unpack_from('<hhh', raw, p); t = raw[p + 6:p + 6 + w]; p += 6 + w; P.append([','.join(map(str, k)), sorted({m for i in range(nb) if t[i >> 3] >> (i & 7) & 1 for m in mp[i]})])
 json.dump(dict(ass=0, nb=len(fb), P=P), open(sys.argv[4] + '.0bons', 'w')); print('cantos', len(P), 'blocos', nb, '->', len(fb), 'casados por lugar', {i: v for i, v in mp.items() if len(v) > 1})
