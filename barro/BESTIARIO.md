@@ -2,7 +2,7 @@
 
 Situação do plano: Proposta 2 **aprovada pelo dono**, em seis levas; ele testa cada uma antes da próxima. **LEVAS 1 (33ª rodada), 2 (36ª), 3 (38ª) e 4 (41ª) FEITAS.** As levas 5 e 6 só depois do teste dele.
 
-**No jogo agora: 42 tipos comuns e 20 chefes (62 criaturas).** Segredos (42ª rodada): chefe Gaspar, o Pedreiro, que levanta paredes de tijolo e passa por dentro delas. Leva 4: Arraia, Figura de proa, Gancheiro, Caranguejo-canhão; chefes Os Irmãos Faria, Almirante Ferrugem e A Coisa do Rio (luta em cima do bote). Leva 3: Ratos de maré, Acendedor, Lavadeira, Marionete, Polvo de parede, Afogada dos cabelos, Enfaixado, Costurados, Enfermeira; chefes O Cirurgião e O Leitor (era O Bibliotecário no plano); áreas Lazareto e Sala de Leitura. Leva 2: Arca viva, Escudeiro da porta, Carregador, Galgo do rei, Cavalo de guerra, Tratador; chefes A Matilha e O Montador; área Canil e Cavalariças do Rei. Leva 1: Gaivota cega, Rede viva, Cão do naufrágio, Centopeia de pedra, Sanguessuga, Mariposa de pavio, Lesma-mãe, Carcaça do sal (era a mula), Canário e Beata; chefes Matias, o que correu, e A Santa do Sal.
+**No jogo agora: 47 tipos comuns e 21 chefes (68 criaturas).** Segredos (42ª rodada): chefe Gaspar, o Pedreiro, que levanta paredes de tijolo e passa por dentro delas. Leva 4: Arraia, Figura de proa, Gancheiro, Caranguejo-canhão; chefes Os Irmãos Faria, Almirante Ferrugem e A Coisa do Rio (luta em cima do bote). Leva 3: Ratos de maré, Acendedor, Lavadeira, Marionete, Polvo de parede, Afogada dos cabelos, Enfaixado, Costurados, Enfermeira; chefes O Cirurgião e O Leitor (era O Bibliotecário no plano); áreas Lazareto e Sala de Leitura. Leva 2: Arca viva, Escudeiro da porta, Carregador, Galgo do rei, Cavalo de guerra, Tratador; chefes A Matilha e O Montador; área Canil e Cavalariças do Rei. Leva 1: Gaivota cega, Rede viva, Cão do naufrágio, Centopeia de pedra, Sanguessuga, Mariposa de pavio, Lesma-mãe, Carcaça do sal (era a mula), Canário e Beata; chefes Matias, o que correu, e A Santa do Sal.
 
 **Regra do dono sobre bichos:** animal comum de fazenda ou de casa não entra como é (matar um cavalo é estranho; gato, nunca). Cavalo, galgo e outros só mortos-vivos ou deformados. Aves e cães deformados, tudo bem. Vale para o cavalo de guerra e os galgos da leva das Cavalariças.
 
@@ -69,7 +69,7 @@ A primeira proposta (30 comuns e 18 chefes) o dono achou pouca. Regra: corpo, si
 2. Átrio, Guarda, Rodas e o Canil (6 comuns, 2 chefes).
 3. Cidade Baixa, Bairro Afundado e Lazareto (9 comuns, 2 chefes). **FEITA.**
 4. O Boa Hora e Cemitério de Navios (4 comuns, 3 chefes). **FEITA.**
-5. Jardim, Paço, Termas e Muralhas (11 comuns, 3 chefes).
+5. Jardim, Paço, Termas e Muralhas (11 comuns, 3 chefes). **Primeira parte FEITA** (Jardim e Paço: Leão de folhas, Cisne de sal, Cozinheiro, Armadura vazia, Retrato e O Par do Baile). Faltam Termas do Rei e Muralhas Altas.
 6. Torre, Ossário e O Fundo (7 comuns, 3 chefes).
 
 ### Cuidados

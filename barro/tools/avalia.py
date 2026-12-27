@@ -28,7 +28,10 @@ def mede(D):
     base = np.median([max(q['ma'][0], q['ma'][1] * .8) for a in D['acoes'] if a['k'] == 'espera' for q in a['Q'] if 'ma' in q] or [0]) # o que a malha já estica só de baixar os braços da pose de modelagem
     for ac in D['acoes']:
         k, Q = ac['k'], ac['Q']; Q = Q[18:] if k in ('espera', 'anda', 'recua') else Q; n = len(Q); J = np.array([q['j'] for q in Q]).reshape(n, 19, 3); O = np.array([[q['x'], q['y'], q['z']] for q in Q]); W = J + O[:, None]; t = np.arange(n) / 60; M = {}
-        def poe(nome, v, i=None, dur=.10): # valor que se sustenta por 'dur' segundos (um quadro isolado não reprova)
+        plano = np.array([1 if 'pl' in q else 0 for q in Q]) # Retrato de perfil: é uma linha, não há corpo para medir
+        def poe(nome, v, i=None, dur=.10):
+            if nome == 'pe' and any('gli' in q for q in Q): v = np.where(np.convolve([1 if 'gli' in q else 0 for q in Q], np.ones(9), 'same')[:len(v)] > 0, 0, v) # a dama atravessa o salão rodando na ponta dos pés, de saia até o chão: é para deslizar
+            if plano.any() and np.ndim(v) == 1 and len(v) == len(plano): v = np.where(np.convolve(plano, np.ones(9), 'same') > 0, np.median(np.asarray(v, float)[plano == 0]) if (plano == 0).any() else 0, v) # valor que se sustenta por 'dur' segundos (um quadro isolado não reprova)
             v = np.asarray(v, float); w = max(1, int(dur * 60)); s = np.array([np.min(v[max(0, j - w + 1):j + 1]) if j >= w - 1 else -1e9 for j in range(len(v))]); q = int(s.argmax()); M[nome] = (float(s[q]), q)
         F = feito(J); fora = np.array([q['est'] in ('some',) for q in Q])
         if k not in ('morre', 'ergue'):

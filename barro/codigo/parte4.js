@@ -21,7 +21,7 @@ export function iniciar4(c) { C = c; J = c.J; P = J.pl; const { INT, item, bau, 
   c.falsa('pesc', 111.0, 34, -113, 2, 2.3, 'x', 'lambri', 'Atrás da madeira há um vão do tamanho de uma criança');
   // jardim
   olha(106.6, .9, -60.6, 'Olhar a roseira de sal', ['Uma roseira do tamanho de uma casa, toda de sal. Alguém pendurou lanternas nela, e elas ainda não se apagaram.', 'Cada galho tem um nome riscado. São nomes de gente, não de flor.'], 2.6);
-  olha(113.6, 2.2, -81.2, 'Olhar a partitura', ['A valsa para no meio de um compasso. Os músicos também.', 'Embaixo da cadeira do violoncelo ficou um par de sapatos cheio de sal.'], 2.5);
+  olha(113.6, 2.2, -81.2, 'Olhar a partitura', () => { (S.h ||= {}).partit = 1; return S.h.valsa ? ['A página nova está no lugar. A tinta dela ainda parece molhada.'] : ['A valsa para no meio de um compasso. Os músicos também. Falta a última página.', 'Embaixo da cadeira do violoncelo ficou um par de sapatos cheio de sal.']; }, 2.5);
   olha(108.6, 2.0, -82.8, 'Olhar o bolo', ['Um bolo de festa, com nove velas. É sal puro.', 'Falta uma fatia. Alguém comeu mesmo assim, para não fazer desfeita.'], 2.2);
   olha(119.4, .4, -60.9, 'Olhar o balanço', ['Um balanço de criança. O jardim inteiro está seco, e a tábua está molhada.'], 2.);
   olha(121.8, 5.8, -52.2, 'Olhar pela luneta', () => ['Você encosta o olho. Do outro lado da água há um mastro partido, com a sua bandeira.', 'Mais longe, nada. Nenhum porto, nenhuma luz.', H().corpo ? 'Você procura o ponto exato onde se afogou. A água ali é igual à outra.' : 'Quem olhou por aqui antes de você riscou o latão com a unha: cinco traços, um para cada barco que chegou.'], 2.3);

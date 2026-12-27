@@ -8,7 +8,7 @@ from scipy.interpolate import RegularGridInterpolator as RGI
 import trimesh
 from trimesh.ray.ray_pyembree import RayMeshIntersector
 INT, OUT = sys.argv[1:3]; TEX = dict(np.load(INT + '/tex.npz')); OBJ = dict(np.load(INT + '/obj.npz')); GEN = dict(np.load(INT + '/gente.npz'))
-FERAS_ = ('beata', 'matias', 'santa', 'carregador', 'escudeiro', 'tratador', 'montador', 'enfaixado', 'costurado', 'enfermeira', 'cirurgiao', 'bibliotecario', 'figura', 'gancheiro', 'faria1', 'faria2', 'almirante', 'rosario', 'acendedor', 'lavadeira', 'marionete', 'afogadac') # gente de gente8.py: a textura vai em dados/feras.webp, não aqui (o total de camadas não pode passar de 256)
+FERAS_ = ('cozinheiro', 'retrato', 'par1', 'par2', 'beata', 'matias', 'santa', 'carregador', 'escudeiro', 'tratador', 'montador', 'enfaixado', 'costurado', 'enfermeira', 'cirurgiao', 'bibliotecario', 'figura', 'gancheiro', 'faria1', 'faria2', 'almirante', 'rosario', 'acendedor', 'lavadeira', 'marionete', 'afogadac') # gente de gente8.py: a textura vai em dados/feras.webp, não aqui (o total de camadas não pode passar de 256)
 CAM = [k for k in TEX if not k.startswith(('livros', 'navio', 'vela', 'costa', 'lajedo', 'pedra2', 'mastro', 'escada', 'cavalo', 'taca', 'pedra4') + FERAS_)]; cam = {k: i for i, k in enumerate(CAM)}; rng = np.random.default_rng(11)
 def ruido(P, f, seed=1, n=6):
     r = np.random.default_rng(seed); o = 0
