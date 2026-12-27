@@ -3,6 +3,17 @@
 import { S, tem } from './ficha.js'; import { ITENS } from './dados.js'; import { aviso } from './ui.js'; import * as Som from './som.js';
 const h = () => S.h || {}, li = k => () => !!S.itens[k], amaro = () => !!(h().amaro || h().rei);
 export const HIST = {
+  tijolo: ['Barro da olaria do Largo, cozido demais de um lado. Um telhado e um fio de prumo, riscados na massa ainda mole. O polegar de alguém ficou no canto. ~', li('c_gaspar'), 'O polegar é dele. Gaspar assinava com a mão que não sabia escrever.'],
+  prumo: ['Gaspar o deixou para uma criança do átrio que tinha medo do escuro, dizendo que ele aponta sempre para casa. ~', li('c_doisrei'), 'O primeiro peso não era de bronze. Era um brinquedo que uma princesa lhe deu, para ele não errar a parede.'],
+  baldemassa: ['O poceiro descia com ele na cabeça, por causa das pedras soltas. A massa secou por dentro no formato de um homem só. ~', li('c_poco'), 'Na borda, cinco marcas de dedo pequeno. Alguém tentou puxá-lo para cima.'],
+  badalomudo: ['Argola de um badalo que nunca bateu no sino. A fundidora a usava no dedo, para lembrar de não fazer barulho.'],
+  luvasmina: ['Os dedos foram mergulhados em tinta de cogumelo. No escuro acendem sozinhos, devagar. ~', li('c_turno'), 'São da mão mais alta da parede. A que ficou por último para apagar a luz dos outros.'],
+  mantalencol: ['Três lençóis de hospital costurados por alguém que sabia dar ponto em gente. No bolso de dentro cabe um recém-nascido. ~', li('c_berco'), 'O bolso está limpo. Nenhum grão de sal.'],
+  oratorio: ['A porta de um oratório de família, das que se fecham com duas mãos. O santo foi embora antes dos donos. ~', () => h().voz === 3, 'Dona Amélia a tirou das dobradiças para tapar uma fresta. Dizia que por ali entrava o frio, e não a água.'],
+  espeto: ['Quitéria deu por falta dele no banquete e culpou o cachorro do rei. O cachorro nunca se defendeu. ~', li('c_adega'), 'Cinco pessoas jantaram com este espeto por três anos. Ninguém reclamou do sal.'],
+  mantorei: ['Pesado demais para uma pessoa só. O forro tem dois tamanhos de ombro, um ao lado do outro, e o menor está quase novo. ~', li('c_doisrei'), 'Ela o usou uma tarde. Ele, só depois, sozinho, para ver se ainda tinha o cheiro.'],
+  marretag: ['Uma pedra de portal lavrada, presa com cunhas. Serviu para fechar oito portas. Para abrir, ele preferia as mãos. ~', () => h().voz === 3, 'Três marcas claras na face da pedra, lado a lado. Batidas leves, de quem pede licença.'],
+  colher: ['O fio não é de uso: ele a afiava à noite, para ter o que fazer com as mãos. Ainda há massa fresca perto do cabo.'],
   gancho: ['Feito para puxar um navio até o outro. Quem o usava pulava primeiro e só depois olhava para onde.'],
   ferrao: ['Ainda pinga. Os pescadores cortavam o ferrão antes de vender a arraia e jogavam no mar. O mar juntou todos no mesmo lugar.'],
   remofaria: ['A pá está rachada e foi amarrada com o cinto de alguém. No cabo há dois lugares gastos, lado a lado, de dois homens que remavam no mesmo banco. ~', li('c_faria'), 'Um lugar está mais fundo que o outro. Era o do que falava menos.'],
