@@ -67,7 +67,7 @@ def raio(s, osso, fim, k, sel=None):
 SAIF = {}; TEXF = {}; RIGS = {}; MOVS = {}
 def fecha_(nome, s, cor, con=1.25, sat=1., tom=(1, 1, 1), pag=1, div=2, Rz=128):
     V, F = sub(s.V, s.F, div); im = np.zeros((2, 2, 3), np.float32); p, n, c = pontos([(V, np.zeros((len(V), 2)), F, im)], 150000); lz = np.clip(.84 + .26 * n[:, 1], .55, 1.12)[:, None]; C = np.clip(cor(p, n) * lz, 0, 1)
-    vm, I, U, PG = desdobra(s.V, s.F, Rz, pag); T = nivel(assa(s.V[vm], I, U, PG, pag, p, C, Rz), con, sat, tom); W = s.W[vm]; i = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, i, 1); w /= w.sum(1, keepdims=True)
+    vm, I, U, PG = desdobra(s.V, s.F, Rz, pag); PG = np.where(PG >= pag, 0, PG); T = nivel(assa(s.V[vm], I, U, PG, pag, p, C, Rz), con, sat, tom); W = s.W[vm]; i = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, i, 1); w /= w.sum(1, keepdims=True)
     SAIF.update({nome + '.v': s.V[vm], nome + '.f': I, nome + '.u': U, nome + '.p': PG, nome + '.i': i, nome + '.w': w}); TEXF.update({nome if pag == 1 else f'{nome}{k}': paleta(t, 60) for k, t in enumerate(T)}); print(nome, len(I), 'tri', len(vm), 'vert', flush=True); s.C = cor
 sv = lambda a, b, x: (lambda k: k * k * (3 - 2 * k))(lim((x - a) / (b - a))); ferr, limo, coral, pano, rocha = tex('rusty_metal_04'), tex('mossy_rock'), tex('coral_fort_wall_02'), tex('medieval_wall_02'), tex('rock_boulder_dry'); sal, osso_ = T_('sal'), T_('osso')
 def pelo(k, p, n, f=70., sd=3): # pelo molhado colado no corpo: riscos compridos ao longo do bicho
@@ -110,7 +110,7 @@ def esp(s, base, topo, R, W, q=5): # cristal ou lasca colada no corpo (cone)
     o = len(s.V); s.V = np.concatenate([s.V, v]); s.F = np.concatenate([s.F, np.array(F) + o]); s.W = np.concatenate([s.W, np.repeat(W[None], len(v), 0)]); return v.mean(0)
 # ================================================================== CÃO DO NAUFRÁGIO: mastim de bordo afogado, só pele e osso
 R = Rig('fox_model', ['hips', 'spine_1', 'spine_2', 'spine_3', 'spine_4', 'spine_5', 'head', 'mouth', 'ear_1_l', 'ear_1_r', 'tail_1', 'tail_2', 'tail_3', 'tail_4', 'front_leg_shoulder_l', 'front_leg_shoulder_r'] + LR(PE) + LR(PF))
-tira_(R, 'cao', dict(parado='fox_idle', alerta='fox_idle-alert', anda='fox_walk', trota='fox_trot', corre='fox_run', espreita='fox_sneak', morde='fox_bite', late='fox_bark', uiva='fox_howl', pula='fox_jump', morre='fox_death', sacode='fox_shake-off', dorme='fox_sleep'), LR(['back_leg_foot', 'front_leg_ankle']))
+tira_(R, 'cao', dict(parado='fox_idle', alerta='fox_idle-alert', anda='fox_walk', trota='fox_trot', corre='fox_run', espreita='fox_sneak', morde='fox_bite', late='fox_bark', uiva='fox_howl', pula='fox_jump', morre='fox_death', sacode='fox_shake-off', dorme='fox_sleep', senta='fox_sit'), LR(['back_leg_foot', 'front_leg_ankle']))
 CRUC = (R.V.copy(), R.F.copy(), R.W.copy())
 def cao():
     s = R; V = s.V; T = s.todos; nar = T['nose']; c = np.array([0, 1.27, 1.02])
@@ -265,6 +265,34 @@ def gaivota():
     def cor2(p, n): a = np.array([.86, .66, .16])[None] * lim(.84 + .4 * ruido(p, 26, 3))[:, None]; as_ = np.abs(p[:, 0]) > .28; a = mix(a, a * [.70, .62, .55], as_ * .8 * lim(.6 + np.sin(np.abs(p[:, 0]) * 40) * .6)); a = mix(a, tri3(sal, p, n, 1.6) * 1.1, lim(ruido(p, 6, 7) * 3 - .5) * .9); d = np.min(np.linalg.norm(p[:, None] - np.array([[.10, .61, .77], [-.10, .61, .77]])[None], axis=2), 1); a = mix(a, np.array([.03, .03, .03]) * np.ones_like(a), lim(2.4 - d / .020)); return mix(a, np.array([.55, .38, .26]) * np.ones_like(a), ((p[:, 2] > .90) | (p[:, 1] < .34)) * 1.)
     fecha_('canario', s, cor2, 1.2, 1.05, Rz=128)
 gaivota()
+# ================================================================== LEÃO DE FOLHAS: arbusto podado em forma de leão. O corpo é uma almofada de folha; por baixo, onde a tesoura foi fundo demais, aparece galho; duas bagas vermelhas no lugar dos olhos
+def leaof():
+    k = np.array([1.24, .96, .98]); G = Rig('fox_model', RIGS['cao'].g); G.V, G.F, G.W = CRUC; G.V = G.V * k; G.R = RIGS['cao'].R * k; G.todos = {a: b * k for a, b in G.todos.items()}; s = G; T = s.todos; V = s.V
+    q = s.w('head', 'mouth'); c = T['head']; e = V - c; fo = sv(1.02, 1.30, V[:, 2]) * q; V = V + e * ([.18, .16, -.20] * q[:, None]); V[:, 0] += V[:, 0] * fo * .28; V[:, 1] += (V[:, 1] - c[1]) * fo * .12; s.V = V # focinho curto e largo
+    for d in 'lr': w = s.w('ear_1_' + d); b = T['ear_1_' + d]; V = V + ((V - b) * [-.1, -.52, .2]) * w[:, None] # orelha redonda
+    B = s.w('hips', 'spine_1', 'spine_2', 'spine_3', 'spine_4', 'spine_5'); m = T['spine_5'] * .62 + c * .38; d = V - m; l = np.linalg.norm(d * [1, 1, 1.35], axis=1) + 1e-6; jb = lim(1.35 - l / .42) * lim(s.w('spine_5', 'spine_4') * 1.4 + q * sv(1.06, .94, V[:, 2])); alvo = m + d / l[:, None] * [.325, .345, .205]; V = V + (alvo - V) * lim(jb * 1.6)[:, None]; s.V = V # juba: bola podada em volta do pescoço
+    t = s.w('tail_1', 'tail_2', 'tail_3', 'tail_4'); z = V[:, 2]; kt = -.62 + 1.15 * sv(-1.24, -1.40, z); V = V + ((V - [0, 1.08 * k[1], 0]) * [1, 1, 0]) * (kt * t)[:, None]; s.V = V # rabo fino com um pompom
+    for d in '_l', '_r':
+        for o, f, q_ in (('front_leg_upper', 'front_leg_lower', 1.42), ('front_leg_lower', 'front_leg_ankle', 1.75), ('front_leg_ankle', 'front_leg_foot', 1.85), ('back_leg_upper', 'back_leg_lower', 1.12), ('back_leg_lower', 'back_leg_ankle', 1.42), ('back_leg_ankle', 'back_leg_foot', 1.75), ('back_leg_foot', 'back_leg_toe', 1.55)):
+            if o + d in s.g: raio(s, o + d, T[f + d], q_)
+    ff = c + [0, -.015, .20]; hw = np.zeros(len(s.g)); hw[s.i('head')] = 1. # cara talhada: focinho em dois gomos, queixo, sobrancelhas
+    for o_, r_ in (((0, .02, .02), (.200, .185, .16)), ((.060, -.060, .135), (.082, .066, .080)), ((-.060, -.060, .135), (.082, .066, .080)), ((0, -.125, .110), (.070, .042, .065)), ((.082, .095, .125), (.075, .030, .050)), ((-.082, .095, .125), (.075, .030, .050)), ((0, .015, .135), (.044, .105, .070))):
+        P_, F_ = torno([(0, -1), (.6, -.8), (.95, -.3), (.95, .3), (.6, .8), (0, 1)], 9); P_, F_ = sub(P_, F_, 1); s.F = np.concatenate([s.F, F_ + len(s.V)]); s.V = np.concatenate([s.V, P_ * r_ + ff + o_]); s.W = np.concatenate([s.W, np.repeat(hw[None], len(P_), 0)])
+    mw = hw * .55; mw[s.i('spine_5')] = .45 # juba: coroa de gomos maiores que a cara, atrás dela
+    for q_ in range(13): an_ = q_ / 13 * 6.2832; g_ = 1.12 if q_ % 2 else .96; o_ = np.array([np.sin(an_) * .325, np.cos(an_) * .325 - .02, -.115 + .03 * np.cos(an_)]); P_, F_ = torno([(0, -1), (.6, -.8), (.95, -.3), (.95, .3), (.6, .8), (0, 1)], 8); P_ = P_ * [.112 * g_, .175 * g_, .105]; P_ = P_ @ rot(np.array([0, 0, 1.]), -an_).T; s.F = np.concatenate([s.F, F_ + len(s.V)]); s.V = np.concatenate([s.V, P_ + ff + o_]); s.W = np.concatenate([s.W, np.repeat(mw[None], len(P_), 0)])
+    B = np.concatenate([B, np.zeros(len(s.V) - len(B))]); V, F = s.V, s.F; a = V[F]; nn = np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]); N = np.zeros_like(V); [np.add.at(N, F[:, i], nn) for i in range(3)]; N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; V = V + N * (.016 + .055 * ruido(V, 9, 5) * lim(B * .8 + .35))[:, None]; s.V = V # calombos de folha
+    rn = np.random.RandomState(9); ar = np.linalg.norm(nn, axis=1); ii = rn.choice(len(F), 620, p=ar / ar.sum()); nv0 = len(V); Vx, Fx, Wx = [], [], []; o = nv0
+    for i in ii: # folhas soltas espetadas para fora
+        u = rn.dirichlet([1, 1, 1]); b = u @ V[F[i]]; n = nn[i] / (ar[i] + 1e-9); d = n * .75 + rn.randn(3) * .55; d /= np.linalg.norm(d); x_ = np.cross(d, rn.randn(3)); x_ /= np.linalg.norm(x_); h = .050 + .035 * rn.rand(); Vx += [b - d * .012, b + d * h * .5 + x_ * h * .30, b + d * h, b + d * h * .5 - x_ * h * .30]; Fx += [[o, o + 1, o + 2], [o, o + 2, o + 3]]; Wx += [u @ s.W[F[i]]] * 4; o += 4
+    s.V, s.F, s.W = np.concatenate([V, np.array(Vx)]), np.concatenate([F, np.array(Fx)]), np.concatenate([s.W, np.array(Wx)])
+    ol = [ff + [x * .088, .052, .165] for x in (1, -1)]
+    ol = np.array(ol); kn = cKDTree(np.array(Vx).reshape(-1, 4, 3).mean(1)); seb = T_('sebe')
+    def cor(p, n):
+        a = tri3(seb, p, n, 3.4) * [1.45, 1.75, 1.05] * lim(.62 + .55 * n[:, 1] + .9 * ruido(p, 16, 3))[:, None]; a = mix(a, np.array([.20, .13, .075]) * lim(.7 + 1.2 * ruido(p, 34, 8))[:, None], lim(ruido(p, 8, 21) * 6 - 2.9)); fo_ = lim(1.4 - kn.query(p)[0] / .020); a = mix(a, np.array([.34, .50, .19]) * lim(.75 + 1.1 * ruido(p, 26, 12))[:, None], fo_ * .85)
+        ju = ((p[:, 2] < ff[2] + .03) & (p[:, 2] > m[2] - .20 - .25 * (p[:, 1] - m[1])) & (np.hypot(p[:, 0], (p[:, 1] - ff[1])) > .185) | (p[:, 2] < ff[2] - .05) & (p[:, 2] > m[2] - .20 - .25 * (p[:, 1] - m[1]))) * (p[:, 1] > .70); a = mix(a, a.mean(1, keepdims=True) * [1.75, .86, .36], lim(ju) * .92) # a juba é de outra planta: folha de cobre
+        a = mix(a, np.array([.74, .78, .72]) * np.ones_like(a), lim(ruido(p, 12, 41) * 4 - 1.9 + .9 * lim(n[:, 1])) * .6); d = np.min(np.linalg.norm(p[:, None] - ol[None], axis=2), 1); a = mix(a, a * .12, lim(2.2 - d / .036)); a = mix(a, np.array([1., .20, .10]) * np.ones_like(a), lim(2.0 - d / .019)); u = p - ff; bo = (np.abs(u[:, 1] + .098 + .02 * np.cos(u[:, 0] * 45)) < .016) & (u[:, 2] > .08) & (np.abs(u[:, 0]) < .12) | (np.linalg.norm((u - [0, -.022, .205]) * [1, 1.5, .6], axis=1) < .036); return mix(a, a * .06, bo * 1.)
+    fecha_('leaof', s, cor, 1.25, 1.1, (1, 1, 1), 3); M = {k_: {**m, 'H': m['H'] * k, 'O': m['O'] * k, 'passo': m['passo'] * .98} for k_, m in MOVS['cao'].items()}; RIGS['leaof'] = s; MOVS['leaof'] = M
+leaof()
 # ================================================================== o que é desenhado por código no jogo usa estas camadas (128 x 128, repetem)
 def camada_(nome, f, con=1.2, n=48): # f(u, v) -> cor, u e v de 0 a 1, repetindo
     y_, x_ = np.meshgrid((np.arange(256) + .5) / 256, (np.arange(256) + .5) / 256, indexing='ij'); c = f(x_, y_); a = c[..., 3:] if c.shape[-1] > 3 else None; c = nivel(np.clip(c[..., :3], 0, 1).reshape(128, 2, 128, 2, 3).mean((1, 3)), con); c = paleta(c, n); TEXF[nome] = c if a is None else np.dstack([c, ((a.reshape(128, 2, 128, 2).mean((1, 3)) > .5) * 255).astype(np.uint8)])
@@ -290,19 +318,19 @@ camada_('ventosa', vent_)
 def grava(dest):
     buf = bytearray(); man = {}; J = {}
     def put(k, a, t): a = np.asarray(a).reshape(-1).astype({'f4': '<f4', 'u1': 'u1', 'u2': '<u2', 'i2': '<i2'}[t]); buf.extend(b'\0' * (-len(buf) % 4)); man[k] = [len(buf), int(a.size), t]; buf.extend(a.tobytes())
-    CAM = list(TEXF); GN = dict(np.load(f'{OUT}/gente.npz')); PG_ = {}; TG = np.load(f'{OUT}/tex.npz'); gente = [k[:-2] for k in GN if k.endswith('.v') and k[:-2] in ('beata', 'matias', 'santa', 'carregador', 'escudeiro', 'tratador', 'montador', 'acendedor', 'lavadeira', 'marionete', 'afogadac', 'enfaixado', 'costurado', 'costurado2', 'enfermeira', 'cirurgiao', 'bibliotecario', 'figura', 'gancheiro', 'faria1', 'faria2', 'almirante', 'rosario', 'pedreiro')]
+    CAM = list(TEXF); GN = dict(np.load(f'{OUT}/gente.npz')); PG_ = {}; TG = np.load(f'{OUT}/tex.npz'); gente = [k[:-2] for k in GN if k.endswith('.v') and k[:-2] in ('beata', 'matias', 'santa', 'carregador', 'escudeiro', 'tratador', 'montador', 'acendedor', 'lavadeira', 'marionete', 'afogadac', 'enfaixado', 'costurado', 'costurado2', 'enfermeira', 'cirurgiao', 'bibliotecario', 'figura', 'gancheiro', 'faria1', 'faria2', 'almirante', 'rosario', 'pedreiro', 'cozinheiro', 'retrato', 'par1', 'par2')]
     for n_ in gente: CAM += [k for k in TG.files if k not in CAM and (k == n_ or k[:-1] == n_ and k[-1].isdigit())]
     ix = {k: i for i, k in enumerate(CAM)}
     def solto(n, G, q4):
         pg = G[n + '.p']; lay = np.array([ix[f'{n}{p}'] if f'{n}0' in ix else ix[n] for p in pg]); put(n + '.pos', G[n + '.v'], 'f4'); put(n + '.uv', G[n + '.u'], 'f4'); put(n + '.lay', lay, 'u1'); put(n + '.idx', G[n + '.f'], 'u2'); i, w = G[n + '.i'], np.round(G[n + '.w'] * 255); w[:, 0] += 255 - w.sum(1); put(n + '.bi', i[:, :2], 'u1'); put(n + '.bw', w[:, :2], 'u1')
         if q4: put(n + '.bi2', i[:, 2:], 'u1'); put(n + '.bw2', w[:, 2:], 'u1')
-    for n in ('cao', 'mula', 'gaivota', 'canario', 'galgo', 'corcel'): solto(n, SAIF, 1)
+    for n in ('cao', 'mula', 'gaivota', 'canario', 'galgo', 'corcel', 'leaof'): solto(n, SAIF, 1)
     for n in gente:
         solto(n, GN, 0); put(n + '.osso', GN[n + '.r'], 'f4')
         for k in GN:
             if k.startswith(n + '.') and k[len(n):] in ('.g', '.h'): PG_[n if k.endswith('.g') else n + '.h'] = np.round(GN[k], 4).tolist()
     rig = {}
-    for r, s in RIGS.items(): rig[r] = dict(osso=s.g, pai=s.pai, r=np.round(s.R, 4).tolist(), mov={k: dict(n=m['n'], T=round(m['T'], 4), p=round(m['passo'], 3), ex=m['ex']) for k, m in MOVS[r].items()}); [(man.__setitem__(f'{r}.{k}.q', man[f'cao.{k}.q']) if r == 'galgo' else put(f'{r}.{k}.q', np.round(m['Q'] * 32767), 'i2'), put(f'{r}.{k}.h', m['H'], 'f4'), put(f'{r}.{k}.o', np.round(m['O'] * 8192), 'i2')) for k, m in MOVS[r].items()]
+    for r, s in RIGS.items(): rig[r] = dict(osso=s.g, pai=s.pai, r=np.round(s.R, 4).tolist(), mov={k: dict(n=m['n'], T=round(m['T'], 4), p=round(m['passo'], 3), ex=m['ex']) for k, m in MOVS[r].items()}); [(man.__setitem__(f'{r}.{k}.q', man[f'cao.{k}.q']) if r in ('galgo', 'leaof') else put(f'{r}.{k}.q', np.round(m['Q'] * 32767), 'i2'), put(f'{r}.{k}.h', m['H'], 'f4'), put(f'{r}.{k}.o', np.round(m['O'] * 8192), 'i2')) for k, m in MOVS[r].items()]
     json.dump(dict(cam=CAM, a=man, punho=PG_, rig=rig), open(dest + '/feras.json', 'w'), separators=(',', ':')); open(dest + '/feras.bin', 'wb').write(buf); W = 8; H_ = -(-len(CAM) // W); A = np.zeros((H_ * 128, W * 128, 4), np.uint8); A[..., 3] = 255
     for i, k in enumerate(CAM): t = TEXF[k] if k in TEXF else TG[k]; A[i // W * 128:i // W * 128 + 128, i % W * 128:i % W * 128 + 128, :t.shape[2]] = t
     Image.fromarray(A).save(dest + '/feras.webp', lossless=True, quality=100, method=6, exact=True); print('feras.bin', len(buf) // 1024, 'KB  feras.webp', os.path.getsize(dest + '/feras.webp') // 1024, 'KB', len(CAM), 'camadas', gente)

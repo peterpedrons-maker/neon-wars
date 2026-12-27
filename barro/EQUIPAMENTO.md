@@ -39,5 +39,9 @@ O dono confirmou que quer mais equipamento e mais coisas de usar.
 - **Uma peça por esconderijo:** Fio de prumo (pende para o segredo mais perto), Balde de massa, Argola do badalo (inimigos percebem você mais tarde), Luvas pintadas, Manta de berço, Porta do oratório (escudo grande), Espeto do banquete, Manto de dois.
 - **De Gaspar:** Marreta de Gaspar (duas mãos), Colher de pedreiro, feitiço Três fiadas (levanta uma parede por 9 s).
 
+## Entrou na 43ª rodada (leva 5, primeira parte: o baile)
+- **Armas:** Cutelo da ceia, Pluma de cisne (adaga; pelas costas fere mais), Espadim da valsa (do Par; poder Três por Quatro), Leque da lua (do Par; na outra mão, Sopro devolve o que vem voando). **Outra mão:** Moldura vazia (escudo leve, do Mestre da Música).
+- **Armadura e adornos:** Chapéu do cozinheiro, Juba de cobre, Elmo e Couraça de ninguém, Máscara do sol, Cartão de dança. **Feitiço:** Punhado de sal (jato curto e largo, deixa lento).
+
 ## Proposta (o dono quer crescer; fazer junto com as levas)
 Crescer junto com as levas de inimigos, porque peça nova sai de inimigo, chefe ou loja (nunca de graça): armas 47 → 80, escudos 5 → 14, armaduras 36 → 64 peças (12 conjuntos), anéis e colares 16 → 28, magias 6 → 20. Cada peça com forma e ideia próprias.
