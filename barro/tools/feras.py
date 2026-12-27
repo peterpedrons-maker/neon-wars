@@ -290,8 +290,8 @@ camada_('ventosa', vent_)
 def grava(dest):
     buf = bytearray(); man = {}; J = {}
     def put(k, a, t): a = np.asarray(a).reshape(-1).astype({'f4': '<f4', 'u1': 'u1', 'u2': '<u2', 'i2': '<i2'}[t]); buf.extend(b'\0' * (-len(buf) % 4)); man[k] = [len(buf), int(a.size), t]; buf.extend(a.tobytes())
-    CAM = list(TEXF); GN = dict(np.load(f'{OUT}/gente.npz')); PG_ = {}; TG = np.load(f'{OUT}/tex.npz'); gente = [k[:-2] for k in GN if k.endswith('.v') and k[:-2] in ('beata', 'matias', 'santa', 'carregador', 'escudeiro', 'tratador', 'montador', 'acendedor', 'lavadeira', 'marionete', 'afogadac', 'enfaixado', 'costurado', 'costurado2', 'enfermeira', 'cirurgiao', 'bibliotecario')]
-    for n_ in gente: CAM += [k for k in TG.files if k == n_ or k[:-1] == n_ and k[-1].isdigit()]
+    CAM = list(TEXF); GN = dict(np.load(f'{OUT}/gente.npz')); PG_ = {}; TG = np.load(f'{OUT}/tex.npz'); gente = [k[:-2] for k in GN if k.endswith('.v') and k[:-2] in ('beata', 'matias', 'santa', 'carregador', 'escudeiro', 'tratador', 'montador', 'acendedor', 'lavadeira', 'marionete', 'afogadac', 'enfaixado', 'costurado', 'costurado2', 'enfermeira', 'cirurgiao', 'bibliotecario', 'figura', 'gancheiro', 'faria1', 'faria2', 'almirante')]
+    for n_ in gente: CAM += [k for k in TG.files if k not in CAM and (k == n_ or k[:-1] == n_ and k[-1].isdigit())]
     ix = {k: i for i, k in enumerate(CAM)}
     def solto(n, G, q4):
         pg = G[n + '.p']; lay = np.array([ix[f'{n}{p}'] if f'{n}0' in ix else ix[n] for p in pg]); put(n + '.pos', G[n + '.v'], 'f4'); put(n + '.uv', G[n + '.u'], 'f4'); put(n + '.lay', lay, 'u1'); put(n + '.idx', G[n + '.f'], 'u2'); i, w = G[n + '.i'], np.round(G[n + '.w'] * 255); w[:, 0] += 255 - w.sum(1); put(n + '.bi', i[:, :2], 'u1'); put(n + '.bw', w[:, :2], 'u1')

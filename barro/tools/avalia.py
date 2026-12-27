@@ -6,6 +6,7 @@
 #   pose     pernas+tronco ou braços+tronco longe de qualquer pose gravada      joelho   dobra além do possível        malha   pele esticada ou amassada
 #   agacha   quadril baixo demais para quem está de pé                          apoio    corpo fora dos pés            pé      pé apoiado que escorrega
 #   arma     arma dentro do próprio corpo                                       mão      cabo de duas mãos com a mão esquerda solta perto dele
+#   chao     arma enterrada no chão (o cabo e os galhos dela, medidos pela própria forma)
 #   tronco   corpo dobrado demais num golpe (a coluna passa de deitada para quem está de pé)      costas   bate de costas para o alvo       nada     a ação pedida não aconteceu
 #   pendura  parado, tonto ou cansado com uma perna no ar (nem o pé nem o joelho dela tocam o chão)
 #   braço    braço dentro do tronco ou da cabeça                                tranco   junta que pula de um quadro ao outro      foto    corpo parado no meio da ação
@@ -16,8 +17,8 @@ C = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'corpus.npz
 GP, GB = [0, 6, 7, 8, 9], [0, 2, 3, 4, 5]
 TE, TD = cKDTree(X[:, [0, 6, 7]].reshape(len(X), -1)), cKDTree(X[:, [0, 8, 9]].reshape(len(X), -1)) # cada perna sozinha com o tronco: na média do corpo inteiro uma perna torta se perdia
 TP, TB = cKDTree(X[:, GP].reshape(len(X), -1)), cKDTree(X[:, GB].reshape(len(X), -1)); gr = lambda d, n: np.degrees(2 * np.arcsin(np.clip(d / np.sqrt(n) / 2, 0, 1))) # distância -> graus por parte do corpo
-LIM = dict(perna=(17, 27), atras=(.20, .34), cruza=(.12, .30), cai=(.30, .60), pose=(18, 29), joelho=(126, 145), malha=(.035, .09), agacha=(.62, .43), apoio=(.20, .45), pe=(.45, 1.4), arma=(.045, .14), mao=(.17, .30), braco=(.05, .13), tranco=(.14, .30), foto=(.28, .7), tronco=(56, 82), costas=(112, 150), pendura=(.10, .20))
-PESO = dict(perna=30, atras=32, cruza=28, cai=30, pose=30, joelho=25, malha=22, agacha=20, apoio=16, pe=16, arma=30, mao=18, braco=16, tranco=22, foto=20, tronco=30, costas=16, pendura=32); DEITA = ('morre', 'tonto', 'tonta', 'ergue'); CAIDO = DEITA + ('folga', 'atordoa', 'dor')
+LIM = dict(perna=(17, 27), atras=(.20, .34), cruza=(.12, .30), cai=(.30, .60), pose=(18, 29), joelho=(126, 145), malha=(.035, .09), agacha=(.62, .43), apoio=(.20, .45), pe=(.45, 1.4), arma=(.045, .14), chao=(.06, .18), mao=(.17, .30), braco=(.05, .13), tranco=(.14, .30), foto=(.28, .7), tronco=(56, 82), costas=(112, 150), pendura=(.10, .20))
+PESO = dict(perna=30, atras=32, cruza=28, cai=30, pose=30, joelho=25, malha=22, agacha=20, apoio=16, pe=16, arma=30, chao=24, mao=18, braco=16, tranco=22, foto=20, tronco=30, costas=16, pendura=32); DEITA = ('morre', 'tonto', 'tonta', 'ergue'); CAIDO = DEITA + ('folga', 'atordoa', 'dor')
 def seg(p, a, b): e = b - a; u = np.clip(((p - a) * e).sum(-1) / np.maximum(1e-9, (e * e).sum(-1)), 0, 1); return np.linalg.norm(p - a - e * u[..., None], axis=-1), u
 def mede(D):
     R = np.array(D['R']) * D['alt']; L = np.linalg.norm(R[13] - R[14]) + np.linalg.norm(R[14] - R[15]); co = np.array(D['corpo']); S = [(13, 14), (14, 15), (16, 17), (17, 18), (0, 2), (2, 4), (6, 7), (4, 4)]; raio = []
@@ -59,17 +60,18 @@ def mede(D):
             ap |= (np.array([q['pt'] for q in Q])[:, [1, 4]] / L < .062) if 'pt' in Q[0] else False; poe('pe', np.where(ap.any(1), np.where(ap, v, 9).min(1), 0) * (.5 if D['saia'] == 2 else 1), dur=.15)
         nu = [(x['b'], np.array(x['L'])) for x in D['nuvem']]
         if nu:
-            fundo = np.zeros(n); qual = [0] * n; mao = np.full(n, 9.)
+            fundo = np.zeros(n); terra = np.zeros(n); qual = [0] * n; mao = np.full(n, 9.)
             palma = J[:, 8] + un(J[:, 8] - J[:, 7]) * .10 * L
             for i in range(n):
                 if 'na' in Q[i]: continue # arma arremessada
                 for b, l in nu:
-                    m = np.array(Q[i]['mm'][0 if b == 12 else 1]).reshape(4, 4).T; w = l @ m[:3, :3].T + m[:3, 3]
+                    m = np.array(Q[i]['mm'][0 if b == 12 else 1]).reshape(4, 4).T; w = l @ m[:3, :3].T + m[:3, 3]; terra[i] = max(terra[i], -np.percentile(w[:, 1], 3) / L)
                     for s, ((a, z), r) in enumerate(zip(S, raio)):
                         if b == 8 and a == 6: continue
                         A0 = J[i, a]; B0 = J[i, z] if z != a else J[i, a] + (J[i, 4] - J[i, 3]) * .8; d, u = seg(w, A0, B0); x = (r - d.min()) / L * (.35 if D['saia'] and a in (13, 14, 16, 17) else 1)
                         if x > fundo[i]: fundo[i] = x; qual[i] = a
                     if b == 12 and D['pun']: g = m[:3, :3] @ np.array(D['pun'][0]) + m[:3, 3]; e = m[:3, :3] @ np.array(D['pun'][1]); pr = (w - g) @ e / (e @ e); de = np.linalg.norm(w - g - pr[:, None] * e, axis=-1); fi = pr[de < .09 * L]; fi = fi if len(fi) else pr; mao[i] = min(mao[i], min(seg(palma[i], g + e * fi.min(), g + e * fi.max())[0], seg(J[i, 8], g + e * fi.min(), g + e * fi.max())[0]) / L)
+            poe('chao', terra, dur=.12)
             if k != 'morre': poe('arma', fundo, dur=.07); M['arma'] += (['bacia', '', 'peito', '', 'cabeça', '', 'braço E', '', '', '', '', '', '', 'coxa E', 'canela E', '', 'coxa D', 'canela D'][qual[M['arma'][1]]],)
             if D['duas'] and k not in CAIDO + ('espera', 'recua', 'anda'): poe('mao', np.where(mao < .5, mao, 0), dur=.12)
         fb = np.zeros(n)

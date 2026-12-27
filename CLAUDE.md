@@ -662,3 +662,8 @@ Grunk (goblin), Morvath (esqueleto), Gorgash (ogro), Rei dos Ratos, **Rei Esquec
   - **Restam abaixo da nota:** quase tudo do Guardião (cabo da âncora encostando no peito e pés no giro), Matias (`talho`) e Afogado se levantando. Mexer no modo geral de dar passos (`vida.js`) para salvar uma ação costuma estragar outras: corrigir primeiro a própria ação, e medir o elenco inteiro.
   - **Bicho pequeno também tem de ser entendido num olhar:** os ratos pareciam folhas vermelhas no chão; ganharam corcova, orelhas, olhos que brilham e 40% de tamanho. Conferir em foto no lugar real, na luz de lá.
   - **Partícula:** nuvem é redonda e meio transparente (`tipo: .7`), nunca bloco preto chapado, que parece buraco no cenário; e nada colado na câmera cobre a tela (limite no `efeitos.js`).
+- **40ª RODADA, ESQUELETO DAS ARMAS (dono: "se necessário for, crie esqueleto também das armas pra não ter problema"):**
+  - **REGRA: a arma também tem esqueleto.** `esqueleto()` em `livra.js` tira da própria forma da arma o cabo e os galhos (braços de âncora, garras, lâmina torta). Arma nova não precisa de nada à mão. Os galhos desviam do corpo inteiro e também do CHÃO.
+  - `raiox.py` desenha a arma em verde e pinta de vermelho onde ela entra no corpo (`--semarma` esconde). O avaliador ganhou o critério `chao` (arma enterrada). Com essa régua a versão anterior tinha 112 de 516 movimentos reprovados; agora são 34, média 97. O Guardião foi de 15 para 2.
+  - `ar` nos laços gravados (`LACO` em `vida.js`): x negativo = a arma pende para o lado de fora; positivo faz ela cruzar as pernas.
+  - **Texturas de bichos e gente passaram de 256 camadas:** agora são 16 bits (`arr()` em `motor.js`). Corpo novo com textura trocada = conferir isso primeiro.
