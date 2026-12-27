@@ -3,7 +3,7 @@
 // Reprova: nasce dentro de parede; o meio do corpo cruza uma parede; parte do corpo fica mais de 25 cm do outro lado dela.
 const { chromium } = require('playwright'); (async () => { const [pt = '0/1', tipos = '', seg = '12'] = process.argv.slice(2), [pa, tot] = pt.split('/').map(Number);
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 200, height: 100 } }); p.on('pageerror', e => console.log('ERR', e.message.slice(0, 300)));
-  await p.goto('http://localhost:' + (process.env.PORTA || 8770) + '/index.html?dbg&foto&deus&rapido&semcena'); await p.waitForFunction('window.pronto', null, { timeout: 90000 });
+  await p.addInitScript({ path: __dirname + '/leve.js' }); await p.goto('http://localhost:' + (process.env.PORTA || 8770) + '/index.html?dbg&foto&deus&rapido&semcena'); await p.waitForFunction('window.pronto', null, { timeout: 90000 });
   const n = await p.evaluate(async () => { window.requestAnimationFrame = () => 0; J.manual = 1; const C = await import('./codigo/colisao.js'), { T } = await import('./codigo/motor.js'), V = T.Vector3;
     jg.comeca({ v: 2, at: { forca: 8, vigor: 8, folego: 9, saber: 5 }, eq: { arma: 'sabre', escudo: 'broquel', corpo: 'camisa' }, itens: { sabre: 1, broquel: 1, camisa: 1 }, feit: '', nv: 5, vida: 999, mag: 9, qt: { alga: 5 }, concha: 5, mel: {}, pvila: 1, mare: 0, porta: 1, esq: 2, h: { baixo: 1, d: {}, cen: {} } }); for (let i = 0; i < 5; i++) passoJogo(1 / 30);
     const a = new V(), c = new V(), m4 = new T.Matrix4(), t4 = new T.Matrix4();

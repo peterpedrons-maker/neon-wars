@@ -3,6 +3,17 @@
 import { S, tem } from './ficha.js'; import { ITENS } from './dados.js'; import { aviso } from './ui.js'; import * as Som from './som.js';
 const h = () => S.h || {}, li = k => () => !!S.itens[k], amaro = () => !!(h().amaro || h().rei);
 export const HIST = {
+  gancho: ['Feito para puxar um navio até o outro. Quem o usava pulava primeiro e só depois olhava para onde.'],
+  ferrao: ['Ainda pinga. Os pescadores cortavam o ferrão antes de vender a arraia e jogavam no mar. O mar juntou todos no mesmo lugar.'],
+  remofaria: ['A pá está rachada e foi amarrada com o cinto de alguém. No cabo há dois lugares gastos, lado a lado, de dois homens que remavam no mesmo banco. ~', li('c_faria'), 'Um lugar está mais fundo que o outro. Era o do que falava menos.'],
+  sabrealm: ['A guarda é de almirante, a lâmina é de marinheiro comum. A dele quebrou, e ninguém teve coragem de lhe contar que era a mesma da vida toda. ~', li('c_diario'), 'Nove riscos perto da ponta, um para cada medalha. O décimo começa e para no meio.'],
+  dentecoisa: ['Encaixa na haste como se tivesse nascido para isso. Perto da raiz há um aro de ferro com um resto de vidro: foi lanterna de barqueiro. ~', () => h().nicoC, 'Nicolau conhece o vidro. Era do bote do irmão mais novo dele, que ele procurou por trinta anos.'],
+  portinhola: ['A tampa de uma boca de canhão. Do lado de fora está pintado um rosto sorrindo, para o inimigo ver antes do tiro.'],
+  bicorne: ['O forro está encharcado de um suor que não seca. ~', li('c_ordem'), 'Dentro da aba há um papel dobrado até ficar do tamanho de uma unha. É a mesma ordem. Ele a usava encostada na testa.'],
+  casacaalm: ['O azul virou ferrugem de dentro para fora. No peito, nove marcas claras onde ficavam medalhas e uma décima, que nunca teve nada. ~', li('c_irmas'), 'A décima marca tem três furos pequenos, em fila. Alguém prendeu ali três nomes e depois tirou.'],
+  argola: ['Os gancheiros batiam a argola no mastro para avisar que iam saltar. Era educação. Agora batem depois.'],
+  nogemeo: ['Um nó que só fecha com duas mãos de pessoas diferentes. Foi cortado, não desfeito. ~', li('c_faria'), 'Pela marca, os dois puxaram ao mesmo tempo, cada um para o lado do outro.'],
+  olhofig: ['Olho de vidro da proa de As Três Irmãs. A calafate tirou quando o navio ainda cheirava a pinho, para ele enxergar o caminho. Brilha para o lado onde fica a terra.'],
   // o Boa Hora
   punhal: ['Curto e rápido, de cortar corda. Ainda há fiapos de amarra presos no fio: alguém o usou com pressa, na última noite. ~', () => h().ancora, 'Você se lembra agora. A amarra era da âncora e a pressa era sua. Não adiantou, mas alguém no navio tentou.'],
   castical: ['Latão maciço, com uma vela que não molhou. O grumete tinha medo do escuro, e todas as noites alguém a levava até a rede dele sem dizer nada. ~', li('c_filho'), 'Era o capitão. Ele nunca mais deixou um menino sozinho no escuro.'],

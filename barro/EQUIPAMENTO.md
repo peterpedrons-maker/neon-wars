@@ -29,5 +29,11 @@ O dono confirmou que quer mais equipamento e mais coisas de usar.
 - **Feitiços:** Silêncio (para tudo em volta por 3 s), Ponto cruzado (puxa o inimigo), Pavio (linha de fogo no chão).
 - Totais agora: 54 armas, 8 escudos, 43 peças de armadura, 10 feitiços.
 
+## Entrou na 41ª rodada (leva 4)
+- **Armas:** Gancho de abordagem, Ferrão de arraia (envenena), Remo dos Faria (duas mãos, varre), Sabre do Almirante, Dente da Coisa (a haste mais comprida). **Outra mão:** Tampa de portinhola.
+- **Armadura e adornos:** Bicorne do Almirante, Casaca enferrujada, Argola de gancheiro, Nó dos irmãos, Olho da figura.
+- **Feitiço:** Bordada (três tiros de canhão em fila). **De usar:** Barrilete de pólvora (pavio curto; os inimigos também o fazem explodir).
+- Totais agora: 59 armas, 9 escudos, 45 peças de armadura, 11 feitiços.
+
 ## Proposta (o dono quer crescer; fazer junto com as levas)
 Crescer junto com as levas de inimigos, porque peça nova sai de inimigo, chefe ou loja (nunca de graça): armas 47 → 80, escudos 5 → 14, armaduras 36 → 64 peças (12 conjuntos), anéis e colares 16 → 28, magias 6 → 20. Cada peça com forma e ideia próprias.

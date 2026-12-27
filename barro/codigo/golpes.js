@@ -47,6 +47,7 @@ export const SEQ = {
   croque: ['lanca', 'gancho'], arpao: ['ombro', 'lanca'], lanca: ['lanca', 'lanca', 'varreH'], tridente: ['lanca', 'torce'], lancamare: ['lanca', 'giraH', 'ombro'], alabarda: ['ceifa', 'estoca2', 'abate'],
   remo: ['ceifa', 'ceifaV', 'abate'], varejao: ['estoca2', 'ceifa', 'ceifaV'], marrao: ['abate', 'diagonal'], malhao: ['abate', 'ceifa', 'levanta'], montvelho: ['ceifa', 'diagonal'], arcocaca: ['coice'], arcobarb: ['coice'], arcocost: ['coice'], arcosebe: ['coice'],
   picareta: ['racha', 'tomba'], picagrande: ['abate', 'ceifa', 'abate'],
+  gancho: ['gancho', 'racha', 'volta'], ferrao: ['risco', 'talho', 'alta'], remofaria: ['giraH', 'panelada', 'abate'], sabrealm: ['talho', 'volta', 'racha', 'longa'], dentecoisa: ['lanca', 'torce', 'ceifa'],
   varaluz: ['estoca2', 'varreH', 'ombro'], bateroupa: ['chapa', 'chapaV', 'panelada'], bisturi: ['talho', 'talhoV', 'risco'], serra: ['tomba', 'volta', 'racha'], cortapapel: ['estoca', 'alta', 'dentro', 'longa'],
   lancaj: ['estoca2', 'ombro', 'ceifa'], espmonta: ['direita', 'volta', 'tomba', 'estoca'], espadao: ['diagonal', 'ceifaV'], montante: ['ceifa', 'ceifaV', 'abate'] };
 // ------------------------------------------------------------------ monta as chaves: [u, mão, giro, curva]; u: 0 começo, 1 contato, 2 fim
