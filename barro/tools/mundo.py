@@ -8,7 +8,8 @@ from scipy.interpolate import RegularGridInterpolator as RGI
 import trimesh
 from trimesh.ray.ray_pyembree import RayMeshIntersector
 INT, OUT = sys.argv[1:3]; TEX = dict(np.load(INT + '/tex.npz')); OBJ = dict(np.load(INT + '/obj.npz')); GEN = dict(np.load(INT + '/gente.npz'))
-CAM = [k for k in TEX if not k.startswith(('livros', 'navio', 'vela', 'costa', 'lajedo', 'pedra2', 'mastro', 'escada', 'cavalo', 'taca', 'pedra4'))]; cam = {k: i for i, k in enumerate(CAM)}; rng = np.random.default_rng(11)
+FERAS_ = ('beata', 'matias', 'santa', 'carregador', 'escudeiro', 'tratador', 'montador', 'enfaixado', 'costurado', 'enfermeira', 'cirurgiao', 'bibliotecario', 'acendedor', 'lavadeira', 'marionete', 'afogadac') # gente de gente8.py: a textura vai em dados/feras.webp, não aqui (o total de camadas não pode passar de 256)
+CAM = [k for k in TEX if not k.startswith(('livros', 'navio', 'vela', 'costa', 'lajedo', 'pedra2', 'mastro', 'escada', 'cavalo', 'taca', 'pedra4') + FERAS_)]; cam = {k: i for i, k in enumerate(CAM)}; rng = np.random.default_rng(11)
 def ruido(P, f, seed=1, n=6):
     r = np.random.default_rng(seed); o = 0
     for k in range(n): d = r.normal(size=3); d /= np.linalg.norm(d); o = o + np.sin(P @ d * f * r.uniform(.55, 1.6) + r.uniform(0, 6.28))
@@ -138,7 +139,7 @@ for k_ in range(3): sala(-31 + k_ * 4, -66, -28 + k_ * 4, -62, 4., 6.8, 'laje', 
 sala(-6, -67, -2, -66, 4., 8.6, 'xadrez', 'arenito', 'arenito', 'arenito_m'); sala(-8, -74, 0, -67, 4., lambda x, z: 8.6 - 2. * (abs(x + 4) / 4) ** 2, 'piso', 'arenito', 'teto', 'arenito_m'); sala(-6, -79, -2, -74, 4., lambda x, z: 8. - 1.6 * (abs(x + 4) / 2) ** 2, 'xadrez', 'arenito', 'teto', 'arenito_m')
 sala(-7, -106, -1, -101, 4., 11., 'leque', 'arenito', 'arenito', 'arenito_m')
 FECHA = set(); ABRE = {}; CAMADA = 'base' # ABRE: (camada, i, j, di, dj) -> (y0, y1), vão na parede. FECHA: parede entre duas salas vizinhas da mesma camada
-ETAPA = 'celas'; exec(open(AQUI + '/cidade.py').read()); exec(open(AQUI + '/paco.py').read()); ETAPA = 'v_celas'; exec(open(AQUI + '/voltas.py').read()); ETAPA = 'w_celas'; exec(open(AQUI + '/voltas2.py').read()); ETAPA = 'r_celas'; exec(open(AQUI + '/rodas.py').read()); ETAPA = 'e_celas'; exec(open(AQUI + '/entranhas.py').read()); ETAPA = 'c_celas'; exec(open(AQUI + '/cais.py').read()); ETAPA = 'k_celas'; exec(open(AQUI + '/canil.py').read())
+ETAPA = 'celas'; exec(open(AQUI + '/cidade.py').read()); exec(open(AQUI + '/paco.py').read()); ETAPA = 'v_celas'; exec(open(AQUI + '/voltas.py').read()); ETAPA = 'w_celas'; exec(open(AQUI + '/voltas2.py').read()); ETAPA = 'r_celas'; exec(open(AQUI + '/rodas.py').read()); ETAPA = 'e_celas'; exec(open(AQUI + '/entranhas.py').read()); ETAPA = 'c_celas'; exec(open(AQUI + '/cais.py').read()); ETAPA = 'k_celas'; exec(open(AQUI + '/canil.py').read()); ETAPA = 'z_celas'; exec(open(AQUI + '/lazareto.py').read())
 AR = (-4., 4., -90., 13.) # arena: centro x, piso, z, raio
 def alvenaria():
     fu = lambda p: [p[0] / 2, p[2] / 2]
@@ -187,6 +188,8 @@ for E_ in ('f1', 'f2', 'f3', 'f4', 'topo'):
     alvenaria()
 CEL = {}; ETAPA = 'k_can'; CAMADA = 'can'; FURO = set(); exec(open(AQUI + '/canil.py').read()); alvenaria()
 CEL = {}; ETAPA = 'k_alto'; CAMADA = 'can2'; FURO = set(); exec(open(AQUI + '/canil.py').read()); alvenaria()
+CEL = {}; ETAPA = 'z_laz'; CAMADA = 'laz'; FURO = set(); exec(open(AQUI + '/lazareto.py').read()); alvenaria()
+CEL = {}; ETAPA = 'z_alto'; CAMADA = 'laz2'; FURO = set(); exec(open(AQUI + '/lazareto.py').read()); alvenaria()
 CEL = CEL_1; FURO = FURO_1; marcas()
 def escadinha(x0, x1, z0, z1, y0, y1, eixo, n): # degraus para a piscina do átrio, com rampa invisível
     for k in range(n):
@@ -277,7 +280,7 @@ def PISO(x, z, y=30.):
 def ch(x, z, y=None): return PISO(x, z, y if y is not None else (3.2 if z > -46 else 6.))
 prop = lambda n, x, z, a=0, e=1., dy=0., M=None, y=None, **k: objeto(n, (x, ch(x, z, y) + dy, z), ry(a) if M is None else M, e, **k)
 # --- praia
-def pau(a, b, r, L='tabua2', n=6): a, b = np.array(a, float), np.array(b, float); d = b - a; h = np.linalg.norm(d); d /= h; s = np.cross([0, 1, 0], d); s = s / max(np.linalg.norm(s), 1e-6) if np.linalg.norm(s) > 1e-3 else np.array([1., 0, 0]); M = np.stack([s, d, np.cross(s, d)], 1); m = max(1, int(h / 1.4)); an_ = np.linspace(0, 2 * np.pi, n + 1); Q = [[M @ [r * np.sin(an_[i + u]), h * (k + v) / m, r * np.cos(an_[i + u])] + a for u, v in ((0, 0), (1, 0), (1, 1), (0, 1))] for i in range(n) for k in range(m)]; quads(Q, [[[(i + u) * .2, (k + v) * h / m / 2] for u, v in ((0, 0), (1, 0), (1, 1), (0, 1))] for i in range(n) for k in range(m)], L)
+def pau(a, b, r, L='tabua2', n=6, **kq): a, b = np.array(a, float), np.array(b, float); d = b - a; h = np.linalg.norm(d); d /= h; s = np.cross([0, 1, 0], d); s = s / max(np.linalg.norm(s), 1e-6) if np.linalg.norm(s) > 1e-3 else np.array([1., 0, 0]); M = np.stack([s, d, np.cross(s, d)], 1); m = max(1, int(h / 1.4)); an_ = np.linspace(0, 2 * np.pi, n + 1); Q = [[M @ [r * np.sin(an_[i + u]), h * (k + v) / m, r * np.cos(an_[i + u])] + a for u, v in ((0, 0), (1, 0), (1, 1), (0, 1))] for i in range(n) for k in range(m)]; quads(Q, [[[(i + u) * .2, (k + v) * h / m / 2] for u, v in ((0, 0), (1, 0), (1, 1), (0, 1))] for i in range(n) for k in range(m)], L, **kq)
 def navio(t, M): # cavername: quilha, costelas e o que sobrou do tabuado
     r = np.random.default_rng(21); Lg, Wd, Dp = 10.5, 3.3, 4.6; meia = lambda u: Wd * (1 - abs(u) ** (2.2 if u < 0 else 3.4)) ** .8; alt = lambda u: Dp * (1 + .28 * u * u + .10 * u); base = lambda u: .55 * abs(u) ** 5 * Dp
     P = lambda u, s, e, o=0.: np.array([e * (meia(u) * np.sin(s * np.pi / 2) ** .62 + o), base(u) + (alt(u) - base(u)) * (1 - np.cos(s * np.pi / 2)) ** .85, u * Lg]); us = np.linspace(-.94, .94, 15)
@@ -384,6 +387,7 @@ ETAPA = 'c_coisas'; exec(open(AQUI + '/cais.py').read())
 ETAPA = 'e_conchas'; exec(open(AQUI + '/entranhas.py').read())
 ETAPA = 'k_coisas'; exec(open(AQUI + '/canil.py').read())
 ETAPA = 'a_coisas'; exec(open(AQUI + '/acampamento.py').read()) # o acampamento do capitão, na praia
+ETAPA = 'z_coisas'; exec(open(AQUI + '/lazareto.py').read())
 # ================================================================== água (malha com profundidade)
 def agua(nome, x0, z0, x1, z1, y, passo=1., tipo='poca', dentro=None):
     xs, zs = np.arange(x0, x1 + 1e-6, passo), np.arange(z0, z1 + 1e-6, passo); X_, Z_ = np.meshgrid(xs, zs, indexing='ij'); o = np.stack([X_.ravel(), np.full(X_.size, y + .02), Z_.ravel()], 1); l, ir, _ = _tri.intersects_location(o, np.tile([0, -1., 0], (len(o), 1)), multiple_hits=False); D = np.full(len(o), 9. if tipo == 'mar' else -1.); D[ir] = y + .02 - l[:, 1]
@@ -397,6 +401,7 @@ ETAPA = 'r_agua'; exec(open(AQUI + '/rodas.py').read())
 ETAPA = 'e_agua'; exec(open(AQUI + '/entranhas.py').read())
 ETAPA = 'm_agua'; exec(open(AQUI + '/mare.py').read())
 ETAPA = 'c_agua'; exec(open(AQUI + '/cais.py').read())
+ETAPA = 'z_agua'; exec(open(AQUI + '/lazareto.py').read())
 # ================================================================== LUZ
 print('triângulos', {k: sum(len(a[0]) for a in v) for k, v in G.items()}, 'luzes', len(LUZ))
 J = {k: [np.concatenate(z) for z in zip(*v)] for k, v in G.items()}; ALB = np.array([TEX[k][..., :3].mean((0, 1)) / 255 for k in CAM]) ** 1.6
@@ -455,7 +460,8 @@ def put(k, a, t):
     man[k] = [len(buf), int(a.size), t]; buf.extend(a.tobytes())
 enc = lambda c: np.round(np.sqrt(lim(c / 3.)) * 255)
 def malha_bin(nome, P, U, L, C, Fk, bloco=12.):
-    c = P.mean(1); ck = np.floor(c[:, [0, 2]] / bloco).astype(int); u, i = np.unique(ck, axis=0, return_inverse=True); i = i.ravel(); LI = []
+    c = P.mean(1); X_, Y_, Z_ = c.T; lz_ = (Y_ < -.25) & (Y_ > -13.6) & (Z_ > -64.4) & (Z_ < -23) & (X_ > -18.8) & (X_ < np.where(Z_ < -48.8, 29.3, 17.8)); sl_ = (X_ > 48.02) & (X_ < 65.6) & (Z_ > -112.6) & (Z_ < -97.4) & (Y_ > -6.1) & (Y_ < 4.2); ck = np.column_stack([np.floor(c[:, [0, 2]] / bloco).astype(int), lz_ + 2 * sl_]); # hospital e sala de leitura em blocos só deles: quem está no salão de cima não desenha o que está embaixo
+    u, i = np.unique(ck, axis=0, return_inverse=True); i = i.ravel(); LI = []
     v = P.reshape(-1, 3) + ([0, 0, 130] if nome == 'cidade' else [0, 0, 0]); vu = U - np.floor(U.min(1, keepdims=True)); D = np.concatenate([np.round(v * 256), np.round(vu.reshape(-1, 2) * 1024), np.repeat(L, 3)[:, None], enc(C.reshape(-1, 3)), np.round(lim(Fk.reshape(-1, 1)) * 255), np.repeat(i, 3)[:, None]], 1).astype(np.int64); w, a = np.unique(D, axis=0, return_inverse=True); a = a.ravel().reshape(-1, 3); vb = w[:, -1]; ordv = w
     put(nome + '.pos', ordv[:, :3], 'i2'); put(nome + '.uv', ordv[:, 3:5], 'i2'); put(nome + '.lay', ordv[:, 5], 'u1'); put(nome + '.cor', ordv[:, 6:10], 'u1'); o = np.argsort(i, kind='stable'); put(nome + '.idx', a[o], 'u4'); n = np.bincount(i, minlength=len(u)); s = np.concatenate([[0], np.cumsum(n)])
     for k in range(len(u)): p = P[o[s[k]:s[k + 1]]].reshape(-1, 3); LI.append([int(s[k] * 3), int(n[k] * 3), *[round(float(x), 2) for x in (*p.min(0), *p.max(0))]])

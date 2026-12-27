@@ -1,8 +1,8 @@
 # DROWNED CROWN: levantamento e plano de criaturas
 
-Situação do plano: Proposta 2 **aprovada pelo dono**, em seis levas; ele testa cada uma antes da próxima. **LEVAS 1 (33ª rodada) e 2 (36ª rodada) FEITAS.** As levas 3 a 6 só depois do teste dele.
+Situação do plano: Proposta 2 **aprovada pelo dono**, em seis levas; ele testa cada uma antes da próxima. **LEVAS 1 (33ª rodada), 2 (36ª) e 3 (38ª) FEITAS.** As levas 4 a 6 só depois do teste dele.
 
-**No jogo agora: 29 tipos comuns e 14 chefes (43 criaturas).** Leva 2: Arca viva, Escudeiro da porta, Carregador, Galgo do rei, Cavalo de guerra, Tratador; chefes A Matilha e O Montador; área Canil e Cavalariças do Rei. Leva 1: Gaivota cega, Rede viva, Cão do naufrágio, Centopeia de pedra, Sanguessuga, Mariposa de pavio, Lesma-mãe, Carcaça do sal (era a mula), Canário e Beata; chefes Matias, o que correu, e A Santa do Sal.
+**No jogo agora: 38 tipos comuns e 16 chefes (54 criaturas).** Leva 3: Ratos de maré, Acendedor, Lavadeira, Marionete, Polvo de parede, Afogada dos cabelos, Enfaixado, Costurados, Enfermeira; chefes O Cirurgião e O Leitor (era O Bibliotecário no plano); áreas Lazareto e Sala de Leitura. Leva 2: Arca viva, Escudeiro da porta, Carregador, Galgo do rei, Cavalo de guerra, Tratador; chefes A Matilha e O Montador; área Canil e Cavalariças do Rei. Leva 1: Gaivota cega, Rede viva, Cão do naufrágio, Centopeia de pedra, Sanguessuga, Mariposa de pavio, Lesma-mãe, Carcaça do sal (era a mula), Canário e Beata; chefes Matias, o que correu, e A Santa do Sal.
 
 **Regra do dono sobre bichos:** animal comum de fazenda ou de casa não entra como é (matar um cavalo é estranho; gato, nunca). Cavalo, galgo e outros só mortos-vivos ou deformados. Aves e cães deformados, tudo bem. Vale para o cavalo de guerra e os galgos da leva das Cavalariças.
 
@@ -67,7 +67,7 @@ A primeira proposta (30 comuns e 18 chefes) o dono achou pouca. Regra: corpo, si
 ### Ordem: seis levas, cada uma publicada e testada pelo dono
 1. Começo do jogo: Praia, Goela, Gargantas, Jardim Cego, Mina e Vila (10 comuns, 2 chefes).
 2. Átrio, Guarda, Rodas e o Canil (6 comuns, 2 chefes).
-3. Cidade Baixa, Bairro Afundado e Lazareto (9 comuns, 2 chefes).
+3. Cidade Baixa, Bairro Afundado e Lazareto (9 comuns, 2 chefes). **FEITA.**
 4. O Boa Hora e Cemitério de Navios (4 comuns, 3 chefes).
 5. Jardim, Paço, Termas e Muralhas (11 comuns, 3 chefes).
 6. Torre, Ossário e O Fundo (7 comuns, 3 chefes).

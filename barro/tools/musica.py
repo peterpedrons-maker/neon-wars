@@ -228,3 +228,30 @@ T1 = [('D4', 1), ('D4', .5), ('A4', 1.5), ('A4', 1), ('F4', .5), ('D4', 1.5), ('
 s.seq(0, 0, T1, 84); s.seq(0, 24, T1, 90); s.seq(7, 25.5, T1[:9], 56); s.seq(0, 72, T1, 94); s.seq(7, 73.5, T1[:9], 62); s.seq(0, 48, [('A4', 3), ('F4', 3), ('G4', 3), ('E4', 3), ('F4', 3), ('D4', 3), ('F4', 3), ('E4', 3)], 74); fim('m_caca', s, 96, -18.5, 2.4, .24, 7600, tail=4.)
 # a trompa de caça que o jogador toca (uma vez só, sem repetir)
 s = Score(60, 43); s.inst(0, 60, vol=110, pan=60); s.inst(1, 60, vol=60, pan=100); s.seq(0, 0, [('D3', .35), ('A3', 1.9)], 104); s.seq(0, 2.35, [('A3', .3), ('D4', 2.2)], 108); s.seq(1, 2.9, [('A3', .3), ('D4', 2.)], 50); fim('trompa', s, 6, -16, 4.5, .42, 5200, volta=False, tail=3.)
+# ---------------- leva 3. Lazareto: caixinha de música que alguém esqueceu de dar corda, sobre um acorde doente (fá# menor, lento)
+s = Score(50, 51); s.inst(0, 10, vol=66, pan=78); s.inst(1, 48, vol=52); s.inst(2, 42, vol=76, pan=46); s.inst(3, 71, vol=58, pan=40); s.inst(4, 89, vol=36); s.inst(5, 11, vol=44, pan=94)
+C1 = [('F#2', 'C#3', 'A3', 'E4'), ('D2', 'A2', 'F#3', 'C#4'), ('B1', 'F#2', 'D3', 'A3'), ('C#2', 'G#2', 'E3', 'B3'), ('F#2', 'C#3', 'A3', 'D4'), ('D2', 'A2', 'F3', 'C#4'), ('G2', 'D3', 'Bb3', 'D4'), ('C#2', 'G#2', 'F3', 'B3')]
+CX = [('C#6', 1), ('A5', .5), ('F#5', .5), ('G#5', 1), ('E5', 1), (None, .5), ('F#5', .5), ('A5', 1), ('D6', 2), ('C#6', 1), ('B5', .5), ('A5', .5), ('G#5', 1), ('B5', 1), ('A5', 1.5), ('F#5', .5), (None, 2)]
+for i, c in enumerate(C1 * 2): b = i * 4; s.note(2, b, 3.9, n(c[0]), 52); acorde(s, 1, b, 4.1, c[1:], 34 + 6 * (i > 7)); s.note(4, b, 4.1, n(c[2]) + 12, 28)
+s.seq(0, 2, CX, 58); s.seq(0, 34, CX[:9], 60); s.seq(5, 45, CX[9:], 40); s.seq(3, 18, [('F#4', 3), ('E4', 1), ('D4', 3), ('C#4', 1), ('B3', 4), (None, 2)], 46); fim('m_lazareto', s, 64, -25.5, 5., .46, 5000)
+# O Cirurgião: uma valsa de sala de aula, cada vez mais costurada (dó menor, em 3)
+s = Score(158, 53); s.inst(0, 43, vol=98, pan=54); s.inst(1, 45, vol=78, pan=80); s.inst(2, 40, vol=90, pan=40); s.inst(3, 42, vol=84, pan=66); s.inst(4, 6, vol=66, pan=88); s.inst(5, 47, vol=88); s.inst(6, 44, vol=62); s.inst(7, 57, vol=78)
+W9 = [('C2', 'Eb3', 'G3'), ('C2', 'Eb3', 'G3'), ('Ab1', 'Eb3', 'Ab3'), ('F2', 'C3', 'Ab3'), ('D2', 'F3', 'Ab3'), ('G1', 'F3', 'B3'), ('C2', 'Eb3', 'G3'), ('G1', 'D3', 'B3')]
+for i, c in enumerate(W9 * 6):
+    b = i * 3; g = i // 16; s.note(0, b, .9, n(c[0]), 88, vj=5); [s.note(1, b + t, .35, n(x) + 12, 62, vj=6) for t in (1, 2) for x in c[1:]]; [s.note(4, b + t * .5, .4, n(c[1 + t % 2]) + 12 + 12 * (t % 3 == 2), 54 + 10 * (g == 2), jit=.006, vj=6) for t in range(6)] if g else None
+    if g == 1 and i % 2 == 0: s.note(6, b, 5.7, n(c[2]) + 12, 52)
+    if g == 2: s.note(5, b, .8, n(c[0]), 84, vj=6); s.note(5, b + 2, .5, n(c[0]), 56, vj=6); s.note(7, b, .8, n(c[1]), 72, vj=6)
+VA = [('G4', 2), ('Ab4', 1), ('G4', 2), ('Eb4', 1), ('C5', 3), ('Ab4', 2), ('F4', 1), ('D5', 2), ('C5', 1), ('B4', 2), ('Ab4', 1), ('G4', 3), ('B3', 2), ('D4', 1)]
+VB = [('C5', 1), ('B4', 1), ('C5', 1), ('Eb5', 2), ('D5', 1), ('C5', 1), ('Ab4', 1), ('Eb5', 1), ('F5', 2), ('Eb5', 1), ('D5', 1), ('C5', 1), ('Ab4', 1), ('G4', 2), ('F5', 1), ('Eb5', 3), ('D5', 2), ('B4', 1)]
+s.seq(2, 0, VA, 84); s.seq(3, 24, VA, 88); s.seq(2, 48, VB, 90); s.seq(3, 49, VA[:9], 60); s.seq(2, 72, VB, 92); s.seq(2, 96, VA, 98); s.seq(3, 97.5, VA[:10], 70); s.seq(2, 120, VB, 100); s.seq(3, 120, VA, 78); fim('m_cirurgiao', s, 144, -18.8, 2., .24, 7600, tail=4.)
+# O Leitor: órgão baixo, pizzicato que conta as páginas, e paradas de silêncio (lá menor)
+s = Score(124, 57); s.inst(0, 19, vol=62); s.inst(1, 45, vol=88, pan=44); s.inst(2, 43, vol=96, pan=60); s.inst(3, 52, vol=66); s.inst(4, 48, vol=70); s.inst(5, 47, vol=92); s.inst(6, 58, vol=78, pan=74); s.inst(7, 11, vol=60, pan=92)
+L9 = [('A1', 'E3', 'A3', 'C4'), ('A1', 'F3', 'A3', 'D4'), ('Bb1', 'F3', 'Bb3', 'D4'), ('E2', 'E3', 'G#3', 'D4'), ('F2', 'F3', 'A3', 'C4'), ('D2', 'F3', 'A3', 'D4'), ('B1', 'F3', 'G#3', 'D4'), ('E2', 'E3', 'G#3', 'B3')]
+for i, c in enumerate(L9 * 3):
+    b = i * 4; g = i // 8; cala = i % 8 == 7 # no fim de cada volta, meio compasso de silêncio
+    [s.note(1, b + j * .5, .3, n(c[1 + (0, 1, 2, 1, 0, 2, 1, 2)[j]]) + 12, 78 if j % 4 == 0 else 56, jit=.006, vj=6) for j in range(4 if cala else 8)]; [s.note(2, b + t, .8, n(c[0]), v, vj=5) for t, v in ((0, 90), (1.5, 66), (2, 74), (3, 70)) if not cala or t < 2]
+    acorde(s, 0, b, 1.9 if cala else 3.9, c[1:], 48 + 6 * g); s.note(5, b, 1, n(c[0]) + 12, 70 + 8 * g)
+    if g: acorde(s, 4, b, 1.8 if cala else 3.9, [c[1], c[3]], 60); s.note(3, b, 1.8 if cala else 3.9, n(c[3]) + 12, 56)
+    if g == 2 and not cala: [s.note(5, b + t, .4, n(c[0]) + 12, 72, vj=6) for t in (2.5, 3, 3.5)]
+LV = [('A4', 1.5), ('B4', .5), ('C5', 2), ('D5', 1.5), ('C5', .5), ('A4', 2), ('Bb4', 1.5), ('A4', .5), ('F4', 2), ('G#4', 3), (None, 1), ('A4', 1.5), ('C5', .5), ('F5', 2), ('E5', 1.5), ('D5', .5), ('A4', 2), ('G#4', 1.5), ('B4', .5), ('D5', 2), ('E5', 2)]
+s.seq(6, 32, LV, 74); s.seq(7, 32, LV, 44); s.seq(6, 64, LV, 86); s.seq(4, 64, LV, 72); fim('m_leitor', s, 96, -19, 3., .32, 7000, tail=5.)

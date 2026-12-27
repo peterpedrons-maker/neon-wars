@@ -25,6 +25,15 @@ export const ENT = {
     { d: 2.8, a: [2.6, 3.4, 5.4, 0, .3, 0, 50], b: [1.6, 2.4, 4.6, 0, .4, 0, 46], i: b => b.muda('espera'), e: [[.5, S_('corrente', .35, 1.1)], [1.6, S_('galgo_r', .8, .8)]] },
     { d: 2.4, a: [1.7, 1.0, 2.3, 0, .95, .85, 38], b: [1.3, 1.05, 2.0, 0, 1.0, .9, 34], i: b => b.muda('espera'), e: [[1.1, S_('galgo_r', 1, .65)]] },
     { d: 3.2, nome: 1, a: [-2.2, .7, 3.4, 0, .8, 0, 52], b: [-1.8, .6, 4.2, 0, .9, 0, 54], i: (b, J) => { b.muda('uiva'); for (const c of b.vivos()) c.muda('ergue'); }, e: [[.45, (b, J) => { J.som('galgo_u', 1, .85, b); J.treme(.18, 1.6); }]] }] },
+  cirurgiao: { nome: 'O Cirurgião', sub: 'Hoje, a mão direita', mus: 'm_cirurgiao', T: () => [
+    { d: 3.0, a: [-2.6, 3.3, -5.4, 0, 1.3, .6, 50], b: [-1.6, 2.7, -4.0, 0, 1.4, .6, 46], i: b => b.muda('espera'), e: [[.4, S_('serra_v', .5, .8)], [1.5, S_('serra_v', .6, .9)], [2.4, S_('serra_v', .5, .75)]] },
+    { d: 3.2, a: [-1.5, 1.7, 2.6, 0, 1.62, 0, 40], b: [-1.2, 1.72, 2.1, 0, 1.66, 0, 34], f: ['O Cirurgião', 'Reparem, senhores: ela ainda se mexe. É bom sinal.'], e: [[.2, S_('cirur_v', .5, .9)]] },
+    { d: 2.6, a: [1.5, 1.5, 2.3, 0, 1.55, 0, 42], b: [1.3, 1.5, 2.1, 0, 1.6, 0, 38], q: [[0, 'espera'], [.8, PG.luta, 3], [2.6, PG.luta]], f: ['O Cirurgião', 'Um aluno atrasado. Sente-se. Aqui na mesa.'], e: [[.2, S_('cirur_v', .6, 1)]] },
+    { d: 2.8, nome: 1, a: [.9, .5, 3.6, 0, 1.5, 0, 54], b: [.7, .45, 4.2, 0, 1.6, 0, 56], q: [[0, PG.luta], [.5, POSES.AG.lado, 3], [1.4, POSES.AG.lado], [2.2, PG.luta]], e: [[.5, (b, J) => { J.som('serra_v', 1, .7, b); J.treme(.2, .8); }]] }] },
+  bibliotecario: { nome: 'O Leitor', sub: 'Leu tudo, menos o fim', mus: 'm_leitor', T: () => [
+    { d: 3.0, a: [-5.6, 1.6, 3.4, 0, 2.6, 0, 52], b: [-4.4, 1.5, 2.6, 0, 2.4, 0, 48], i: b => b.muda('espera'), e: [[.6, S_('papel_r', .5, .8)], [1.8, S_('papel_r', .5, 1)]] },
+    { d: 3.4, a: [1.3, 2.0, 2.5, 0, 1.95, 0, 38], b: [1.0, 2.0, 2.1, 0, 1.98, 0, 34], f: ['O Leitor', '"Alguém entrou na sala. Vinha molhado, e fez barulho."'], e: [[.2, S_('leitor_v', .6, 1)], [1.6, S_('papel_r', .6, 1.2)]] },
+    { d: 3.0, nome: 1, a: [-.8, .5, 3.8, 0, 1.7, 0, 54], b: [-.6, .45, 4.5, 0, 1.8, 0, 56], q: [[0, 'espera'], [.6, PG.abre, 3], [1.9, PG.abre], [2.7, PG.luta]], f: ['O Leitor', '"Não saiu."'], e: [[.5, (b, J) => { J.som('livros', 1, .7, b); J.som('leitor_v', .9, .8, b); J.treme(.25, 1); }]] }] },
   montador: { nome: 'O Montador', sub: 'O rei disse ao amanhecer', mus: 'm_caca', T: () => [
     { d: 3.0, a: [-.4, 1.2, 7.0, 0, 1.9, 0, 40], b: [-.2, 1.3, 5.2, 0, 2.0, 0, 38], e: [[.4, S_('casco_1', .8, .8)], [1.0, S_('casco_0', .8, .8)], [1.9, S_('corcel_v', .8, .8)]] },
     { d: 3.2, a: [1.9, 2.35, 2.3, 0, 2.30, 0, 36], b: [1.6, 2.4, 2.0, 0, 2.32, 0, 32], f: ['O Montador', 'Eu ouvi a trompa. Majestade?'], e: [[.2, S_('montador_v', .5, .8)]] },
