@@ -105,3 +105,10 @@ Textos em `codigo/historias.js`: 54 das 100 peças de vestir e empunhar contam h
 - **O Escudeiro** arrancou a porta do canil para usar de escudo e foi servir no Paço, com a chave no bolso. **O Tratador** costurava no casaco o nome de cada cão que morria e dormia do lado da jaula. **A Matilha:** a velha tem a focinheira limada e podia comer quando quisesse; esperou a ordem.
 - A Matilha dá a chave da cavalariça; a trompa fica ao lado do trono, na tribuna. O Montador é opcional, a área inteira também.
 
+## O Lazareto e a Sala de Leitura (38ª rodada)
+- **Lazareto:** hospital embaixo do Largo da Maré, onde separavam os "meio sal", as pessoas que a mão salgada de Íris tocou no baile. Uma linha de sal no chão divide quem entra. Entraram 412; pela porta dos sãos não saiu ninguém, e mandaram pregá-la (`c_separa`). Cada um deixou a muleta no pátio, porque disseram que ia sair andando.
+- **Doutor Anselmo, o Cirurgião:** encostou o ouvido no peito da menina que voltou, ouviu ondas e disse isso ao rei. No dia seguinte ganhou o hospital, que era castigo. Corta o sal, o sal volta mais acima; junta dois meios para fazer um inteiro (os Costurados). Dá aula para lençóis (`c_anselmo`).
+- **Irmã Custódia** pinta sóis nas paredes, porque os doentes comem melhor virados para eles. Escondeu a chave da salmoura para o doutor não ter mais quem cortar, e dorme em cima dela (`c_custodia`).
+- **O Leitor:** leu tudo, abriu o próprio rosto e pôs um livro no lugar. O livro grande conta o que cada um vai fazer. O rei leu a própria página até o fim, arrancou o fim e saiu pela cavalariça, a pé (`c_leitor`; liga com Amaro e com o Canil). Não explicar mais que isso.
+- O Acendedor da rua tem a chave do hospital; a Lavadeira do pátio tem o livro que abre a estante. Tudo opcional.
+- **O que as peças contam:** a primeira mão que Anselmo cortou foi a própria, e ele costurou outra (`serra`); Custódia costurava o que ele cortava, com o ponto miúdo (`dedal`), e desmanchou o próprio nome da touca (`touca`); o rei arrancou a página com o corta-papel do Leitor (`cortapapel`).

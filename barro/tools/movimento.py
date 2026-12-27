@@ -128,7 +128,15 @@ def marca(m, h, q, nome): # quando o corpo termina de carregar, quando a arma ch
     if nome.startswith(('corta', 'diag', 'gira')): y = np.arctan2(a[:, 0], a[:, 2]); c = next((i for i in range(w + 1, f + 1) if abs(y[i]) < .9 and a[i, 2] > .4), pk)
     else: c = f
     return [round(x / 60, 3) for x in (w, max(c, w + 3), max(f, c + 1))]
-if __name__ == '__main__':
+# ---- só acrescenta movimentos do mesh2motion aos que já existem:  python3 -I movimento.py --junta <pasta dos .glb abertos> <dados>
+M2X = dict(dorC=['hit-chest'], dorE=['hit-head'], esq=['dodge-back'], dorF=['idle-shield-break'])
+def junta(U, S):
+    m2 = Mesh2(U); J = json.load(open(S + '/mov.json')); b = np.fromfile(S + '/mov.bin', '<i2').reshape(-1, 52); J = {k: v for k, v in J.items() if k not in M2X}; n0 = max(v['i'] + v['n'] for v in J.values()); D = [b[:n0]]
+    for k, f in M2X.items():
+        q = m2.golpe(f)[::2]; q[:, 3:15] = np.unwrap(q[:, 3:15] * G, axis=0) / G; q[:, 45:47] = np.clip(q[:, 45:47], -89, 89); E = np.full(52, 9000.); E[3:15] = 50; E[39:47] = 50; E[47:49] = 1; J[k] = dict(i=n0, n=len(q), f=30); n0 += len(q); D.append(np.round(q * E).clip(-32767, 32767).astype('<i2')); print(k, len(q) / 30, 'raiz', q[:, 0:3].min(0).round(2), q[:, 0:3].max(0).round(2))
+    np.concatenate(D).tofile(S + '/mov.bin'); json.dump(J, open(S + '/mov.json', 'w'), separators=(',', ':'))
+if __name__ == '__main__' and '--junta' in sys.argv: junta(sys.argv[2], sys.argv[3])
+elif __name__ == '__main__':
     B, K, S, U = sys.argv[1:5]; D, J, n0 = [], {}, 0
     def poe(nome, q, **o):
         global n0

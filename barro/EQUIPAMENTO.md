@@ -23,5 +23,11 @@ O dono confirmou que quer mais equipamento e mais coisas de usar.
 - **Males** (`codigo/males.js`): Sangrando, Cego e Salgado, além do veneno. Regra: enche uma barra, avisa, tem UMA cura que se carrega, nunca mata sozinho nem tira o controle.
 - Totais agora: 49 armas, 6 escudos, 40 peças de armadura, 7 feitiços.
 
+## Entrou na 38ª rodada (leva 3)
+- **Armas:** Vara do acendedor (duas mãos, põe fogo e ilumina), Pá de bater roupa, Bisturi, Serra do Cirurgião, Corta-papel do Leitor. **Outra mão:** Bandeja de instrumentos (mais tempo para aparar), Tomo das Leis (o mais pesado, segura magia).
+- **Armadura e adornos:** Cartola do acendedor, Touca engomada, Avental do Cirurgião, Dedal de aço, Óculos do Leitor.
+- **Feitiços:** Silêncio (para tudo em volta por 3 s), Ponto cruzado (puxa o inimigo), Pavio (linha de fogo no chão).
+- Totais agora: 54 armas, 8 escudos, 43 peças de armadura, 10 feitiços.
+
 ## Proposta (o dono quer crescer; fazer junto com as levas)
 Crescer junto com as levas de inimigos, porque peça nova sai de inimigo, chefe ou loja (nunca de graça): armas 47 → 80, escudos 5 → 14, armaduras 36 → 64 peças (12 conjuntos), anéis e colares 16 → 28, magias 6 → 20. Cada peça com forma e ideia próprias.

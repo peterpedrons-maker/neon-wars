@@ -282,11 +282,15 @@ def asa_(x, y): # asa de mariposa: u = da raiz à ponta, v = de trás para a fre
     b = 1 - ((x - .12) / .92) ** 2 * .55; v = np.abs(y - .5) * 2; borda = .95 - .12 * np.abs(np.sin(x * 22)) * (x > .4) - lim(x - .80) * 3.2; a = (v < borda * lim(.35 + x * 2.4)); r = np.hypot((x - .60) * 1.1, (y - .52)); c = cr3((.52, .44, .34), lim(.72 + .25 * onda_(x, y, 11, 3) + .16 * np.sin(np.arctan2(y - .5, x + .05) * 34))); c = c * (1 - .55 * lim(1 - np.abs(r - .17) * 26))[..., None]; o = lim(1.5 - r / .10); c = c * (1 - o)[..., None] + cr3((.95, .50, .14), .8 + .2 * np.cos(r * 90)) * o[..., None]; p = lim(1.6 - r / .035); c = c * (1 - p)[..., None]; e = lim((v - borda * lim(.35 + x * 2.4) + .13) * 9) * a; c = c * (1 - .65 * e)[..., None]; return np.dstack([c, a * 1.])
 camada_('asamar', asa_, 1.2)
 camada_('felpa', lambda x, y: cr3((.56, .47, .36), lim(.66 + .30 * np.sin(x * 2 * np.pi * 24 + 2 * onda_(x, y, 4, 2)) * .6 + .30 * onda_(x, y, 10, 5) - .4 * lim(1 - np.abs((y * 3) % 1 - .5) * 5))))
+# leva 3: rato sem pelo com sal nas costas, e a parte de baixo do polvo (ventosas); as costas do polvo usam a pedra da própria parede
+camada_('ratop', lambda x, y: cr3((.46, .33, .30), lim(.66 + .26 * onda_(x, y, 8, 12) - .30 * lim(1 - np.abs((y * 9) % 1 - .5) * 5) * lim(onda_(x, y, 3, 2) + .4))) + cr3((.44, .47, .46), lim(onda_(x, y, 6, 23) * 4 - 2.6) * .18) - cr3((.02, .10, .10), lim(onda_(x, y, 5, 31) * 3 - 1.0)))
+def vent_(x, y): r = np.hypot((x * 4) % 1 - .5, (y * 4) % 1 - .5); return cr3((.60, .46, .46), lim(.74 + .22 * onda_(x, y, 7, 4))) * (1 - .62 * lim(1 - np.abs(r - .30) * 14))[..., None] + cr3((.24, .20, .20), lim(1.2 - r * 7))
+camada_('ventosa', vent_)
 # ================================================================== grava
 def grava(dest):
     buf = bytearray(); man = {}; J = {}
     def put(k, a, t): a = np.asarray(a).reshape(-1).astype({'f4': '<f4', 'u1': 'u1', 'u2': '<u2', 'i2': '<i2'}[t]); buf.extend(b'\0' * (-len(buf) % 4)); man[k] = [len(buf), int(a.size), t]; buf.extend(a.tobytes())
-    CAM = list(TEXF); GN = dict(np.load(f'{OUT}/gente.npz')); PG_ = {}; TG = np.load(f'{OUT}/tex.npz'); gente = [k[:-2] for k in GN if k.endswith('.v') and k[:-2] in ('beata', 'matias', 'santa', 'carregador', 'escudeiro', 'tratador', 'montador')]
+    CAM = list(TEXF); GN = dict(np.load(f'{OUT}/gente.npz')); PG_ = {}; TG = np.load(f'{OUT}/tex.npz'); gente = [k[:-2] for k in GN if k.endswith('.v') and k[:-2] in ('beata', 'matias', 'santa', 'carregador', 'escudeiro', 'tratador', 'montador', 'acendedor', 'lavadeira', 'marionete', 'afogadac', 'enfaixado', 'costurado', 'costurado2', 'enfermeira', 'cirurgiao', 'bibliotecario')]
     for n_ in gente: CAM += [k for k in TG.files if k == n_ or k[:-1] == n_ and k[-1].isdigit()]
     ix = {k: i for i, k in enumerate(CAM)}
     def solto(n, G, q4):

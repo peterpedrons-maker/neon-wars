@@ -97,7 +97,7 @@ else:
     x0, z0 = 29, -74; torno([(2.7, 0), (2.7, .5), (2.45, .56), (2.45, .2), (.0, .2)], 14, x0, PB, z0, 'arenito'); torno([(.75, 0), (.6, .9), (.8, 1.0), (.8, 1.15), (0, 1.15)], 8, x0, PB, z0, 'arenito_m'); objeto('estatua', (x0, PB + 1.12, z0), ry(-.4), 1.25); luz(x0, PB + 2.2, z0 + 1.6, MAR, 6, .7)
     altar(23.0, -79.6, 2.2, 'Largo da Maré', PB + 2.4)
     for z, x in ((-66.2, 24.), (-66.2, 31.)): sala_ = None
-    for x, z, a in ((24.5, -64, np.pi), (29., -64, np.pi), (33.5, -64, np.pi)): porta_c(x, z, a) if x != 29. else janela_c(x, PB + 1.7, z, a, True)
+    for x, z, a in ((29., -64, np.pi), (33.5, -64, np.pi)): porta_c(x, z, a) if x != 29. else janela_c(x, PB + 1.7, z, a, True)
     for x in (21., 25.5, 30., 34.5, 38.): janela_c(x, PB + 4.6, -64, np.pi, q.random() < .5); janela_c(x, PB + 7.2, -64, np.pi, q.random() < .4)
     for z in (-82, -78.5, -75, -66.5): janela_c(18, PB + 4.4, z, np.pi / 2, q.random() < .5)
     porta_c(18, -76.5, np.pi / 2); moldura(18.05, -70, 2., PB, 2.2, 'z', p=.4, s=.3); tocha(18.05, PB + 2.3, -72.2, np.pi / 2, r=7); tocha(18.05, PB + 2.3, -67.8, np.pi / 2, r=7)
