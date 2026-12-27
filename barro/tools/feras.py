@@ -293,6 +293,30 @@ def leaof():
         a = mix(a, np.array([.74, .78, .72]) * np.ones_like(a), lim(ruido(p, 12, 41) * 4 - 1.9 + .9 * lim(n[:, 1])) * .6); d = np.min(np.linalg.norm(p[:, None] - ol[None], axis=2), 1); a = mix(a, a * .12, lim(2.2 - d / .036)); a = mix(a, np.array([1., .20, .10]) * np.ones_like(a), lim(2.0 - d / .019)); u = p - ff; bo = (np.abs(u[:, 1] + .098 + .02 * np.cos(u[:, 0] * 45)) < .016) & (u[:, 2] > .08) & (np.abs(u[:, 0]) < .12) | (np.linalg.norm((u - [0, -.022, .205]) * [1, 1.5, .6], axis=1) < .036); return mix(a, a * .06, bo * 1.)
     fecha_('leaof', s, cor, 1.25, 1.1, (1, 1, 1), 3); M = {k_: {**m, 'H': m['H'] * k, 'O': m['O'] * k, 'passo': m['passo'] * .98} for k_, m in MOVS['cao'].items()}; RIGS['leaof'] = s; MOVS['leaof'] = M
 leaof()
+# ================================================================== SALAMANDRA: corpo de dragão (mesh2motion, CC0) sem asas nem chifres, achatado e largo; pele preta molhada com manchas de brasa, cabeça de sapo
+DP = [a + d for d in ('_l', '_r') for a in ('back_leg', 'back_ankle', 'back_foot', 'back_toes', 'front_leg', 'front_ankle', 'front_foot', 'front_toes')]
+def salam():
+    s = Rig('dragon_model', ['hips', 'spine_0', 'spine_1', 'spine_2', 'spine_3', 'spine_4', 'head', 'mouth_lower'] + ['tail_%d' % k for k in range(1, 7)] + DP)
+    tira_(s, 'salam', dict(parado='dragon_idle', anda='dragon_walk', morde='dragon_attack', sopra='dragon_fire-breath', dor='dragon_hurt', ruge='dragon_roar', morre='dragon_death'), ['back_toes_l', 'back_toes_r', 'front_toes_l', 'front_toes_r'])
+    j = json.load(open(f'{RAW}/corpos/dragon_model.json')); N = [n.get('name', '') for n in j['nodes']]; J_ = j['skins'][0]['joints']; T = s.todos; V = s.V; m0 = j['mesh'][0]; P0 = np.array(m0['POSITION'], float).reshape(-1, 3); a_ = np.array(m0['JOINTS_0'], int).reshape(-1, 4); w_ = np.array(m0['WEIGHTS_0'], float).reshape(-1, 4)
+    qa = np.array([N[k].startswith('wing') for k in J_]); qh = np.array([N[k].lower().startswith('horn') for k in J_]); qs = np.array([N[k].startswith('shoulder') for k in J_]); tr = cKDTree(P0); ia = tr.query(V)[1]; wa = (qa[a_] * w_).sum(1)[ia]; wh = (qh[a_] * w_).sum(1)[ia]; ws = (qs[a_] * w_).sum(1)[ia]
+    lado = np.sign(V[:, 0]); raiz = np.stack([lado * .10, np.full(len(V), .66), np.full(len(V), .55)], 1); k = lim((wa + ws * (np.abs(V[:, 0]) > .17)) * 2.2); V = V + (raiz - V) * k[:, None]; V = V + (np.array([0, .84, 1.50]) - V) * lim(wh * 2)[:, None] # asa e chifre encolhem para dentro do corpo
+    fz = lambda z: np.where(z > .62, .62 + (z - .62) * .60, np.where(z < -.53, -.53 + (z + .53) * .62, z)); V[:, 2] = fz(V[:, 2]); s.R[:, 2] = fz(s.R[:, 2]); T = {a: np.array([b[0], b[1], float(fz(b[2]))]) for a, b in T.items()}
+    hd = lim(s.w('head', 'mouth_lower')); h = T['head']; e = V - h; V = V + e * ([.52, -.12, .16] * hd[:, None]); pe = lim(sum(s.w(d) for d in DP)); B = 1 - lim(pe + hd); tl = lim(sum(s.w('tail_%d' % q) for q in range(2, 7)))
+    V[:, 0] *= 1 + .24 * B * (1 - tl); V[:, 1] -= .05 * B * (1 - tl) * lim((V[:, 1] - .72) * 5); s.V = V # corpo largo e baixo
+    s.V = V + ((V - np.stack([np.zeros(len(V)), np.interp(V[:, 2], sorted(T['tail_%d' % q][2] for q in range(1, 7)), [T['tail_%d' % q][1] for q in range(6, 0, -1)]), V[:, 2]], 1)) * [-.25, .42, 0]) * tl[:, None]; V = s.V # rabo de remo
+    for d in '_l', '_r':
+        for o, f, k in (('back_leg', 'back_ankle', 1.22), ('back_ankle', 'back_foot', 1.25), ('back_foot', 'back_toes', 1.25), ('front_leg', 'front_ankle', 1.22), ('front_ankle', 'front_foot', 1.3), ('front_foot', 'front_toes', 1.3), ('back_toes', 'back_toes_tip', 1.2), ('front_toes', 'front_toes_tip', 1.2)): raio(s, o + d, T[f + d], k)
+    k = np.array([1.12, .92, 1.0]); s.V = s.V * k; s.R = s.R * k; V = s.V; hv = V[hd > .6]; s.cab = (hv.min(0), hv.max(0)); print('cabeça', np.round(s.cab, 2).tolist(), 'corpo', V.min(0).round(2), V.max(0).round(2))
+    zt = hv[:, 2].max(); yo = hv[:, 1].max(); ol = np.array([[.17, yo - .06, zt - .30], [-.17, yo - .06, zt - .30]]); ol = np.array([V[(hd > .5)][np.argmin(np.linalg.norm(V[hd > .5] - q, axis=1))] for q in ol]); s.olho = ol; print('olhos', ol.round(3).tolist())
+    r = np.random.default_rng(12); top = V[(V[:, 1] > np.interp(V[:, 2], [-2.6, -1, .6, 1.3], [.62, .70, .66, .62])) & (pe < .4)]; M_ = top[r.choice(len(top), 46, replace=False)]; Rm = r.uniform(.045, .115, 46); KM = cKDTree(M_)
+    def cor(p, n):
+        a = np.array([.085, .075, .085])[None] * lim(.7 + .7 * ruido(p, 20, 3) + .3 * ruido(p, 70, 4))[:, None]; a = a + np.array([.10, .12, .14]) * (lim(n[:, 1]) ** 3 * lim(.6 + ruido(p, 34, 7)))[:, None] # preto molhado
+        d, i = KM.query(p); e = d / Rm[i] + .22 * ruido(p, 26, 9); a = mix(a, a * .35, lim(2.3 - e * 1.5) * .8); a = mix(a, np.array([.92, .30, .04]) * lim(.8 + .5 * ruido(p, 40, 5))[:, None], lim((1.02 - e) * 7)); a = mix(a, np.array([1., .74, .20]) * np.ones_like(a), lim((.62 - e) * 5)) # manchas de brasa
+        ba = lim(-n[:, 1] * 2 - .3) * (p[:, 1] < .75); a = mix(a, np.array([.62, .20, .07]) * lim(.7 + .5 * ruido(p * [1, 1, 3.], 16, 6))[:, None], ba * .85); de = (p[:, 1] < .10) * 1.; a = mix(a, np.array([.70, .28, .08]) * lim(.7 + .7 * ruido(p, 40, 8))[:, None], de * lim(.4 + ruido(p, 22, 2) * 2))
+        q = np.min(np.linalg.norm(p[:, None] - ol[None], axis=2), 1); a = mix(a, a * .2, lim(2.2 - q / .045)); return a
+    fecha_('salam', s, cor, 1.25, 1.08, (1, 1, 1), 2); RIGS['salam'] = s; MOVS['salam'] = {a: {**m, 'H': m['H'] * k, 'O': m['O'] * k, 'passo': m['passo'] * .97} for a, m in MOVS['salam'].items()}
+salam()
 # ================================================================== o que é desenhado por código no jogo usa estas camadas (128 x 128, repetem)
 def camada_(nome, f, con=1.2, n=48): # f(u, v) -> cor, u e v de 0 a 1, repetindo
     y_, x_ = np.meshgrid((np.arange(256) + .5) / 256, (np.arange(256) + .5) / 256, indexing='ij'); c = f(x_, y_); a = c[..., 3:] if c.shape[-1] > 3 else None; c = nivel(np.clip(c[..., :3], 0, 1).reshape(128, 2, 128, 2, 3).mean((1, 3)), con); c = paleta(c, n); TEXF[nome] = c if a is None else np.dstack([c, ((a.reshape(128, 2, 128, 2).mean((1, 3)) > .5) * 255).astype(np.uint8)])
@@ -318,13 +342,13 @@ camada_('ventosa', vent_)
 def grava(dest):
     buf = bytearray(); man = {}; J = {}
     def put(k, a, t): a = np.asarray(a).reshape(-1).astype({'f4': '<f4', 'u1': 'u1', 'u2': '<u2', 'i2': '<i2'}[t]); buf.extend(b'\0' * (-len(buf) % 4)); man[k] = [len(buf), int(a.size), t]; buf.extend(a.tobytes())
-    CAM = list(TEXF); GN = dict(np.load(f'{OUT}/gente.npz')); PG_ = {}; TG = np.load(f'{OUT}/tex.npz'); gente = [k[:-2] for k in GN if k.endswith('.v') and k[:-2] in ('beata', 'matias', 'santa', 'carregador', 'escudeiro', 'tratador', 'montador', 'acendedor', 'lavadeira', 'marionete', 'afogadac', 'enfaixado', 'costurado', 'costurado2', 'enfermeira', 'cirurgiao', 'bibliotecario', 'figura', 'gancheiro', 'faria1', 'faria2', 'almirante', 'rosario', 'pedreiro', 'cozinheiro', 'retrato', 'par1', 'par2')]
+    CAM = list(TEXF); GN = dict(np.load(f'{OUT}/gente.npz')); PG_ = {}; TG = np.load(f'{OUT}/tex.npz'); gente = [k[:-2] for k in GN if k.endswith('.v') and k[:-2] in ('beata', 'matias', 'santa', 'carregador', 'escudeiro', 'tratador', 'montador', 'acendedor', 'lavadeira', 'marionete', 'afogadac', 'enfaixado', 'costurado', 'costurado2', 'enfermeira', 'cirurgiao', 'bibliotecario', 'figura', 'gancheiro', 'faria1', 'faria2', 'almirante', 'rosario', 'pedreiro', 'cozinheiro', 'retrato', 'par1', 'par2', 'banhista', 'vulto', 'violante', 'roupeiro')]
     for n_ in gente: CAM += [k for k in TG.files if k not in CAM and (k == n_ or k[:-1] == n_ and k[-1].isdigit())]
     ix = {k: i for i, k in enumerate(CAM)}
     def solto(n, G, q4):
         pg = G[n + '.p']; lay = np.array([ix[f'{n}{p}'] if f'{n}0' in ix else ix[n] for p in pg]); put(n + '.pos', G[n + '.v'], 'f4'); put(n + '.uv', G[n + '.u'], 'f4'); put(n + '.lay', lay, 'u1'); put(n + '.idx', G[n + '.f'], 'u2'); i, w = G[n + '.i'], np.round(G[n + '.w'] * 255); w[:, 0] += 255 - w.sum(1); put(n + '.bi', i[:, :2], 'u1'); put(n + '.bw', w[:, :2], 'u1')
         if q4: put(n + '.bi2', i[:, 2:], 'u1'); put(n + '.bw2', w[:, 2:], 'u1')
-    for n in ('cao', 'mula', 'gaivota', 'canario', 'galgo', 'corcel', 'leaof'): solto(n, SAIF, 1)
+    for n in ('cao', 'mula', 'gaivota', 'canario', 'galgo', 'corcel', 'leaof', 'salam'): solto(n, SAIF, 1)
     for n in gente:
         solto(n, GN, 0); put(n + '.osso', GN[n + '.r'], 'f4')
         for k in GN:

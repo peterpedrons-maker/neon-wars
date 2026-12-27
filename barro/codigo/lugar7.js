@@ -13,3 +13,9 @@ export const ESCS = { atrio: [8, 3.9, -66, 13, 7.0, -61], cisterna: [-4, -8.1, -
 const E_ = Object.entries(ESCS); export const naEsc = (x, z, y) => { for (const [k, b] of E_) if (x > b[0] && x < b[3] && z > b[2] && z < b[5] && y > b[1] - .3 && y < b[4] && !(k === 'bairro' && (z > -117 ? x < 45 || x > 47 : y < -6.6)) && !(k === 'gaspar' && x > -25 && y > .3)) return k; return ''; };
 // pedaço do mapa que cabe inteiro num esconderijo (pelo centro não serve: o chão da cozinha tem o centro dentro da adega)
 export const escDe = b => { for (const [k, e] of E_) if (b.min.x > e[0] - .3 && b.max.x < e[3] + .3 && b.min.z > e[2] - .3 && b.max.z < e[5] + .3 && b.min.y > e[1] - .5 && b.max.y < e[4] + .12) return k; return ''; };
+// As Termas do Rei (geometria em tools/termas.py): embaixo do Paço e do jardim, mais a escada da entrada (oeste) e a da rainha (leste), que sobem até o piso do Paço.
+export const naTer = (x, z, y) => x > 80.8 && z < -58.9 && z > -127.2 && (y < -1.0 && y > -15 || x < 84.02 && z > -103.98 && z < -85.9 && y > -6 && y < 7.2 || x > 121.98 && z < -100.9 && z > -123.1 && y < 7 && (y < 4 + (z + 105) * .583 + 3.1));
+export const poFria = (x, z) => Math.hypot(x - 88.5, z + 74.5) < 3.75; // o poço de água fria
+
+// um está nas Termas e o outro no andar de cima: só se veem perto das escadas (paço pela galeria dos músicos, jardim nunca)
+export const outroAndar = (a, b, r = 0) => naTer(a.x, a.z, a.y + .1) !== naTer(b.x, b.z, b.y + .1) && Math.hypot(a.x - b.x, (a.y - b.y) * 1.6, a.z - b.z) - r > 17;
