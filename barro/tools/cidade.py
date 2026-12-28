@@ -68,7 +68,7 @@ else:
             abre = [(-111, -108), (-100, -97)] if s > 0 else [(-104, -102), (-89, -87)]
             for k in range(n):
                 zz = z0 + (k + .5) * (z1 - z0) / n
-                for y in np.arange(PB + 4.1, h - .9, 2.4): janela_c(x, y, zz, a, q.random() < .42)
+                for y in np.arange(PB + 4.1, h - .9, 2.4): g_j = q.random() < .42; (s < 0 and -93.5 < zz < -90.5 and y > 0) or janela_c(x, y, zz, a, g_j)
                 if any(u - 1.4 < zz < v + 1.4 for u, v in abre) or (s > 0 and z0 == -122): continue
                 if k % 2 == 0: porta_c(x, zz, a)
                 else: janela_c(x, PB + 1.7, zz, a, q.random() < .5)

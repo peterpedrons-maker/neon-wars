@@ -119,7 +119,7 @@ def pedra(V, N, F, g='mundo', col=True, luz=1.):
     alt = m[:, 1]; L = np.where(fora, 200, 201); degrau = fora & (alt > praia(m[:, 0], m[:, 2]) + 1.0); Lc = np.where(fora, np.where(degrau, 204, 202), 203); poe(P, U, np.where(ch, Lc, L), N[F], col, g, luz)
 V, N, F = cubos(True); m = V[F].mean(1)
 SAL = (-16, 8, -66, -46) # átrio
-some = ((m[:, 2] < -46.05) & (m[:, 0] < 9)) | ((np.abs(m[:, 0] + 23.5) < 1.75) & (m[:, 2] < 2.2) & (m[:, 1] > 1.55) & (m[:, 1] < 6)) | (m[:, 1] > 19.6) | (m[:, 2] > 46) | ((m[:, 2] < -14) & (m[:, 1] > 13)) | ((enseada(m[:, 0], m[:, 2]) < -11) & (m[:, 1] > 11)) | (np.abs(m[:, 0]) > 35.8) & ((m[:, 2] > 9) | (m[:, 1] > 3)) | (m[:, 1] < -3.3) & (m[:, 2] > 9) | cortaE(m) | ((m[:, 0] > 11.7) & (m[:, 0] < 14.3) & (m[:, 1] > 7.7) & (m[:, 1] < 10.2) & (m[:, 2] > -44) & (m[:, 2] < -39.4))
+some = ((m[:, 2] < -46.05) & (m[:, 0] < 9)) | ((np.abs(m[:, 0] + 23.5) < 1.75) & (m[:, 2] < 2.2) & (m[:, 1] > 1.55) & (m[:, 1] < 6)) | (m[:, 1] > 19.6) | (m[:, 2] > 46) | ((m[:, 2] < -14) & (m[:, 1] > 13)) | ((enseada(m[:, 0], m[:, 2]) < -11) & (m[:, 1] > 11)) | (np.abs(m[:, 0]) > 35.8) & ((m[:, 2] > 9) | (m[:, 1] > 3) & ~((m[:, 0] > 34) & (m[:, 0] < 56) & (m[:, 2] > -9) & (m[:, 2] < 8) & (m[:, 1] < 6.5))) | (m[:, 1] < -3.3) & (m[:, 2] > 9) | cortaE(m) | ((m[:, 0] > 11.7) & (m[:, 0] < 14.3) & (m[:, 1] > 7.7) & (m[:, 1] < 10.2) & (m[:, 2] > -44) & (m[:, 2] < -39.4))
 pedra(V, N, F[~some])
 # parede falsa: o que existe na caverna fechada e não existe na aberta
 V2, N2, F2 = cubos(False); m2 = V2[F2].mean(1); from scipy.spatial import cKDTree; d = cKDTree(m).query(m2)[0]; k = (d > .02) & (m2[:, 0] > -5) & (m2[:, 0] < -1.) & (np.abs(m2[:, 2] + 26.6) < 3.2) & (m2[:, 1] < 5); pedra(V2, N2, F2[k], g='segredo', col=True); print('caverna', len(F) - some.sum(), 'tri; parede falsa', k.sum(), np.round(m2[k].mean(0), 1)); SEGREDO = m2[k].mean(0)
@@ -567,7 +567,14 @@ def hemis(o, n, S, amb, NR=72, mx=60.):
     return C / NR, A / NR
 ALB = np.concatenate([ALB, np.zeros((205 - len(ALB),) + ALB.shape[1:])]); ALB[200:205] = [(ALB[cam[p]] + ALB[cam[q]]) / 2 for p, q in (('rocha', 'rocha2'), ('rocha', 'rocha2'), ('areia', 'areia2'), ('seixos', 'cascalho'), ('rocha3', 'rocha2'))]; ce = TP.mean(1) + TN * .04; D0, _ = direta(ce, TN, 1); S = D0 * ALB[TL] * 1.5; I1, _ = hemis(ce, TN, S, 0, 24); S2 = (D0 + I1 * 1.3) * ALB[TL] * 1.5; print('luz base pronta', flush=True)
 def assa(P, N, luzv, rapido=False):
-    v, n = P.reshape(-1, 3), N.reshape(-1, 3); ch_ = np.concatenate([np.round(v, 3), np.round(n, 1)], 1); u, a, b = np.unique(ch_, axis=0, return_index=True, return_inverse=True); b = b.ravel(); g_ = np.repeat(geo_n(P), 3, 0)[a]; cen = np.repeat(P.mean(1), 3, 0)[a]; o = v[a] + (cen - v[a]) * .04 + g_ * .05; C, Fk = direta(o, n[a]); I, A = hemis(o, n[a], S2, 0, 24 if rapido else 72); amb = np.array([.032, .040, .050]); T = C * (.55 + .45 * A[:, None]) + I * 1.35 + amb * A[:, None] * 1.6; f = lim(Fk / np.maximum(C.sum(1) + I.sum(1) * 1.3 + .05, 1e-6)); T = T * (.96 + .42 * ruido(v[a], .42, 51) + .22 * ruido(v[a], 1.3, 52))[:, None] * (1 - .30 * (lim(n[a][:, 1]) * (o[:, 2] > 3)))[:, None]; return (T[b] * np.repeat(luzv, 3)[:, None]).reshape(-1, 3, 3), f[b].reshape(-1, 3)
+    v, n = P.reshape(-1, 3), N.reshape(-1, 3); ch_ = np.concatenate([np.round(v, 3), np.round(n, 1)], 1); u, a, b = np.unique(ch_, axis=0, return_index=True, return_inverse=True); b = b.ravel(); g_ = np.repeat(geo_n(P), 3, 0)[a]; cen = np.repeat(P.mean(1), 3, 0)[a]; o = v[a] + (cen - v[a]) * .04 + g_ * .05
+    # ponta de tábua enfiada numa viga media a luz de DENTRO da viga e o casco inteiro ficava preto: quem nasce dentro de um sólido anda para o meio da face
+    def preso(q, n_): h, d_ = R_.intersects_first(q, n_), .0; k = h >= 0; r = np.zeros(len(q), bool); r[k] = ((TN[h[k]] * n_[k]).sum(1) > 0) & (np.abs(((TP[h[k], 0] - q[k]) * TN[h[k]]).sum(1)) < .5); return r
+    ruim = np.where(preso(o, g_))[0]
+    for f_ in (.2, .4, .65):
+        if not len(ruim): break
+        q = v[a][ruim] + (cen[ruim] - v[a][ruim]) * f_ + g_[ruim] * .05; s_ = ~preso(q, g_[ruim]); o[ruim[s_]] = q[s_]; ruim = ruim[~s_]
+    C, Fk = direta(o, n[a]); I, A = hemis(o, n[a], S2, 0, 24 if rapido else 72); amb = np.array([.032, .040, .050]); T = C * (.55 + .45 * A[:, None]) + I * 1.35 + amb * A[:, None] * 1.6; f = lim(Fk / np.maximum(C.sum(1) + I.sum(1) * 1.3 + .05, 1e-6)); T = T * (.96 + .42 * ruido(v[a], .42, 51) + .22 * ruido(v[a], 1.3, 52))[:, None] * (1 - .30 * (lim(n[a][:, 1]) * (o[:, 2] > 3)))[:, None]; return (T[b] * np.repeat(luzv, 3)[:, None]).reshape(-1, 3, 3), f[b].reshape(-1, 3)
 SA = {}; TOT = 0
 for k in J:
     if k == 'invisivel': continue

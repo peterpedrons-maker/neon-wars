@@ -173,7 +173,7 @@ elif ETAPA == 'coisas3':
                 p = lambda R_0, an, zz: M @ np.array([np.sin(an) * R_0, np.cos(an) * R_0, zz]) + [x, y, z]
                 for zz, o in ((dz, 1), (-dz, -1)): q_ = [p(r0_, a[k], zz), p(r0_, a[k + 1], zz), p(r1_, a[k + 1], zz), p(r1_, a[k], zz)]; Q.append(q_[::-1] if o > 0 else q_); U.append([[k * .3, 0], [k * .3 + .3, 0], [k * .3 + .3, .3], [k * .3, .3]][::o])
                 Q.append([p(r1_, a[k], dz), p(r1_, a[k + 1], dz), p(r1_, a[k + 1], -dz), p(r1_, a[k], -dz)][::-1]); U.append([[k * .3, 0], [k * .3 + .3, 0], [k * .3 + .3, .2], [k * .3, .2]]); Q.append([p(r0_, a[k], dz), p(r0_, a[k + 1], dz), p(r0_, a[k + 1], -dz), p(r0_, a[k], -dz)]); U.append([[k * .3, 0], [k * .3 + .3, 0], [k * .3 + .3, .2], [k * .3, .2]])
-        quads(Q, U, 'bronze', col=False)
+        quads([o_[::-1] for o_ in Q], [u_[::-1] for u_ in U], 'bronze', col=False)
         for k in range(n): an = (a[k] + a[k + 1]) / 2; caixa((-.09 * r, r - .02, -.09), (.09 * r, r + .14 * r, .09), 'bronze', 1.2, M=M @ rz(-an), t=(x, y, z), col=False)
         for k in range(3): caixa((-r * .8, -.06, -.05), (r * .8, .06, .05), 'ferrugem', 1.2, M=M @ rz(k * np.pi / 3), t=(x, y, z), col=False)
         escora((x, y, z), M @ np.array([0, 0, 1.]), .09)
@@ -231,7 +231,7 @@ elif ETAPA == 'coisas3':
     esp_ = .22; cx_ = lambda a, b: caixa(a, b, 'casco', 1.3, uv=2.4)
     cx_((B0[0], B0[1] - .3, B0[2]), (B1[0], B0[1] + .02, B1[2])); cx_((B0[0], B0[1], B0[2]), (B1[0], B1[1], B0[2] + esp_)); cx_((B0[0], B0[1], B1[2] - esp_), (B1[0], B1[1], B1[2])); cx_((B1[0] - esp_, B0[1], B0[2]), (B1[0], B1[1], B1[2])); cx_((B0[0], B0[1], B0[2]), (B0[0] + esp_, B1[1], 30.9)); cx_((B0[0], B0[1], 33.3), (B0[0] + esp_, B1[1], B1[2])); cx_((B0[0], -6.5, 30.9), (B0[0] + esp_, B1[1], 33.3)); cx_((50.85, -11., 30.7), (51.6, -9.62, 33.5)); cx_((50.2, -11., 30.5), (50.9, -9.98, 33.7)); [cx_((a, B1[1] - .2, b), (c, B1[1], d)) for a, b, c, d in ((B0[0], B0[2], 59.6, B1[2]), (61.6, B0[2], B1[0], B1[2]), (59.6, B0[2], 61.6, 33.), (59.6, 35., 61.6, B1[2]))] # escotilha para o rancho
     for x in (54.2, 57., 59.8): pau((x, B0[1], 28.8), (x, B1[1], 28.8), .11, 'tabua2', 5); pau((x, B0[1], 35.7), (x, B1[1], 35.7), .11, 'tabua2', 5); pau((x, B1[1] - .32, 28.7), (x, B1[1] - .32, 35.8), .1, 'tabua2', 4)
-    for x, z, n_, a, e in ((60.8, 29.6, 'barris', .4, .62), (61.4, 34.9, 'caixa', .2, 1.6), (53., 29.4, 'caixa2', .6, 1.), (59.4, 35.2, 'barril', 0, 1.), (54.6, 34.8, 'canhao', 1.4, 1.)): prop(n_, x, z, a, e, y=B1[1] - .5)
+    for x, z, n_, a, e in ((60.8, 29.6, 'barris', .4, .62), (57.6, 34.2, 'caixa', .2, 1.6), (53., 29.4, 'caixa2', .6, 1.), (59.4, 35.2, 'barril', 0, 1.), (54.6, 34.8, 'canhao', 1.4, 1.)): prop(n_, x, z, a, e, y=B1[1] - .5)
     luz(57, -6.2, 32., MAR, 9, 1.4); luz(60.6, -7.4, 31.6, (1., .72, .4), 5, .9); fungo(52.6, B0[1], 35.2, 4, 4., .8); fungo(61.8, B0[1], 32., 4, 4., .8)
     for x, z, i in ((49, 22, 1.), (56, 20, 1.1), (66, 24, 1.1), (71, 30, .9), (50, 39, 1.), (62, 40, .9), (40, 31.5, .9)): luz(x, (rGr(x) if x < 45 else GY) + 3.2, z, MAR, 12, i)
     luz(60, 3., 30, LUA, 16, 1.1)

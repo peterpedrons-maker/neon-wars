@@ -97,7 +97,7 @@ elif ETAPA == 'n_coisas':
     for x in (86.6, 90.6, 94.6, 98.6, 102.6): # vaus, pés de carneiro, lampiões
         pau((x, YD - .28, 69.0), (x, YD - .28, 76.2), .12, 'tabua2', 4); [pau((x, WC + .6, z), (x, YD - .2, z), .10, 'tabua2', 6) for z in ((70.6, 74.6) if x < 103 else (70.6,))]
     for x, z, on in ((88.6, 72.6, 1), (96.6, 72.6, 1), (104., 71.6, 1)): lanterna(x, z, YD - 1.05, 1.2, (8.5, 1.8))
-    for x, z, a, n_, e in ((92.4, 69.8, 0, 'caixa', 1.6), (92.9, 75.2, .2, 'barris', .8), (97.6, 75.4, .3, 'caixa2', 1.3), (99.0, 69.9, .6, 'barris', .75), (103.4, 69.6, .1, 'caixa', 1.6), (88.2, 75.1, .4, 'barril', 1.)): prop(n_, x, z, a, e, y=WC + 2.)
+    for x, z, a, n_, e in ((92.4, 69.8, 0, 'caixa', 1.6), (92.9, 75.2, .2, 'barris', .8), (97.6, 75.4, .3, 'caixa2', 1.3), (101.2, 70.1, .6, 'barris', .75), (103.4, 69.6, .1, 'caixa', 1.6), (88.2, 75.1, .4, 'barril', 1.)): prop(n_, x, z, a, e, y=WC + 2.)
     for x, z, a in ((89.6, 69.9, np.pi), (100.8, 75.6, 0.)): objeto('canhao', (x, WC + .62, z), ry(a), .95)
     # tábuas podres: atrás delas, a despensa do contramestre (só a bala do caranguejo abre; a parede de tábuas é do jogo)
     caixa((106.9, WC + .6, 69.4), (107.1, YD - .1, 70.6), 'casco', 1.3); caixa((106.9, WC + .6, 72.4), (107.1, YD - .1, 74.0), 'casco', 1.3); caixa((106.9, WC + 2.8, 70.6), (107.1, YD - .1, 72.4), 'casco', 1.3)
