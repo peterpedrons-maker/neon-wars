@@ -11,7 +11,7 @@ export const LISTA8 = [
   // Jardim Cego
   [Mariposa, { x: 77.6, z: -8.8, y: -14.6, a: 0 }], [Mariposa, { fora: 1, x: 84.6, z: -13.6, y: -14.6, a: 1 }], [Mariposa, { x: 89.4, z: -5.4, y: -14.6, a: 2 }], [Mariposa, { fora: 1, x: 73.2, z: -13.0, y: -10, a: 2 }], [Mariposa, { x: 80.0, z: -23.6, y: -12, a: 0 }], [Lesma, { fora: 1, x: 74.8, z: -4.6, y: -14.4, a: 3.2 }], [Lesma, { x: 89.6, z: -17.4, y: -14.4, a: -1.6 }],
   // mina
-  [Mula, { x: 98.0, z: -34.0, a: Math.PI, y: -15 }], [Mula, { x: 113.2, z: -29.4, a: -1.57, y: -15 }], [Canario, { x: 91.4, z: -31.4, a: .6, y: -15 }], [Canario, { x: 103.0, z: -44.0, a: 0, y: -21 }], [Centopeia, { x: 110.6, z: -41.6, a: 0, y: -21, max: 70, dano: 20, xp: 38, luas: 12 }],
+  [Mula, { x: 98.0, z: -34.0, a: Math.PI, y: -15 }], [Mula, { fora: 1, x: 104.4, z: -29.4, a: 1.57, y: -15 }], [Canario, { x: 91.4, z: -31.4, a: .6, y: -15 }], [Canario, { x: 103.0, z: -44.0, a: 0, y: -21 }], [Centopeia, { x: 110.6, z: -41.6, a: 0, y: -21, max: 70, dano: 20, xp: 38, luas: 12 }],
   // vila
   [Mula, { x: 57.8, z: -28.6, a: -1.2, y: -14, carro: 0 }], [Canario, { x: 49.4, z: -45.8, a: .6, y: -14 }], [Canario, { x: 44.8, z: -31.0, a: 1.2, y: -9.6 }], [Cao, { x: 33.2, z: -41.0, a: .5, y: -5, dorme: 1 }], [Cao, { x: 34.8, z: -42.6, a: .9, y: -5, dorme: 1 }],
   [Beata, { x: 53.0, z: -50.0, a: 3.0, y: -14 }], [Beata, { x: 44.6, z: -37.2, a: 1.2, y: -9.6 }], [Beata, { x: 34.8, z: -34.0, a: 1.2, y: -5 }], [Beata, { x: 109.0, z: -40.0, a: 0, y: -21 }] ];

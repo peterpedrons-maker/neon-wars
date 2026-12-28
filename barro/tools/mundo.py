@@ -18,13 +18,14 @@ lim = lambda x, a=0, b=1: np.clip(x, a, b)
 RAPIDO = bool(os.environ.get('RAPIDO')) # só para conferir formas: luz tosca, metade do tempo
 def suave(a, b, x): t = lim((x - a) / (b - a)); return t * t * (3 - 2 * t)
 # ================================================================== coletor de triângulos
-G = {}      # grupo -> listas (P n,3,3  U n,3,2  L n  N n,3,3  col n)
+G = {}      # grupo -> listas (P n,3,3  U n,3,2  L n  N n,3,3  col n  luz n  peça quebrável n)
+QB = []; _QB = [-1] # peças que se quebram no jogo (codigo/quebra.js): ficam no mapa como as outras até a hora da luz e só então viram objetos separados
 def poe(P, U, L, N=None, col=True, g='mundo', luz=1.):
     P = np.asarray(P, float); n = len(P)
     if n == 0: return
     if np.isnan(P).any(): print('SEM CHÃO: peça não posta', L if isinstance(L, str) else ''); return # não havia chão nem teto onde ela ia: não existe (nunca vai parar em y = 0)
     if N is None: q = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); q /= np.maximum(np.linalg.norm(q, axis=1, keepdims=True), 1e-9); N = np.repeat(q[:, None], 3, 1)
-    G.setdefault(g, []).append((P, np.asarray(U, float), np.full(n, cam[L]) if isinstance(L, str) else np.asarray(L), N, np.full(n, col), np.full(n, luz)))
+    G.setdefault(g, []).append((P, np.asarray(U, float), np.full(n, cam[L]) if isinstance(L, str) else np.asarray(L), N, np.full(n, col), np.full(n, luz), np.full(n, _QB[0] if g == 'mundo' else -1)))
 def quads(Q, U, L, **k): Q, U = np.asarray(Q, float), np.asarray(U, float); poe(np.concatenate([Q[:, [0, 1, 2]], Q[:, [0, 2, 3]]]), np.concatenate([U[:, [0, 1, 2]], U[:, [0, 2, 3]]]), L if isinstance(L, str) else np.concatenate([L, L]), **k)
 def nsuave(V, F):
     n = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); u, i = np.unique(np.round(V, 4), axis=0, return_inverse=True); i = i.ravel(); A = np.zeros((len(u), 3)); [np.add.at(A, i[F[:, k]], n) for k in range(3)]; A /= np.maximum(np.linalg.norm(A, axis=1, keepdims=True), 1e-9); return A[i]
@@ -109,7 +110,7 @@ def ar(P, segredo=True):
     for x_, z_, r_, h_ in PEDROES: fora = np.minimum(fora, np.maximum(np.hypot(x - x_, z - z_) - r_ * (1.12 - .5 * lim(y / h_, 0, 1.2)) + ruido(P, 1.1, 14) * .42, (y - h_) * .8 + ruido(P, .9, 15) * .3))
     a_, b_ = np.array([10.8, 5.3, 15.2]), np.array([10.3, 4.7, 8.4]); t_ = lim((P - a_) @ (b_ - a_) / ((b_ - a_) @ (b_ - a_))); fora = np.minimum(fora, np.linalg.norm(P - (a_ + t_[:, None] * (b_ - a_)) - np.stack([0 * t_, .9 * np.sin(np.pi * t_), 0 * t_], 1), axis=1) - 1.0 + ruido(P, 1.1, 16) * .3)
     return np.maximum(np.maximum(fora, capsulas(P, TR + (SEG if segredo else []))), entranhas(P))
-H = .86; gx, gy, gz = np.arange(-37, 106, H), np.arange(-3.6 - 21 * H, 21, H), np.arange(-50, 48.1, H); X = np.stack(np.meshgrid(gx, gy, gz, indexing='ij'), -1); fo = X.shape[:3]
+H = .86; gx, gy, gz = np.arange(-37, 127.4, H), np.arange(-3.6 - 21 * H, 21, H), np.arange(-50, 48.1, H); X = np.stack(np.meshgrid(gx, gy, gz, indexing='ij'), -1); fo = X.shape[:3]
 def cubos(seg):
     S = ar(X.reshape(-1, 3), seg).reshape(fo); V, F, N, _ = marching_cubes(S, 0.); V = V * H + [gx[0], gy[0], gz[0]]; g = [RGI((gx, gy, gz), q, bounds_error=False, fill_value=0) for q in np.gradient(S, H)]; N = np.stack([q(V) for q in g], 1); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9); c = V[F]; k = np.cross(c[:, 1] - c[:, 0], c[:, 2] - c[:, 0]); s = (k * N[F].mean(1)).sum(1) < 0; F[s] = F[s][:, ::-1]; return V, N, F
 def pedra(V, N, F, g='mundo', col=True, luz=1.):
@@ -311,18 +312,27 @@ _SOLTOS = dict(caixa=.34, caixa2=.42, barril=.3, barris=.6, balde=.2, jarro=.2, 
 def plano_em(x, z, y, r): # desnível do chão embaixo da peça, e se cabe uma pessoa em cima
     h = [ch(x + r * a, z + r * b, y) for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (.7, .7), (-.7, .7), (.7, -.7), (-.7, -.7))]
     return 9. if np.isnan(h).any() or not topo_(x, h[0] + .1, z) - h[0] > 1.15 and not np.isnan(topo_(x, h[0] + .1, z)) else max(h) - min(h)
+# salas de chefe (as mesmas de codigo/salas.js): x0 x1 y0 y1 z0 z1. REGRA DO DONO: nada de barril, caixa ou banco no caminho da luta
+ARENAS = dict(guardiao=(-18, 10, 2, 10, -104, -78.4), sineira=(48.3, 69.1, -8, 0, -83.6, -56), mae=(102.6, 126.5, -19, -11, -23.2, -1), moleiro=(-29.1, -17, 3, 9, -97.6, -87.2), matias=(37, 53.3, -9, -3, -7, 7), santa=(48.1, 60.4, -16.5, -12, -43.9, -32), capataz=(66.2, 81.8, -20.5, -14, -47.2, -32), jardineira=(84, 122, 3, 9, -97.2, -84.6), baile=(99, 113, 3, 9, -126, -109), prego=(99, 113, 25, 32, -127, -108.4), mare=(95, 113, 39, 46, -123, -105), cobrador=(-85, -65.8, -4, 2, -63, -45), matilha=(-90, -77.6, -5, -1.8, -24, -11.4), montador=(-70.2, -41.4, .6, 3.4, -28.2, -5.2), cirurgiao=(-15.6, -1.2, -13.5, -10, -41.1, -25.9), bibliotecario=(48.1, 65, -7, -2.5, -112, -98), faria=(79.4, 95.4, -5, -1, 31, 47.7), almirante=(85.2, 103.4, -17, -12.6, 84, 102), gaspar=(-18.3, -1, -8.5, -4.6, -22.5, -4.5), violante=(95.2, 114.8, -13.2, -9, -123.3, -103.7))
+def na_arena(x, z, y): return next((k for k, b in ARENAS.items() if b[0] < x < b[1] and b[4] < z < b[5] and b[2] < y + .3 < b[3]), None)
+QUEBRA = {'caixa', 'caixa2', 'barril', 'barris', 'balde', 'banco', 'mesa', 'jarro', 'vaso', 'anfora'}
 def prop(n, x, z, a=0, e=1., dy=0., M=None, y=None, **k):
     r = _SOLTOS.get(n, 0) * e
     if r and M is None and plano_em(x, z, y, r) > .38: # em cima de barranco ou enfiada na parede: vai para o chão plano mais perto
         L = sorted((R_ + .02 * i, x + R_ * np.sin(i * .5236), z + R_ * np.cos(i * .5236)) for R_ in (.4, .8, 1.2, 1.6, 2.) for i in range(12)); L = [q_ for q_ in L if plano_em(q_[1], q_[2], y, r) < .25 and abs(ch(q_[1], q_[2], y) - ch(x, z, y)) < 2.5]
         print('AJEITADO' if L else 'TORTO', n, round(x, 1), round(z, 1), '->', [round(float(v), 1) for v in L[0][1:]] if L else '-')
         if L: x, z = L[0][1:]
-    objeto(n, (x, ch(x, z, y) + dy, z), ry(a) if M is None else M, e, **k)
+    yv = ch(x, z, y); ar_ = na_arena(x, z, yv) if yv == yv else None
+    if ar_ and (n in QUEBRA or n.startswith('pedra')): return print('FORA DA ARENA', ar_, n, round(x, 1), round(z, 1))
+    if n in QUEBRA: _QB[0] = len(QB); QB.append(dict(n=n))
+    objeto(n, (x, yv + dy, z), ry(a) if M is None else M, e, **k); _QB[0] = -1
 FIOS = []; LAMPS = [] # coisas penduradas: o fio só é feito no fim, quando já existe o teto (e a viga) onde ele se prende
 def fio(x, y, z, L='corda', r=.03, w=.22, pula=.03): np.isnan(x + y + z) or FIOS.append((x, y, z, L, r, w, pula)) # do alto da coisa até o que houver em cima
 _obj0 = objeto
 def objeto(n, t, M=np.eye(3), e=1., pe=0, **k): # pe=1: já está em cima de alguma coisa
     if n == 'lampiao' and not pe and not np.isnan(np.sum(t)): LAMPS.append((np.array(t, float), e))
+    if n in ('barril', 'mesa', 'vaso', 'jarro', 'anfora') and _QB[0] < 0 and k.get('g', 'mundo') == 'mundo': # posta à mão, sem prop()
+        _QB[0] = len(QB); QB.append(dict(n=n)); r_ = _obj0(n, t, M, e, **k); _QB[0] = -1; return r_
     return _obj0(n, t, M, e, **k)
 _tud = [None, None]
 def tudo_(): # tudo que se vê (não só o que tem colisão), refeito a cada etapa
@@ -505,8 +515,31 @@ ETAPA = 's_agua'; exec(open(AQUI + '/segredos.py').read())
 ETAPA = 't_agua'; exec(open(AQUI + '/termas.py').read())
 # ================================================================== LUZ
 print('triângulos', {k: sum(len(a[0]) for a in v) for k, v in G.items()}, 'luzes', len(LUZ))
-J = {k: [np.concatenate(z) for z in zip(*v)] for k, v in G.items()}; ALB = np.array([TEX[k][..., :3].mean((0, 1)) / 255 for k in CAM]) ** 1.6
-bl = [k for k in ('mundo', 'segredo', 'tampa') if k in J]; TP = np.concatenate([J[k][0] for k in bl]); TL = np.concatenate([J[k][2] for k in bl]); TN = np.concatenate([J[k][3].mean(1) for k in bl]); TN /= np.maximum(np.linalg.norm(TN, axis=1, keepdims=True), 1e-9)
+J = {k: [np.concatenate(z) for z in zip(*v)] for k, v in G.items()}
+def separa(): # tira do mapa as peças quebráveis. Quem segura lampião, vela, papel ou outra coisa fixa continua no lugar; quem segura outra quebrável leva a de cima junto
+    P, tg = J['mundo'][0], J['mundo'][6].copy(); PD = J['duplo'][0]; lo, hi = P.min(1), P.max(1); cy = P[..., 1].mean(1); lo2, hi2 = PD.min(1), PD.max(1); fx = 0
+    for i, o in enumerate(QB):
+        k = tg == i
+        if not k.any(): continue
+        a, b = lo[k].min(0), hi[k].max(0); o.update(a=a, b=b, col=bool(J['mundo'][4][k].any()), s=[], P=P[k])
+        em = lambda l, h, c: (l[:, 0] > a[0] - .1) & (h[:, 0] < b[0] + .1) & (l[:, 2] > a[2] - .1) & (h[:, 2] < b[2] + .1) & (l[:, 1] > b[1] - .07) & (l[:, 1] < b[1] + .5)
+        w = em(lo, hi, cy) & ~k; t = set(tg[w].tolist()); o['s'] = sorted(int(v) for v in t if v >= 0)
+        o['fixa'] = -1 in t or em(lo2, hi2, None).any() or any(a[0] - .1 < c['p'][0] < b[0] + .1 and a[2] - .1 < c['p'][2] < b[2] + .1 and b[1] - .1 < c['p'][1] < b[1] + .8 for c in CHAMA)
+    for i, o in enumerate(QB): # em cima de uma fixa ou embaixo dela: vale a de baixo
+        if o.get('fixa'): tg[tg == i] = -1; fx += 1
+    q = tg >= 0; J['queb'] = [v[q] for v in J['mundo']]; J['queb'][6] = tg[q]; J['mundo'] = [v[~q] for v in J['mundo']]; ids = sorted(set(tg[q].tolist())); pos = {v: j for j, v in enumerate(ids)}; S_ = []
+    for v in ids:
+        o = QB[v]; a, b = o['a'], o['b']; xz = o['P'].reshape(-1, 3)[:, [0, 2]]; cx = []
+        if o['col']: # caixas de colisão: a peça torta vira uma fileira de quadrados ao longo do comprimento
+            c = xz.mean(0); w_, V_ = np.linalg.eigh(np.cov((xz - c).T)); d, s = V_[:, 1], V_[:, 0]; u, t = (xz - c) @ d, (xz - c) @ s; L_, W_ = np.ptp(u), np.ptp(t); c = c + d * (u.max() + u.min()) / 2 + s * (t.max() + t.min()) / 2
+            if L_ < W_ * 1.35 or max(abs(d)) > .97: hx, hz = ((b[0] - a[0]) / 2, (b[2] - a[2]) / 2) if max(abs(d)) > .97 else (np.sqrt(L_ * W_) / 2 * .94,) * 2; cx = [[(a[0] + b[0]) / 2 - hx, a[1], (a[2] + b[2]) / 2 - hz, (a[0] + b[0]) / 2 + hx, b[1], (a[2] + b[2]) / 2 + hz]]
+            else:
+                n_ = int(np.ceil(L_ / W_)); h_ = W_ / 2 * .92
+                for j in range(n_): m = c + d * (-L_ / 2 + h_ + (L_ - 2 * h_) * (j / max(1, n_ - 1))); cx.append([m[0] - h_, a[1], m[1] - h_, m[0] + h_, b[1], m[1] + h_])
+        S_.append(dict(n=o['n'], a=[round(float(v_), 2) for v_ in a], b=[round(float(v_), 2) for v_ in b], c=[[round(float(v_), 3) for v_ in q_] for q_ in cx], s=[pos[k_] for k_ in o['s'] if k_ in pos]))
+    from collections import Counter; print('quebráveis', len(S_), dict(Counter(o['n'] for o in S_)), 'fixas porque seguram algo', fx); return S_
+QUEB = separa(); ALB = np.array([TEX[k][..., :3].mean((0, 1)) / 255 for k in CAM]) ** 1.6
+bl = [k for k in ('mundo', 'segredo', 'tampa', 'queb') if k in J]; TP = np.concatenate([J[k][0] for k in bl]); TL = np.concatenate([J[k][2] for k in bl]); TN = np.concatenate([J[k][3].mean(1) for k in bl]); TN /= np.maximum(np.linalg.norm(TN, axis=1, keepdims=True), 1e-9)
 R_ = RayMeshIntersector(trimesh.Trimesh(TP.reshape(-1, 3), np.arange(len(TP) * 3).reshape(-1, 3), process=False)); DL = np.array([.38, .80, .46]); DL /= np.linalg.norm(DL)
 def vis(o, d, dist): h = R_.intersects_first(o, d); r = np.ones(len(o)); k = h >= 0; n = TN[h[k]]; c = TP[h[k], 0]; t = ((c - o[k]) * n).sum(1) / np.where(np.abs((d[k] * n).sum(1)) < 1e-6, 1e-6, (d[k] * n).sum(1)); r[k] = np.abs(t) > dist[k] - .06; return r
 CID = lambda o: (o[:, 0] > 14) & (o[:, 2] < -56) & (o[:, 1] > -8) | (o[:, 0] > 70) & (o[:, 2] < -44) & (o[:, 1] > -5.3) | (o[:, 0] < -33) & (o[:, 0] > -93) & (o[:, 2] > -29) & (o[:, 2] < 10.5) & (o[:, 1] > .9)
@@ -538,7 +571,7 @@ def assa(P, N, luzv, rapido=False):
 SA = {}; TOT = 0
 for k in J:
     if k == 'invisivel': continue
-    P, U, L, N, col, lz = J[k]
+    P, U, L, N, col, lz, _t = J[k]
     if k in ('longe', 'cidade', 'torre'): n = N.reshape(-1, 3); d = np.array([.45, .5, .72]) if k != 'cidade' else np.array([.2, .75, -.2]); d = d / np.linalg.norm(d); c = (np.array(LUA) * .85)[None] * lim(n @ d)[:, None] + np.array([.05, .075, .12]); c = c * (lim((P.reshape(-1, 3)[:, 1] + 26) / 34) * .9 + .1)[:, None] if k == 'cidade' else c; SA[k] = (P, U, L, c.reshape(-1, 3, 3), np.zeros((len(P), 3)))
     else:
         if k == 'duplo': m = P.mean(1); N = N.copy()
@@ -560,14 +593,15 @@ def put(k, a, t):
     while len(buf) % 4: buf.append(0)
     man[k] = [len(buf), int(a.size), t]; buf.extend(a.tobytes())
 enc = lambda c: np.round(np.sqrt(lim(c / 3.)) * 255)
-def malha_bin(nome, P, U, L, C, Fk, bloco=12.):
+def malha_bin(nome, P, U, L, C, Fk, bloco=12., chave=None):
     c = P.mean(1); X_, Y_, Z_ = c.T; lz_ = (Y_ < -.25) & (Y_ > -13.6) & (Z_ > -64.4) & (Z_ < -23) & (X_ > -18.8) & (X_ < np.where(Z_ < -48.8, 29.3, 17.8)); sl_ = (X_ > 48.02) & (X_ < 65.6) & (Z_ > -112.6) & (Z_ < -97.4) & (Y_ > -6.1) & (Y_ < 4.2); ce_ = (X_ > 60) & (Z_ > 50) & (Y_ < 9); nn_ = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); XS, YS, ZS = (c + nn_ / np.maximum(np.linalg.norm(nn_, axis=1, keepdims=True), 1e-9) * .10).T; se_ = np.minimum(sum((k + 1) * ((XS > b[0] - .01) & (XS < b[3] + .01) & (YS > b[1]) & (YS < b[4]) & (ZS > b[2] - .01) & (ZS < b[5] + .01) & ~((k == 8) & (XS > -25) & (YS > .3))) for k, b in enumerate(ESCS.values())), 9); te_ = (XS > 80.9) & (ZS < -58.9) & (YS < -1.0) & (YS > -14.6) | (XS > 80.9) & (XS < 84.01) & (ZS > -104.01) & (ZS < -85.9) & (YS < 7.2) & (YS > -6) | (XS > 121.99) & (ZS < -100.9) & (YS < 7.2) & ((ZS > -123.1) & (YS < qR(0, ZS) + 3.2) & (YS > qR(0, ZS) - .4)); ck = np.column_stack([np.floor(c[:, [0, 2]] / bloco).astype(int), lz_ + 2 * sl_ + 4 * ce_ + 8 * se_ + 128 * te_]); # hospital e sala de leitura em blocos só deles: quem está no salão de cima não desenha o que está embaixo
+    if chave is not None: ck = chave[:, None]
     u, i = np.unique(ck, axis=0, return_inverse=True); i = i.ravel(); LI = []
     v = P.reshape(-1, 3) + ([0, 0, 130] if nome == 'cidade' else [0, 0, 0]); vu = U - np.floor(U.min(1, keepdims=True)); D = np.concatenate([np.round(v * 256), np.round(vu.reshape(-1, 2) * 1024), np.repeat(L, 3)[:, None], enc(C.reshape(-1, 3)), np.round(lim(Fk.reshape(-1, 1)) * 255), np.repeat(i, 3)[:, None]], 1).astype(np.int64); w, a = np.unique(D, axis=0, return_inverse=True); a = a.ravel().reshape(-1, 3); vb = w[:, -1]; ordv = w
     put(nome + '.pos', ordv[:, :3], 'i2'); put(nome + '.uv', ordv[:, 3:5], 'i2'); put(nome + '.lay', ordv[:, 5], 'u1'); put(nome + '.cor', ordv[:, 6:10], 'u1'); o = np.argsort(i, kind='stable'); put(nome + '.idx', a[o], 'u4'); n = np.bincount(i, minlength=len(u)); s = np.concatenate([[0], np.cumsum(n)])
     for k in range(len(u)): p = P[o[s[k]:s[k + 1]]].reshape(-1, 3); LI.append([int(s[k] * 3), int(n[k] * 3), *[round(float(x), 2) for x in (*p.min(0), *p.max(0))]])
     print(nome, len(w), 'vért', len(P), 'tri', len(u), 'blocos'); return LI
-BL = {k: malha_bin(k, *SA[k]) for k in SA}
+BL = {k: malha_bin(k, *SA[k], chave=J[k][6] if k == 'queb' else None) for k in SA}; QBL = BL.pop('queb')
 # colisão: triângulos simplificados, só os que contam
 CP = np.concatenate([J[k][0][J[k][4]] for k in ('mundo', 'invisivel', 'duplo')]); put('col', np.round(CP.reshape(-1) * 256), 'i2'); put('colseg', np.round(J['segredo'][0].reshape(-1) * 256), 'i2'); print('colisão', len(CP))
 [put('sonda%d' % k, enc(v[3]).reshape(-1), 'u1') for k, v in enumerate(SONDAS)]
@@ -584,7 +618,7 @@ def _semnumero(v, p=''): # NaN no arquivo faz a página não abrir
     elif isinstance(v, dict): [_semnumero(x, p + '.' + str(k)) for k, x in v.items()]
     elif isinstance(v, (list, tuple)): [_semnumero(x, p) for x in v]
 [_semnumero(v, k) for k, v in (('agua', AGUA), ('ent', ENT), ('chama', CHAMA), ('feixe', FEIXE))]
-json.dump(dict(cam=CAM, a=man, bl=BL, chama=[{**c, 'p': [round(float(x), 2) for x in c['p']]} for c in CHAMA], ent=[{**e, 'p': [round(float(x), 2) for x in e['p']]} for e in ENT], agua=AGUA, feixe=[{**f, 'p': [round(float(x), 2) for x in f['p']]} for f in FEIXE], sonda=[[float(a[0]), float(b[0]), float(c[0]), 2., 2.2, 2., len(a), len(b), len(c)] for a, b, c, _ in SONDAS], punho=PG, segredo=[round(float(x), 2) for x in SEGREDO], tampa=TAMPAS, sinetas=SIN, arena=AR), open(OUT + '/mundo.json', 'w'), separators=(',', ':')); open(OUT + '/mundo.bin', 'wb').write(buf)
+json.dump(dict(cam=CAM, a=man, bl=BL, qbl=QBL, queb=QUEB, chama=[{**c, 'p': [round(float(x), 2) for x in c['p']]} for c in CHAMA], ent=[{**e, 'p': [round(float(x), 2) for x in e['p']]} for e in ENT], agua=AGUA, feixe=[{**f, 'p': [round(float(x), 2) for x in f['p']]} for f in FEIXE], sonda=[[float(a[0]), float(b[0]), float(c[0]), 2., 2.2, 2., len(a), len(b), len(c)] for a, b, c, _ in SONDAS], punho=PG, segredo=[round(float(x), 2) for x in SEGREDO], tampa=TAMPAS, sinetas=SIN, arena=AR), open(OUT + '/mundo.json', 'w'), separators=(',', ':')); open(OUT + '/mundo.bin', 'wb').write(buf)
 W = 12; H_ = -(-len(CAM) // W); A = np.zeros((H_ * 128, W * 128, 4), np.uint8); A[..., 3] = 255
 for i, k in enumerate(CAM): t = TEX[k]; A[i // W * 128:i // W * 128 + 128, i % W * 128:i % W * 128 + 128, :t.shape[2]] = t
 Image.fromarray(A).save(OUT + '/tex.webp', lossless=True, quality=100, method=6, exact=True); import os; print('bin', len(buf) // 1024, 'KB  tex', os.path.getsize(OUT + '/tex.webp') // 1024, 'KB', len(CAM), 'camadas')

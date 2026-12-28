@@ -13,12 +13,13 @@ if ETAPA == 'e_campo':
            ((50, -6.1, .2), (56, -8, -2.6), 1.8, 3.3), ((56, -8, -2.6), (57, -10.2, -9.4), 1.8, 3.4), ((57, -10.6, -11.6), (55.6, -10.6, -16.6), 5.2, 6.6),                             # ninho da mãe
            ((56, -8, -2.6), (62, -8.6, 1.6), 1.45, 2.7), ((62, -8.6, 1.6), (69.4, -9.4, .2), 1.5, 2.9),                                                                                # janela para o jardim
            ((60, -10.8, -14.6), (66.5, -11.4, -11.4), 1.9, 3.5), ((87.6, -16, -18), (92, -16, -27.4), 2.5, 4.0), ((93, -16, -7.2), (98.6, -15.7, -5.4), 3.9, 4.8),                      # saída para a mina, acampamento
-           ((18.5, 1.6, -29.4), (27.6, 1.5, -28.6), 1.55, 3.0)]                                                                                                                        # da vila para o salão
+           ((18.5, 1.6, -29.4), (27.6, 1.5, -28.6), 1.55, 3.0),
+           ((92.4, -16, -17.0), (98.2, -16.7, -17.5), 2.0, 3.8), ((98.2, -16.7, -17.5), (105.6, -17.3, -14.4), 2.0, 3.8), ((113, -17.4, -12.5), (115.4, -17.4, -12.5), 9.7, 10.4), ((112.2, -17.4, -20), (109.5, -16, -29.4), 2.0, 3.8)] # sempre no fim: a passagem das raízes, o NINHO DA MÃE (grande e sem nada no meio) e a saída para o alto do poço da mina                                                                                                                        # da vila para o salão
     POCAS += [(30.8, -16.8, 3.0, .75), (44.6, 1.4, 3.4, .8), (57.8, -17.4, 2.2, .5)]
     def entranhas(P):
         x, y, z = P.T; r = np.hypot(x - JX, z - JZ); R = JR + ruido(np.stack([(x - JX) / np.maximum(r, 1) * 5, y * .5, (z - JZ) / np.maximum(r, 1) * 5], 1), .7, 61) * 2.6 + ruido(P, .95, 62) * .8; topo = -1.9 - 5.4 * (r / 17.) ** 3 + ruido(P * [1, 0, 1], .5, 63) * 1.6
         j = np.minimum(np.minimum((R - r) * .9, y - pisoJ(x, z) + ruido(P * [1, 0, 1], 1.2, 64) * .13), topo - y); return np.maximum(j, capsulas(P, TR2))
-    def cortaE(m): x, y, z = m.T; return (x > 89) & (x < 95.6) & (z < -26.05) & (y < -9) | (x > 27.02) & (z < -25) & (z > -33) & (y > -2.5) & (y < 7) # onde a caverna encontra a alvenaria
+    def cortaE(m): x, y, z = m.T; return (x > 89) & (x < 95.6) & (z < -26.05) & (y < -9) | (x > 105) & (x < 114) & (z < -28.05) & (y < -9) | (x > 27.02) & (z < -25) & (z > -33) & (y > -2.5) & (y < 7) # onde a caverna encontra a alvenaria
     naE = lambda o: (o[:, 0] > 27) & (o[:, 2] < 10) & (o[:, 1] < 2.6) & ((o[:, 2] > -48.2) | (o[:, 0] < 62) & (o[:, 1] < -6))
 elif ETAPA == 'e_celas':
     PM, PV, PA = -16., -22., -18.                                        # galerias da mina, fundo do poço, sala do capataz
@@ -41,6 +42,7 @@ elif ETAPA == 'e_celas':
     tapaE([(i, -47) for i in range(50, 56) if i not in (52, 53)], 0, -1); tapaE([(i, -27) for i in range(41, 46) if i not in (43, 44)], 0, 1); tapaE([(i, -27) for i in range(32, 37) if i not in (34, 35)], 0, 1); tapaE([(30, j) for j in range(-47, -26) if j not in (-47, -46)], -1, 0)
     for j in (-43, -42, -41): ABRE['base', 100, j, -1, 0] = (PV, PV + 3.2); ABRE['base', 81, j, 1, 0] = (PA, PA + 3.2)
     for i in (90, 91, 92, 93): ABRE['base', i, -27, 0, 1] = (PM, PM + 3.05)
+    for i in (108, 109, 110): ABRE['base', i, -29, 0, 1] = (PM, PM + 3.2)
     for j in (-30, -29, -28): ABRE['base', 27, j, -1, 0] = (1.5, 4.4)
 elif ETAPA == 'e_min2':
     se(82, -43, 100, -40, eRT, lambda x, z: eRT(x) + 3.4 - .6 * (abs(z + 41.5) / 1.5) ** 2.2); se(86, -47, 91, -43, eRT, lambda x, z: eRT(x) + 3.)
@@ -71,7 +73,7 @@ elif ETAPA == 'e_coisas':
         t = topo_(x, y + 1., z); H_ = t - y
         if H_ < 2.4 or H_ > 20: return
         h = h or q.uniform(.18, .42) * min(H_, 7); r = r or h * .17; torno([(0, -h), (r * .35, -h * .62), (r * .7, -h * .25), (r * 1.25, .25)], 6, x, t, z, L, col=False)
-        if q.random() < .55: g = min(h * .7, H_ - h - 1.4); g > .3 and not (y < -14 and 78 < x < 87.6 and -7.4 < z < -2.6) and torno([(r * 1.5, -.1), (r * .9, g * .35), (r * .4, g * .8), (0, g)], 6, x + .1, y, z, L, col=g > .7)
+        if q.random() < .55 and not na_arena(x, z, y): g = min(h * .7, H_ - h - 1.4); g > .3 and not (y < -14 and 78 < x < 87.6 and -7.4 < z < -2.6) and torno([(r * 1.5, -.1), (r * .9, g * .35), (r * .4, g * .8), (0, g)], 6, x + .1, y, z, L, col=g > .7)
     def costela(x, z, y, a, R, n, e=.12, L='osso'): # caixa torácica de um bicho enorme: arcos que saem do chão
         M = ry(a)
         for k in range(n):
@@ -87,7 +89,7 @@ elif ETAPA == 'e_coisas':
         for _ in range(int(3 + t[2] * 2.6)): p_ = a_ + (b_ - a_) * q.random(); w = q.uniform(-.75, .75, 2) * t[2]; X_, Z_ = p_[0] + w[0], p_[2] + w[1]; (X_ > 21.5 and np.hypot(X_ - JX, Z_ - JZ) > 15) and prego(X_, Z_, cE(X_, Z_, p_[1] + 1.6), q.choice(['rocha2', 'rocha']))
     yk = cE(30, -14.6, 0.); costela(30.2, -14.4, yk, -.75, 2.5, 7, .15); objeto('baleia', (26.6, cE(26.4, -14.4, 0.) + .1, -14.2), ry(1.2), 1.) if 'baleia.v' in OBJ else None
     luz(30.4, 1.2, -15.6, LUA, 9, 1.25); fungo(28.2, cE(28.2, -20., 0.), -20., 6, 6, 1.1); fungo(33.8, cE(33.8, -17., -1.), -17., 5, 5.5, 1.); fungo(24.2, cE(24.2, -16.6, 1.), -16.6, 5, 5, .9); fungo(36.2, cE(36.2, -8.6, -1.5), -8.6, 5, 5, .9)
-    pilar_(31.8, -11.4, .55, 71); pilar_(41.6, -4.0, .8, 72); pilar_(50.2, -3.6, .7, 73); pilar_(59.6, -11.4, .6, 74)
+    pilar_(31.8, -11.4, .55, 71); pilar_(50.2, -3.6, .7, 73); pilar_(59.6, -11.4, .6, 74)
     # o escaler: um barco que a maré enfiou de quilha entre as paredes, suspenso sobre a sala
     navio_ = navio.__defaults__; Mb = ry(1.32) @ rz(.38) @ rx(-.12)
     def escaler(t, M, Lg=4.2, W_=1.35):
@@ -106,12 +108,23 @@ elif ETAPA == 'e_coisas':
     objeto('lampiao', (47.9, cE(47.9, -7.2, 0.), -7.2), ry(.4), 1.2, col=False); luz(47.8, -.6, -7.2, FOGO, 6.5, 1.2, 1); CHAMA.append(dict(t='brasa', p=[47.9, cE(47.9, -7.2, 0.) + .22, -7.2], s=.14))
     # ninho da mãe: conchas quebradas, cascas grandes, ossos
     for k in range(26): a, d = q.uniform(0, 6.28), 4.9 * q.random() ** .5; X_, Z_ = 56.2 + d * np.sin(a), -14.2 + d * np.cos(a); objeto(str(q.choice(['concha', 'concha', 'anfora'])), (X_, cE(X_, Z_, -8.) + .03, Z_), ry(q.uniform(0, 6)) @ rz(q.uniform(-.6, .6)), q.uniform(1.1, 2.6), col=False)
-    for x, z, s_, a in ((52.0, -16.4, 1.25, .4), (59.8, -17.6, .95, 2.6), (54.0, -10.2, .8, 4.)): # cascas que ficaram pequenas para ela
-        M = ry(a) @ rz(1.15); an = np.linspace(0, 2 * np.pi * 2.6, 27); C_ = [np.array([.55 * np.cos(t) * r_, h_, .55 * np.sin(t) * r_]) for t, r_, h_ in zip(an, np.linspace(1.25, .05, 27) ** 1.1, np.linspace(0, 1.9, 27))]; Rr = np.linspace(.72, .05, 27); yb = cE(x, z, -8.) + .55 * s_; anel = lambda i, k: M @ ((C_[i] + Rr[i] * np.array([np.cos(an[i]) * np.cos(k), np.sin(k), np.sin(an[i]) * np.cos(k)])) * s_) + [x, yb, z]; ks = np.linspace(0, 2 * np.pi, 9); Q = [[anel(i, ks[j]), anel(i, ks[j + 1]), anel(i + 1, ks[j + 1]), anel(i + 1, ks[j])] for i in range(26) for j in range(8)]; U = [[[i * .22, j / 8], [i * .22, (j + 1) / 8], [i * .22 + .22, (j + 1) / 8], [i * .22 + .22, j / 8]] for i in range(26) for j in range(8)]; quads(Q, U, 'recife', col=False); quads([o[::-1] for o in Q[:24]], [u[::-1] for u in U[:24]], 'osso', col=False)
+    def casca_(x, z, s_, a, yq=-8., col_=False): # casca de caramujo gigante, caída de lado
+        M = ry(a) @ rz(1.15); an = np.linspace(0, 2 * np.pi * 2.6, 27); C_ = [np.array([.55 * np.cos(t) * r_, h_, .55 * np.sin(t) * r_]) for t, r_, h_ in zip(an, np.linspace(1.25, .05, 27) ** 1.1, np.linspace(0, 1.9, 27))]; Rr = np.linspace(.72, .05, 27); yb = (-17.5 if col_ else cE(x, z, yq)) + .55 * s_; anel = lambda i, k: M @ ((C_[i] + Rr[i] * np.array([np.cos(an[i]) * np.cos(k), np.sin(k), np.sin(an[i]) * np.cos(k)])) * s_) + [x, yb, z]; ks = np.linspace(0, 2 * np.pi, 9); Q = [[anel(i, ks[j]), anel(i, ks[j + 1]), anel(i + 1, ks[j + 1]), anel(i + 1, ks[j])] for i in range(26) for j in range(8)]; U = [[[i * .22, j / 8], [i * .22, (j + 1) / 8], [i * .22 + .22, (j + 1) / 8], [i * .22 + .22, j / 8]] for i in range(26) for j in range(8)]; quads(Q, U, 'recife', col=col_); quads([o[::-1] for o in Q[:24]], [u[::-1] for u in U[:24]], 'osso', col=False)
+    for o_ in ((52.0, -16.4, 1.25, .4), (59.8, -17.6, .95, 2.6), (54.0, -10.2, .8, 4.)): casca_(*o_) # cascas que ficaram pequenas para ela
     luz(56.4, -6.2, -14., LUA, 9, 1.25); fungo(51.8, cE(51.8, -11.4, -8.), -11.4, 6, 6, 1.2); fungo(60.4, cE(60.4, -13.4, -8.), -13.4, 5, 5.5, 1.); fungo(56.6, cE(56.6, -5.6, -7.), -5.6, 4, 5, .8); fungo(63.2, cE(63.2, 1.2, -7.), 1.2, 4, 5, .9); costela(53.4, -18.2, cE(53.6, -18., -8.), .9, 1.3, 5, .08)
+    # o ninho de agora: caverna larga, chão limpo. Tudo fica encostado na parede, e o meio é só dela
+    q2 = np.random.default_rng(748)
+    for x, z, s_, a in ((122.4, -17.0, 2.8, 2.2), (119.0, -4.4, 2.3, 3.6), (107.4, -7.0, 1.7, .6), (106.4, -10.0, 1.0, 1.8)): casca_(x, z, s_, a, -13., True)
+    for k in range(64):
+        a = q2.uniform(0, 6.28); X_, Z_ = 114.2 + 9.4 * np.sin(a), -12.5 + 8.2 * np.cos(a); y_ = cE(X_, Z_, -13.)
+        if (np.hypot(X_ - 105.4, Z_ + 14.5) < 3.4 or np.hypot(X_ - 112., Z_ + 21.) < 3.2) or y_ > -16.2 or y_ < -19: continue
+        objeto(str(q2.choice(['concha', 'concha', 'anfora'])), (X_, y_ + .03, Z_), ry(q2.uniform(0, 6)) @ rz(q2.uniform(-.6, .6)), q2.uniform(1.2, 2.8), col=False)
+    for x, z, h_ in ((109.6, -8.6, 3.0), (118.8, -16.8, 2.6), (116.8, -8.0, 3.4), (111.4, -16.6, 2.4), (114.4, -12.6, 2.2)): torno([(0, -h_), (h_ * .07, -h_ * .62), (h_ * .14, -h_ * .25), (h_ * .26, .3)], 6, x, topo_(x, -14., z), z, 'rocha2', col=False)
+    luz(114.2, -9.2, -12.5, LUA, 17, 2.1); luz(107.4, -12.6, -9.0, MAR, 9, .8); luz(121.4, -12.4, -12.0, MAR, 9, .9); luz(110.0, -14.0, -25.2, GELO, 6.5, .9); luz(99.6, -14.6, -17.4, VERDE, 6, .8)
+    for x, z in ((105.6, -8.4), (112.2, -3.8), (120.6, -4.4), (123.6, -11.6), (117.0, -21.0)): fungo(x, cE(x, z, -13.), z, 6, 6, 1.1)
     # ------------------------------------------------ 2. O JARDIM CEGO: cogumelos do tamanho de árvores
     cogu(80.6, -14.6, 9.2, 5.6, 1.15, (.9, -.7), li=2.2, lr=13); cogu(73.4, -5.6, 6.6, 3.7, .75, (-.7, .5), li=1.8, lr=11); cogu(88.4, -10.0, 7.6, 4.2, .85, (.6, .6), li=1.8, lr=11); cogu(76.2, 1.0, 5.0, 2.7, .55, (.2, -.6), li=1.3); cogu(86.2, .4, 5.8, 3.2, .62, (.7, .3), cor=ROXO, li=1.5, lr=10); cogu(72.6, -14.6, 4.4, 2.3, .5, (.4, .3), cor=ROXO, li=1.2)
-    cogu(68.0, -16.0, 3.6, 1.9, .40, (.2, .4), li=1.1, lr=7); cogu(77.4, -24.0, 3.4, 1.8, .38, (.4, .5), li=1.1, lr=7); cogu(88.8, -21.4, 4.2, 2.1, .45, (-.3, .4), cor=ROXO, li=1.2, lr=8); cogu(70.8, 1.6, 3.4, 1.9, .40, (.5, -.3), li=1.1, lr=7); cogu(80.8, 2.0, 3.2, 1.7, .36, (.2, -.5), cor=ROXO, li=1., lr=7); cogu(94.0, -14.2, 4.6, 2.4, .5, (-.4, .1), li=1.2)
+    cogu(68.0, -16.0, 3.6, 1.9, .40, (.2, .4), li=1.1, lr=7); cogu(77.4, -24.0, 3.4, 1.8, .38, (.4, .5), li=1.1, lr=7); cogu(88.8, -21.4, 4.2, 2.1, .45, (-.3, .4), cor=ROXO, li=1.2, lr=8); cogu(70.8, 1.6, 3.4, 1.9, .40, (.5, -.3), li=1.1, lr=7); cogu(80.8, 2.0, 3.2, 1.7, .36, (.2, -.5), cor=ROXO, li=1., lr=7); cogu(91.4, -13.0, 4.6, 2.4, .5, (-.4, .1), li=1.2)
     for x, z, n in ((66.6, -7.2, 6), (69.6, -20.4, 7), (74.4, -22.4, 5), (84.6, -23.2, 6), (91.6, -17.2, 7), (78.4, -8.6, 6), (74.8, -10.2, 7), (84.2, -13.8, 5), (90.2, -5.2, 6), (77.8, -2.4, 5), (84.4, 3.8, 5), (75.2, 4.0, 6), (89.0, -14.8, 5), (92.6, -23.4, 4)): coguinhos(x, z, n, 1.1, -8.5 if np.hypot(x - JX, z - JZ) > 12 else -12., cor=ROXO if n == 5 else VERDE)
     # cogumelos que devolvem o pulo (codigo/entranhas.js: MOLA) e o chapéu alto com o prêmio
     for x, z, h, R in MOLA: y = cE(x, z, -8.6 if x > 80 else -12.); torno([(R * .42, -.1), (R * .34, h * .5), (R * .42, h - .05)], 8, x, y, z, 'caule', luz=1.4); torno([(R, h - .12), (R * 1.04, h - .02), (R * .9, h + .06), (0, h + .08)], 12, x, y, z, 'chapeuc', luz=2.6, uv=(1.1, 1.)); luz(x, y + h + .6, z, GELO, 4.5, .9); CHAMA.append(dict(t='brilho', p=[x, y + h + .2, z], s=1.2))
@@ -139,6 +152,7 @@ elif ETAPA == 'e_coisas':
             for sz in (-1, 1): torno([(0, -.04), (.19 * e, -.04), (.19 * e, .04), (0, .04)], 8, 0, 0, 0, 'ferrugem', col=False) if False else caixa((sx * .40 - .04, .12, sz * .38 - .17), (sx * .40 + .04, .46, sz * .38 + .17), 'ferrugem', 9, M=M, t=(x, y, z), col=False)
         if sal_: c = M @ np.array([0, h1 - .1, 0]) + [x, y, z]; torno([(.62 * e, 0), (.40 * e, .20), (.14 * e, .34), (0, .36)], 8, c[0], c[1], c[2], 'salchao', col=False, luz=1.3)
     def monteSal(x, z, y, r, h): torno([(r, -.1), (r * .72, h * .40), (r * .38, h * .80), (.12, h), (0, h)], 10, x, y, z, 'salchao', luz=1.2)
+    boca(109.5, -28.02, 3, PM, 3.2, 'x', 4., 5.4, 'rocha2', .4)
     boca(92, -26.02, 4, PM, 3.05, 'x', 4.6, 6., 'rocha2'); escora(92, PM, -25.8, 4.3, 3.0, 'x', .03)
     for z in (-29, -32, -35.4): escora(92, PM, z, 3.8, 2.7, 'x', q.uniform(-.05, .05))
     trilho([(92, PM, -24.6), (92, PM, -33.4), (92.6, PM, -34.6), (93.8, PM, -35.), (97.6, PM, -35.), (98.4, PM, -35.8), (98.6, PM, -37), (98.6, PM, -44.4)]); vagonete(92, PM + .02, -31., 0.); vagonete(98.6, PM + .02, -40.6, 0., True)
