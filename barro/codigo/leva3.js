@@ -11,7 +11,7 @@ export const LISTA10 = [ // sempre no fim da lista geral: a posição é o que o
   [Lavadeira, { x: 48.6, z: -91.4, a: -1.4, y: -5.5, nome: 'A Lavadeira do pátio', max: 112, xp: 66, luas: 32, leva: ['livromolhado', 'livromolhado'] }], [Marionete, { x: 53.0, z: -86.2, a: .2, y: -1.6 }], [AfogadaC, { x: 55.6, z: -104.6, a: 2.6, y: -13 }], [AfogadaC, { x: 43.4, z: -101.6, a: 1.0, y: -13 }],
   [Polvo, { x: 52.5, y: -12.2, z: -107.97, n: 0, casas: [[52.5, -12.2, -107.97, 0], [43.5, -12.2, -107.97, 0], [59.2, -12.2, -107.97, 0]] }], [Polvo, { x: 61.97, y: -12.2, z: -93.6, n: -1.5708, casas: [[61.97, -12.2, -93.6, -1.5708], [54.4, -12.2, -88.03, 3.1416], [44.6, -12.2, -88.03, 3.1416], [61.97, -12.2, -102.8, -1.5708]] }],
   // LAZARETO: claustro e galeria
-  [Costurado, { x: 3.2, z: -46.6, a: 1.57, y: -7.5 }], [Rato, { x: 14.6, z: -59.4, a: -.8, y: -7.5 }], [Enfaixado, { x: 1.6, z: -57.6, a: 1.2, y: -7.5 }],
+  [Costurado, { x: 3.2, z: -46.6, a: 1.57, y: -7.5 }], [Rato, { x: 13.2, z: -59.5, a: -.8, y: -7.4 }], [Enfaixado, { x: 1.6, z: -57.6, a: 1.2, y: -7.5 }],
   // enfermaria
   [Enfaixado, cama(-3.2, -1)], [Enfaixado, cama(-5.65, 1)], [Enfaixado, cama(-8.1, 1)], [Enfaixado, cama(-13.0, -1)], [Enfermeira, { x: -14.6, z: -52.6, a: 1.57, y: -7.5 }],
   // galeria, botica

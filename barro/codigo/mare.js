@@ -10,7 +10,7 @@ export const nivel = (x, y, z) => x > 20.4 && naEnt(x, z, y) ? -99 : x > -34.3 &
 export const fundoDemais = (o, h) => S.mare && !S.itens.guelra && nivel(o.x, h + .8, o.z) - h > 1.6; // sem guelra, água acima da cabeça barra
 export const AR5 = { ilhota: { nm: 'Ilhota da Lanterna', f: [.044, .072, .106, .0098], a: { mar: 1 }, m: 'm_mare', e: .05 }, rio: { nm: 'O Rio de Baixo', f: [.010, .030, .036, .030], a: { caverna: 1, submerso: .25 }, m: 'm_fundo', e: .62 }, caismuro: { nm: 'Cais do Muro', f: [.034, .060, .088, .020], a: { mar: 1 }, m: 'm_mare', e: .06 } };
 export const LISTA5 = [ // só existem com a maré alta; sempre no fim da lista geral
-  [Afogado, { x: 8.6, z: 17.6, a: -.6, y: 2, max: 46, dano: 15, xp: 20 }], [Afogado, { x: -2.4, z: 15.4, a: .4, y: 2, deitado: 1, max: 46, dano: 15, xp: 20 }], [Medusa, { x: 14.4, z: -17.4, y: 2.2 }],
+  [Afogado, { x: 9.4, z: 18.0, a: -.6, y: 1.1, max: 46, dano: 15, xp: 20 }], [Afogado, { x: -6.8, z: 17.4, a: .4, y: 1.3, deitado: 1, max: 46, dano: 15, xp: 20 }], [Medusa, { x: 14.4, z: -17.4, y: 2.2 }],
   [Afogado, { x: -10.6, z: -56.6, a: 1.2, y: 4.5, deitado: 1, max: 50, dano: 16, xp: 22 }], [Afogado, { x: 2.8, z: -49.4, a: -.8, y: 4.5, deitado: 1, max: 50, dano: 16, xp: 22 }], [Medusa, { x: -12.4, z: -61.4, y: 5.0 }],
   [Afogado, { x: IX + 1.4, z: IZ - 6.6, a: 3.0, y: 3, deitado: 1, max: 50, dano: 16, xp: 22 }], [Eremita, { x: IX + 5.6, z: IZ + 1.2, a: .4, casa: 'anfora', y: 5 }], [Marujo, { x: IX - 1.6, z: IZ + 5.6, a: 1.4, y: 8 }] ].map(([C, o]) => [C, { ...o, mare: 1 }]);
 let C, J, P, sobe = 0, tt = 0, nico, NP; const q = new V3();

@@ -749,3 +749,7 @@ Grunk (goblin), Morvath (esqueleto), Gorgash (ogro), Rei dos Ratos, **Rei Esquec
   - **Leva nova em lugar antigo:** conferir quem já mora ali. Os leões foram postos em cima das cortesãs porque a lista antiga não foi olhada.
   - **Luz assada:** ponta de peça enfiada em outra media a luz de dentro do sólido e ficava preta; `assa()` em `mundo.py` agora anda para o meio da face.
   - **Filtro de pedra por altura** (`some` em `mundo.py`): caverna nova com teto alto pode perder o teto ali. Conferir olhando para cima.
+- **52ª RODADA, CONCHAS LONGE DE INIMIGO (dono: "verificar a posição das Conchas. Elas muitas vezes estão logo ao lado de inimigos"):**
+  - **REGRA DO DONO: concha é lugar seguro.** Nenhum inimigo comum mora a menos de **10 m** de onde se renasce, nem andando nem em linha reta com vista livre. Eram 32 errados, em 15 das 19 conchas (a pior tinha um grilo a 3,5 m); todos mudaram de lugar, ninguém foi tirado.
+  - **Teste obrigatório em toda leva, concha nova ou mudança de mapa:** `node barro/tools/avalia_conchas.cjs` (com `8770 propoe` ele sugere o lugar livre mais perto). Ele acusa também comum dentro de sala de chefe. A sugestão é só um começo: conferir em foto, porque ela já caiu na frente de porta e dentro de arena.
+  - Mudou inimigo de lugar = medir de novo quantos acordam juntos no Jardim Cego (no máximo dois).

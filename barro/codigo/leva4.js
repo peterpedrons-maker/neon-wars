@@ -11,7 +11,7 @@ export const LISTA11 = [ // sempre no fim da lista geral
   [Figura, { x: 72.6, y: -15.6, z: 74.4, a: 2.4 }], [Figura, { x: 86.6, y: -13, z: 111.4, a: -1.57 }], [Figura, { x: 93.6, y: -16.38, z: 70.2, a: -1.2 }], [Figura, { x: 101.6, y: YD, z: 73.6, a: -1.57 }],
   [Gancheiro, { x: 89.2, y: -13, z: 109.0, a: -1.57, verga: verga(88.98, 8.2, 1, .44) }], [Gancheiro, { x: 96.7, y: -13, z: 113.6, a: -1.57, verga: verga(96.54, 9.6, -1, .46) }],
   [Caranguejo, { x: 100.6, y: -16.38, z: 72.7, a: -1.57 }], [Caranguejo, { x: 87.2, y: YD, z: 72.4, a: 1.2, longeV: 6 }],
-  [Afogado, { x: 75.4, y: -15.6, z: 77.6, a: 1 }], [Afogado, { x: 99.0, y: -16.38, z: 74.0, a: -1.57 }], [Afogado, { x: 76.0, y: -15.8, z: 106.2, a: -.4 }] ];
+  [Afogado, { x: 75.4, y: -15.6, z: 77.6, a: 1 }], [Afogado, { x: 99.0, y: -16.38, z: 74.0, a: -1.57 }], [Afogado, { x: 79.2, y: -14.5, z: 109.7, a: -.4 }] ];
 CH3.faria = { C: Faria, solto: 26, p: { x: 88, y: KV, z: 39, a: -Math.PI / 2 }, mus: 'm_faria', eco: [210, 'dos Irmãos Faria'], entra: () => H().cova && P.x > 82.6 && P.x < 95 && P.z > 31.5 && P.z < 46.4 && P.y < -1 && P.y > -5, fim: 'Um deles falou', n: 'Os Irmãos Faria' };
 CH3.almirante = { C: Almirante, solto: 24, p: { x: 96.4, y: AY, z: 93, a: -Math.PI / 2 }, mus: 'm_almirante', eco: [270, 'do Almirante'], entra: () => H().cabN && H().cabS && P.x > 87.2 && P.x < 102.6 && P.z > 84.6 && P.z < 101.4 && P.y > WC + .6 && P.y < WC + 3, fim: 'Quarto rendido', n: 'Almirante Ferrugem' };
 export function iniciar11(c) { C = c; J = c.J; P = J.pl; const { INT, item, bau, jarro } = C, olha = (x, y, z, txt, L, d = 2.3, mais) => INT.push({ p: new V3(x, y, z), r: d, txt, ...mais, on: () => C.diz('', typeof L === 'function' ? L() : L) }), luta = k => () => lutando3()?.k3 !== k;
