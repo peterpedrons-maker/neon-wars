@@ -10,7 +10,7 @@ export const onde7 = (x, z, y) => !naEnt(x, z, y) ? '' : z < -26 || x > 30.8 && 
 // quem mora ali: um tipo novo por vez, e os conhecidos continuam. Sempre no fim da lista geral
 const SA = { nome: 'Salineiro', tinta: [1.15, 1.18, 1.22], max: 66, dano: 18, xp: 30, luas: 10 }, E1 = { max: 26, dano: 11, xp: 12, luas: 4 };
 export const LISTA7 = [
-  [Eremita, { x: 24.6, z: -18.0, a: 1.2, casa: 'anfora', y: 1 }], [Grilo, { x: 31.2, z: -13.0, a: 2.2, y: -1.6 }], [Grilo, { troca: 1, x: 28.8, z: -16.8, a: 1.0, y: -1.2 }], [Medusa, { x: 31.8, z: -16.4, y: -1.6 }],
+  [Eremita, { x: 24.6, z: -18.0, a: 1.2, casa: 'anfora', y: 1 }], [Grilo, { x: 30.1, z: -12.7, a: 2.2, y: -1.6 }], [Grilo, { troca: 1, x: 28.8, z: -16.8, a: 1.0, y: -1.2 }], [Medusa, { fora: 1, x: 31.8, z: -16.4, y: -1.6 }],
   [Afogado, { x: 38.4, z: -2.6, a: 1.8, y: -4.6, deitado: 1 }], [Grilo, { troca: 1, x: 41.4, z: 1.0, a: .4, y: -4.4 }], [Grilo, { x: 36.0, z: -10.4, a: -1.6, y: -2.4 }], [Eremita, { x: 44.4, z: -14.2, a: -1.3, casa: 'busto', y: .2 }], [Grilo, { troca: 1, x: 48.4, z: -9.4, a: 3.0, y: 0 }],
   [Mae, { x: 56.2, z: -14.6, a: .16, y: -9.4, leva: ['carapaca', 'carapaca'], unico: 'carapaca' }], [Eremita, { x: 52.6, z: -13.6, a: 1.2, casa: 'concha', y: -9.2, ...E1 }], [Eremita, { x: 59.8, z: -15.8, a: -1.2, casa: 'chifre', y: -9.4, ...E1 }], [Grilo, { troca: 1, x: 62.4, z: 1.2, a: -1.2, y: -7.4 }], [Esporo, { x: 67.2, z: .6, a: -1.4, y: -8.2 }],
   // Jardim Cego

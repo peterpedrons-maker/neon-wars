@@ -60,7 +60,7 @@ elif ETAPA == 'z_alto':
 elif ETAPA == 'z_coisas':
     q = np.random.default_rng(1919); LAMP = (1., .66, .32); PAL = (.70, .92, .78); SOL_ = (1., .78, .42); H2 = 'tabua2'
     def vela2(x, y, z, h=.16): torno([(.035, 0), (.028, h), (0, h)], 5, x, y, z, 'linho', col=False, luz=2.2); CHAMA.append(dict(t='vela', p=[x, y + h + .05, z], s=.06))
-    def lamp_(x, z, y, r=8.5, i=1.4, c=LAMP): t = topo_(x, y, z); pau((x, y + .40, z), (x, t + .1, z), .014, 'corrente', 3); objeto('lampiao', (x, y, z), ry(q.uniform(0, 6)), 1.05, col=False, luz=2.4); CHAMA.append(dict(t='brasa', p=[x, y + .2, z], s=.15)); luz(x, y - .1, z, c, r, i, 1)
+    def lamp_(x, z, y, r=8.5, i=1.4, c=LAMP): objeto('lampiao', (x, y, z), ry(q.uniform(0, 6)), 1.05, col=False, luz=2.4); CHAMA.append(dict(t='brasa', p=[x, y + .2, z], s=.15)); luz(x, y - .1, z, c, r, i, 1)
     def pend(x, z, y1, w, h, a, L='lencol', nx=3, **k): carta((x, y1, z), w, h, a, L, max(1, w / 1.6), max(1, h / 1.8), nx=nx, ny=2, **k)
     # ================ a porta no largo: portal de pedra, sino de aviso e a faixa verde
     moldura(24.5, -64.02, 3., PB, 2.15, p=.7, s=.45); caixa((22.4, PB + 3.35, -64.30), (26.6, PB + 3.95, -64.02), 'arenito_m', 1.4, col=False); caixa((22.7, PB + 3.44, -64.34), (26.3, PB + 3.86, -64.28), 'lazverde', 1.4, col=False)
@@ -151,7 +151,7 @@ elif ETAPA == 'z_coisas':
     caixa((-1.75, LP - .3, -35.), (-.9, LP + .012, -32.), 'laje', 1.4, faces='Y', col=False); caixa((-17., LR_ - .3, -41.4), (-14., LR_ + .012, -39.2), 'laje', 1.4, faces='Y', col=False); caixa((.0, LR_ - .3, -40.4), (2.6, LR_ + .012, -37.0), 'laje', 1.4, faces='Y', col=False); caixa((-1.75, LP + 2.34, -35.), (-.9, LP + 2.5, -32.), 'arenito_m', 1.4, faces='y', col=False)
     giro_(aT, RT + .05, LR_, 2.6, 2.2); giro_(aG, RT + .05, LR_, 2.6, 2.2)
     # o grande lampião de operar: aro de latão com sete chamas, pendurado bem em cima do palco
-    yl = LP + 5.6; torno([(1.15, -.05), (1.25, 0), (1.15, .06), (1.05, 0), (1.15, -.05)], 18, TX, yl, TZ, 'ouro', col=False); [pau((TX + 1.15 * np.sin(k * 2.0944), yl, TZ + 1.15 * np.cos(k * 2.0944)), (TX, yl + 1.6, TZ), .018, 'ferrugem', 3) for k in range(3)]; carta((TX, TO + 2.8, TZ), .22, TO + 2.8 - yl - 1.6, .4, 'corrente', 1, 3)
+    yl = LP + 5.6; torno([(1.15, -.05), (1.25, 0), (1.15, .06), (1.05, 0), (1.15, -.05)], 18, TX, yl, TZ, 'ouro', col=False); [pau((TX + 1.15 * np.sin(k * 2.0944), yl, TZ + 1.15 * np.cos(k * 2.0944)), (TX, yl + 1.6, TZ), .018, 'ferrugem', 3) for k in range(3)]; fio(TX, yl + 1.61, TZ, 'ferrugem', r=.038)
     for k in range(7): a = k * P2 / 7; X_, Z_ = TX + 1.15 * np.sin(a), TZ + 1.15 * np.cos(a); torno([(.02, -.06), (.14, .02), (.16, .24), (.04, .34)], 6, X_, yl, Z_, 'ouro', col=False, luz=2.6); CHAMA.append(dict(t='brasa', p=[X_, yl + .16, Z_], s=.17))
     luz(TX, yl - .5, TZ, (1., .86, .62), 12.5, 4.2, 1); FEIXE.append(dict(p=[TX, LP, TZ], h=5.6, r0=2.9, r1=1.1, c=(1., .86, .62)))
     for a in (.4, 2.5, 3.9, 5.4): tocha(TX + (RT - .02) * np.sin(a), LR_ + 2.05, TZ + (RT - .02) * np.cos(a), a + np.pi, r=6.0, i=1.1)

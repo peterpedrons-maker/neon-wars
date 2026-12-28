@@ -52,11 +52,11 @@ elif ETAPA == 's_coisas':
     for k in range(6): objeto('jarro', (9.6 + k * .16, 4.5, -61.5 + .05 * (k % 2)), ry(k), .16, col=False)
     # ---------------------------------------------------------------- 2 CISTERNA: o poceiro e a família do bairro de cima; a água entrou por baixo
     for k, (x, z) in enumerate(((-3.4, -104.4), (-2.7, -104.5), (-3.4, -103.6))): tonel(at(x, -8, z), ry(k * 1.1), .30, .86)
-    mesa_(-2.6, -100.5, -.8, -99.7, -8, .74); cadeira(-1.7, -101.1, 0., -8); cadeira(-.5, -100.1, -np.pi / 2, -8); vela2(-1.2, -7.26, -100.1); luz(-1.4, -6.6, -100.4, VEL, 6.5, 1.5, 1); esqueleto(-3.1, -101.4, -8., np.pi / 2); corda_((1.2, -5.3, -104.4), (1.2, -7.0, -104.4), .0); objeto('balde', (1.2, -7.25, -104.4), col=False); luz(.6, -6.2, -103.6, MAR, 4, .5)
+    mesa_(-2.6, -100.5, -.8, -99.7, -8, .74); cadeira(-1.7, -101.1, 0., -8); cadeira(-.5, -100.1, -np.pi / 2, -8); vela2(-1.2, -7.26, -100.1); luz(-1.4, -6.6, -100.4, VEL, 6.5, 1.5, 1); esqueleto(-3.1, -101.4, -8., np.pi / 2); fio(1.2, -7.2, -104.4); objeto('balde', (1.2, -7.25, -104.4), col=False); luz(.6, -6.2, -103.6, MAR, 4, .5)
     # ---------------------------------------------------------------- 3 OFICINA DOS MOLDES: a fundidora escondeu um sino para ele não ter de tocar. Fora, a família: avó, mãe e filha
     SIN = [(59.75, -1.15, -89.7, 1.0), (60.85, -.95, -89.7, .68), (61.75, -.85, -89.7, .44)]
-    pau((59.0, -.38, -89.7), (62.4, -.38, -89.7), .06, 'tabua2', 5, col=False)
-    for x, y, z, e in SIN: torno([(.0, .02), (.30 * e, .0), (.44 * e, -.10 * e), (.46 * e, -.36 * e), (.52 * e, -.60 * e), (.66 * e, -.80 * e), (.63 * e, -.84 * e), (.50 * e, -.70 * e)][::-1], 12, x, y, z, 'bronze', luz=1.25); pau((x, y - .02, z), (x, -.38, z), .02, 'corda', 4, col=False); torno([(.0, -.62 * e), (.07 * e, -.70 * e), (.08 * e, -.80 * e), (0, -.88 * e)][::-1], 6, x, y, z, 'ferrugem', col=False)
+    trave((59.2, -.38, -89.7), (62.2, -.38, -89.7), .06, 'tabua2', 5, col=False)
+    for x, y, z, e in SIN: torno([(.0, .02), (.30 * e, .0), (.44 * e, -.10 * e), (.46 * e, -.36 * e), (.52 * e, -.60 * e), (.66 * e, -.80 * e), (.63 * e, -.84 * e), (.50 * e, -.70 * e)][::-1], 12, x, y, z, 'bronze', luz=1.25); pau((x, y - .02, z), (x, -.38, z), .02, 'corda', 4, col=False); torno([(.0, -.62 * e), (.07 * e, -.70 * e), (.08 * e, -.80 * e), (0, -.88 * e)][::-1], 6, x, y, z, 'ferrugem', col=False); pau((x, y - .72 * e, z), (x, y + .02, z), .02, 'ferrugem', 4, col=False)
     torno([(.0, .9), (.36, .88), (.52, .74), (.56, .44), (.66, .18), (.82, 0)][::-1], 14, 63.6, -3., -94.4, 'ouro', luz=1.3); caixa((62.6, -3, -95.4), (64.6, -2.94, -93.4), 'pano', 1.2, col=False); luz(63.2, -1.2, -93.2, VEL, 6.5, 1.6, 1); velas_(61.4, -95.2, -3., 5, .3, .5, 3.); mesa_(64.9, -92.6, 65.8, -91.3, -3., .78); parede_(65.97, -1.4, -94.2, -np.pi / 2, 1.3, .9, 'riscos')
     # ---------------------------------------------------------------- 4 MINA: o turno que não voltou para cima. Duas lanternas do lado de fora (são do jogo: apagam)
     for k in range(4): caixa((118.6 + k * 1.25, -22, -41.8), (119.5 + k * 1.25, -21.86, -40.1), 'pano', 1.2, col=False)
@@ -107,11 +107,12 @@ elif ETAPA == 's_coisas':
     yk = GY0 + 4.7; Q = lambda y, r0, r1: [(GX_ + r0 * sx, y, GZ_ + r1 * sz) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; A_, B_ = Q(yk, .55, .5), Q(yk + 1.5, .95, .5)
     for k in range(4): m = (k + 1) % 4; chapa([A_[m], A_[k], B_[k], B_[m]], 'arenito_m')
     chapa(B_[::-1], 'arenito'); chapa(A_, 'arenito'); marca((GX_, GZ_ + .5), yk + .78, (0, 1), .34, g='mundo', luz_=1.8); marca((GX_, GZ_ - .5), yk + .78, (0, -1), .34, g='mundo', luz_=1.8)
-    for sx in (-.8, .8): carta((GX_ + sx, GY0 + 7.6, GZ_), .16, GY0 + 7.6 - yk - 1.3, .4 * sx, 'corrente', 1, 3)
+    for sx in (-.78, .78):
+        for sz in (-.36, .36): fio(GX_ + sx, yk + 1.5, GZ_ + sz, 'corrente', w=.2, pula=.05)
     def tijolos(x, z, y, n, a, L='tijsal'): M = ry(a); [caixa((-.13 + dx, k * .135, -.29 + dz), (.13 + dx, k * .135 + .125, .29 + dz), L, 1.2, M=M, t=(x, y, z), uv=1.1, col=False) for k in range(n) for dx, dz in (((-.15, 0), (.15, 0)) if k % 2 == 0 else ((0, 0),))]; caixa((-.30, 0, -.30), (.30, n * .135, .30), L, 2, M=M, t=(x, y, z), g='invisivel')
     for k, (a, r_, n) in enumerate(((.35, 7.6, 6), (.62, 7.5, 4), (2.35, 7.7, 7), (3.6, 7.6, 5), (-.55, 7.6, 5))): tijolos(GX_ + r_ * np.sin(a), GZ_ + r_ * np.cos(a), GY0, n, a + .3)
     for a in (.95, 3.1): x, z = GX_ + 7.6 * np.sin(a), GZ_ + 7.6 * np.cos(a); caixa((-.5, 0, -.32), (.5, .30, .32), 'tabua2', 1.2, M=ry(a), t=(x, GY0, z)); caixa((-.44, .28, -.26), (.44, .315, .26), 'reboco', 1.2, M=ry(a), t=(x, GY0, z), col=False)
     luz(GX_, GY0 + 5.6, GZ_, VEL, 11, .9); luz(GX_, GY0 + 3.2, GZ_ + 1.6, FRIO, 8, .35)
-    for k in range(5): a = 1.0 + k * 1.27; r_ = 5.2; pau((GX_ + r_ * np.sin(a), GY0 + 7., GZ_ + r_ * np.cos(a)), (GX_ + r_ * np.sin(a), GY0 + 3.6 + .3 * (k % 2), GZ_ + r_ * np.cos(a)), .008, 'corda', 3, col=False); torno([(0, -.20), (.05, 0), (.03, .08), (0, .10)], 6, GX_ + r_ * np.sin(a), GY0 + 3.6 + .3 * (k % 2), GZ_ + r_ * np.cos(a), 'bronze', col=False)
+    for k in range(5): a = 1.0 + k * 1.27; r_ = 5.2; fio(GX_ + r_ * np.sin(a), GY0 + 3.68 + .3 * (k % 2), GZ_ + r_ * np.cos(a), r=.024); torno([(0, -.20), (.05, 0), (.03, .08), (0, .10)], 6, GX_ + r_ * np.sin(a), GY0 + 3.6 + .3 * (k % 2), GZ_ + r_ * np.cos(a), 'bronze', col=False)
     _tri = None
 elif ETAPA == 's_agua': agua('poço', 45, -117, 47, -114, -6.3, .5)

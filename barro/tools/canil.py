@@ -54,7 +54,7 @@ elif ETAPA == 'k_coisas':
         for w in (-.5, .5): [pau(p(s * .32, 0, w), p(0, .92, w), .045, H2, 4) for s in (-1, 1)]; pau(p(-.2, .34, w), p(.2, .34, w), .03, H2, 4)
         pau(p(0, .94, -.75), p(0, .94, .75), .08, 'tronco', 6)
         if sela:
-            Q, U = [], []; f = lambda i, j: p(np.sin((j / 8 - .5) * 3.0) * (.30 + .05 * abs(i - 2)), 1.03 + np.cos((j / 8 - .5) * 3.0) * .19 - .0 + .09 * ((i - 2) / 2) ** 2 - .12 * abs(j / 8 - .5) * 2, (i - 2) * .16)
+            Q, U = [], []; f = lambda i, j: p(np.sin((j / 8 - .5) * 3.0) * (.30 + .05 * abs(i - 2)), .90 + np.cos((j / 8 - .5) * 3.0) * .19 - .0 + .09 * ((i - 2) / 2) ** 2 - .12 * abs(j / 8 - .5) * 2, (i - 2) * .16)
             for i in range(4):
                 for j in range(8): Q.append([f(i, j), f(i + 1, j), f(i + 1, j + 1), f(i, j + 1)]); U.append([[i * .2, j * .12], [(i + 1) * .2, j * .12], [(i + 1) * .2, (j + 1) * .12], [i * .2, (j + 1) * .12]])
             quads(Q, U, 'couro', col=False, g='duplo'); [pau(p(s * .33, .95, .02), p(s * .35, .45, .06), .018, 'couro', 3) for s in (-1, 1)]; [torno([(.07, -.02), (.09, 0), (.07, .02)], 7, *p(s * .35, .40, .06), 'ferrugem', col=False) for s in (-1, 1)]
@@ -66,12 +66,12 @@ elif ETAPA == 'k_coisas':
     for k in range(5): freio(-45. + k * 1.3, KT + 2.5, -40.95, 0)
     caixa((-45.96, KT + 2.46, -40.8), (-45.88, KT + 2.62, -34.), H2, 1.4, col=False); caixa((-45.8, KT + 2.46, -40.96), (-38.2, KT + 2.62, -40.88), H2, 1.4, col=False)
     for x in (-42.6, -38.2, -35.): pau((x, 6.35, -40.95), (x, 6.35, -31.05), .15, H2, 4)
-    for z in (-38.2, -34.4): objeto('lampiao', (-40.4 if z < -36 else -36.4, 4.9, z), e=1.2, col=False, luz=2.4); pau((-40.4 if z < -36 else -36.4, 5.4, z), (-40.4 if z < -36 else -36.4, 6.5, z), .014, 'corda', 3); luz(-40.4 if z < -36 else -36.4, 4.8, z, LAMP, 11., 2.4, 1); CHAMA.append(dict(t='brasa', p=[-40.4 if z < -36 else -36.4, 5.1, z], s=.16))
+    for z in (-38.2, -34.4): objeto('lampiao', (-40.4 if z < -36 else -36.4, 4.9, z), e=1.2, col=False, luz=2.4); luz(-40.4 if z < -36 else -36.4, 4.8, z, LAMP, 11., 2.4, 1); CHAMA.append(dict(t='brasa', p=[-40.4 if z < -36 else -36.4, 5.1, z], s=.16))
     prop('mesa', -34.3, -33.2, 1.57, 1.7, y=KT + 2.); prop('banco', -35.5, -33.2, .3, 1., y=KT + 1.5); prop('barril', -33.6, -40.3, 0, 1., y=KT + 1.5) if False else None; prop('caixa2', -45.2, -31.8, .1, 1.2, y=KT + 2) if False else None; prop('caixa', -38.4, -31.7, .1, 1.7, y=KT + 2); prop('barris', -33.9, -36.2, 1.4, 1., y=KT + 2)
     moldura(-43, -31.05, 4., KT, 1.9, p=.5, s=.35); moldura(-43, -28.0, 4., KP, 2.6, p=.7, s=.45); moldura(-46.02, -32., 2., KT, 1.9, 'z', p=.4, s=.3); luz(-43, 4.2, -29.4, LUA, 7, .8)
     # ---------------- PÁTIO: céu aberto, estátua do rei sem o rei, tribuna em cima, galeria a oeste
     CX, CZ_ = -55.5, -16.5; ST = dict(np.load(INT + '/estcav.npz')); eS = 2.05; Ms = ry(-2.45); yS = KP + 1.75
-    torno([(3.3, 0), (3.3, .22), (2.9, .22), (2.9, .46), (2.5, .46), (2.5, .62)], 8, CX, KP - .02, CZ_, 'arenito_m'); torno([(2.1, .60), (2.1, .82), (1.85, .92), (1.75, 1.45), (2.0, 1.60), (2.0, 1.78), (0, 1.78)], 8, CX, KP - .02, CZ_, 'arenito')
+    torno([(3.3, 0), (3.3, .22), (2.9, .22), (2.9, .46), (2.5, .46), (2.5, .62), (2.0, .62)], 8, CX, KP - .02, CZ_, 'arenito_m'); torno([(2.1, .60), (2.1, .82), (1.85, .92), (1.75, 1.45), (2.0, 1.60), (2.0, 1.78), (0, 1.78)], 8, CX, KP - .02, CZ_, 'arenito')
     Vs = ST['v'] * eS; Vs = Vs - [0, (ST['casco'][:, 1].min() - .02) * eS * 0 + Vs[:, 1].min(), 0]; Nz = nsuave(Vs, ST['f']); T3 = Vs[ST['f']]; Ng = np.abs(np.cross(T3[:, 1] - T3[:, 0], T3[:, 2] - T3[:, 0])).argmax(1); Uv = np.where((Ng == 0)[:, None, None], T3[:, :, [2, 1]], np.where((Ng == 1)[:, None, None], T3[:, :, [0, 2]], T3[:, :, [0, 1]])) / 1.6 * [1, -1]
     poe(T3 @ Ms.T + [CX, yS, CZ_], Uv, 'bronze', Nz[ST['f']] @ Ms.T, col=False); caixa((-1.0, 0, -1.6), (1.0, 6.2, 1.8), 'laje', 9, M=Ms, t=(CX, yS, CZ_), g='invisivel')
     sl = ST['sela'] * eS - [0, (ST['v'] * eS)[:, 1].min(), 0]; G_ = ST['G']; pS = lambda u, v, w: Ms @ (sl + G_ @ (np.array([u, v, w]) * eS)) + [CX, yS, CZ_]
@@ -104,7 +104,7 @@ elif ETAPA == 'k_coisas':
     def fardo(x, z, y, a, e=1.): caixa((-.55 * e, 0, -.32 * e), (.55 * e, .48 * e, .32 * e), 'canil_feno', 1.2, M=ry(a), t=(x, y, z), uv=1.2); [caixa((s * .28 * e - .015, -.005, -.325 * e), (s * .28 * e + .015, .485 * e, .325 * e), 'corda', 2, M=ry(a), t=(x, y, z), col=False) for s in (-1, 1)]
     feno(-43.0, -6.6, KP, 1.1, .8); fardo(-45.0, -6.2, KP, .2); fardo(-44.7, -6.0, KP + .48, 1.1, .9)
     # carroça tombada: deixa um canto coberto no pátio
-    tM = np.array([-65.2, KP, -25.6]); Mc = ry(.5) @ rz(1.12); [caixa(A_, B_, H2, 1.2, M=Mc, t=tM + [0, .9, 0]) for A_, B_ in (((-.75, -.05, -1.3), (.75, .03, 1.3)), ((-.78, .0, -1.3), (-.70, .5, 1.3)), ((.70, .0, -1.3), (.78, .5, 1.3)))]
+    tM = np.array([-65.2, KP, -25.6]); Mc = ry(.5) @ rz(1.12); [caixa(A_, B_, H2, 1.2, M=Mc, t=tM + [0, .72, 0]) for A_, B_ in (((-.75, -.05, -1.3), (.75, .03, 1.3)), ((-.78, .0, -1.3), (-.70, .5, 1.3)), ((.70, .0, -1.3), (.78, .5, 1.3)))]
     for w in (-.6,): 
         for k in range(10): a0, a1 = k * .6283, (k + 1) * .6283; pau(tM + ry(.5) @ [.9 + .62 * np.sin(a0) * .35, .75 + .62 * np.cos(a0), w + .62 * np.sin(a0)], tM + ry(.5) @ [.9 + .62 * np.sin(a1) * .35, .75 + .62 * np.cos(a1), w + .62 * np.sin(a1)], .045, 'tabua', 4)
     # tribuna: balaustrada, trono de caça, dossel
@@ -127,7 +127,7 @@ elif ETAPA == 'k_coisas':
         a, b = np.array(a), np.array(b); c = np.linalg.norm(b - a); n = int(c / .8); [pau((*(a + (b - a) * k / n)[:1], KC - .05, (a + (b - a) * k / n)[1]), (*(a + (b - a) * k / n)[:1], KC + .95, (a + (b - a) * k / n)[1]), .028, 'ferrugem', 4) for k in range(n + 1)]; [pau((a[0], KC + h, a[1]), (b[0], KC + h, b[1]), .032, 'ferrugem', 4) for h in (.5, .95)]; barreira(a, b, KC, 1.0)
     for x, z in ((-89.0, -23.0), (-78.0, -23.0), (-89.0, -10.6), (-78.0, -10.0)): coluna(x + (-.25 if x < -80 else .25), z + (-.25 if z < -20 else .5), KC, 3.4 if z < -20 else 3.3, .42)
     arco((-83.5, -25.9), (-83.5, -8.1), 3.0, 1.6, .5, .55, n=12)
-    for x, y0 in ((-86.2, .4), (-81.2, 1.2), (-83.8, -.4)): carta((x, 4.9, -18. + (x + 84) * .5), .30, 4.9 - y0, .5, 'corrente', 1, max(1, (4.9 - y0) / 1.05)); torno([(.02, -.16), (.13, -.10), (.10, .03), (.02, .06)], 6, x, y0, -18. + (x + 84) * .5, 'ferrugem', col=False)
+    for x, y0 in ((-86.2, .4), (-81.2, 1.2), (-83.8, -.4)): fio(x, y0 + .04, -18. + (x + 84) * .5, 'corrente', w=.26); torno([(.02, -.16), (.13, -.10), (.10, .03), (.02, .06)], 6, x, y0, -18. + (x + 84) * .5, 'ferrugem', col=False)
     torno([(1.25, 0), (1.25, .30), (1.02, .34), (.92, .16), (0, .12)], 12, -84.6, KF, -18.6, 'arenito_m'); torno([(.90, .14), (0, .20)], 12, -84.6, KF, -18.6, 'sangue_', col=False) if False else None
     for k in range(34): x, z = q.uniform(-88.4, -78.6), q.uniform(-22.4, -13.6); a = q.uniform(0, 6.28); L_ = q.uniform(.18, .55); ossinho((x, KF + .04, z), (x + L_ * np.sin(a), KF + .05 + q.uniform(0, .05), z + L_ * np.cos(a)), q.uniform(.016, .034))
     for x, z, a, e in ((-84.9, -18.3, .4, 1.2), (-84.3, -18.9, 2., 1.1), (-86.8, -21.3, 1.1, 1.), (-80.1, -14.6, 4., 1.1), (-79.4, -20.8, 5., 1.), (-84.2, -18.2, 3.6, 1.)): caveira(x, KF + (.18 if abs(x + 84.6) < 1 else .02), z, a, e, .3)
@@ -142,19 +142,19 @@ elif ETAPA == 'k_coisas':
     def baia(x, z0, z1, y=KP, h=1.5): caixa((x - .07, y, min(z0, z1)), (x + .07, y + h, max(z0, z1)), H2, 1.3); zf = z1; torno([(.13, 0), (.13, h + .25), (.19, h + .35), (.12, h + .55), (0, h + .6)], 6, x, y, zf, 'tronco')
     for x in (-64., -60., -52., -48.): baia(x, -4., -.3)
     for x in (-60., -56., -52., -48.): baia(x, 9., 5.3)
-    for x, z, s in ((-66., -.3, 1), (-50., -.3, 1), (-58., 5.3, -1), (-50., 5.3, -1)): [caixa((x - 1.85, KP + h, z - .05), (x - .1, KP + h + .12, z + .05), H2, 1.4) for h in (.5, 1.1)] # meia porteira
+    for x, z, s in ((-66., -.3, 1), (-50., -.3, 1), (-58., 5.3, -1), (-50., 5.3, -1)): [caixa((x - 1.85, KP + h, z - .05), (x - .1, KP + h + .12, z + .05), H2, 1.4) for h in (.5, 1.1)]; [caixa((x + d - .06, KP, z - .07), (x + d + .06, KP + 1.4, z + .07), H2, 1.4) for d in (-1.85, -.1)] # meia porteira, com mourões
     for x, z in ((-66.2, -2.4), (-62.4, -1.9), (-50.4, -2.4), (-46.2, -2.6), (-62.6, 7.4), (-58.2, 7.2), (-54.2, 7.6), (-46.4, 7.2)): feno(x, z, KP, q.uniform(.8, 1.2), q.uniform(.25, .5), False)
     for x, z in ((-67.6, -3.7), (-63.7, -3.7), (-51.7, -3.7), (-47.7, -3.7), (-59.7, 8.7), (-55.7, 8.7), (-47.7, 8.7)): caixa((x, KP + .55, z - .22), (x + 1.3, KP + .95, z + .22), 'arenito_m', 1.4)
     for x in (-66.6, -60., -53.4, -46.8):
         pau((x, kTet(x, 0) - .35, .1), (x, 8.55, 2.5), .15, H2, 4); pau((x, 8.55, 2.5), (x, kTet(x, 8.9) - .2, 8.9), .15, H2, 4); pau((x, 6.6, .05), (x, 6.6, 8.9), .15, H2, 4); pau((x, 6.6, 2.5), (x, 8.5, 2.5), .12, H2, 4)
-        objeto('lampiao', (x, 5.0, 2.5), e=1.2, col=False, luz=2.4); pau((x, 5.5, 2.5), (x, 6.6, 2.5), .014, 'corda', 3); luz(x, 4.9, 2.5, LAMP, 11.5, 2.3, 1); CHAMA.append(dict(t='brasa', p=[x, 5.2, 2.5], s=.16))
+        objeto('lampiao', (x, 5.0, 2.5), e=1.2, col=False, luz=2.4); luz(x, 4.9, 2.5, LAMP, 11.5, 2.3, 1); CHAMA.append(dict(t='brasa', p=[x, 5.2, 2.5], s=.16))
     for x in (-68., -60., -52., -44.): pau((x + .1 if x < -60 else x - .1, KP, .05), (x + .1 if x < -60 else x - .1, 5.1, .05), .16, 'tronco', 6) if x not in (-60., -52.) else None
     luz(-44.6, 4.6, 6.4, LUA, 8, 1.1); caixa((-44.06, 4.2, 5.8), (-44.02, 5.4, 7.2), 'laje', 2, luz=3.4, col=False); [pau((-44.1, 4.2, z), (-44.1, 5.4, z), .025, 'ferrugem', 4) for z in (6.1, 6.5, 6.9)] # janela alta com luar
     objeto('cavalo_', (0, 0, 0)) if False else None
     for x, z, n_, a, e in ((-45., 4., 'barris', 1.2, 1.), (-67.2, 1.4, 'barril', 0, 1.), (-66.9, 4.8, 'balde', 0, 1.2), (-46.6, .9, 'caixa2', .2, 1.3)): prop(n_, x, z, a, e, y=KP + 2)
     tocha(-71.95, 3.3, 8., np.pi / 2, r=6.5); tocha(-69.05, 6.3, 2.2, -np.pi / 2, r=6.5); moldura(-68.05, 7., 2., KP, 1.8, 'z', p=.4, s=.3)
     # arreios de guerra pendurados nas baias, um cavalo que ninguém tirou dali (só ossos) e uma ferradura gigante sobre a porta
-    for x, z, a in ((-64., -3.9, 0.), (-56., -3.95, 0.), (-52., 8.95, np.pi), (-44.05, 2.6, -np.pi / 2)): freio(x + 1.2 * np.cos(a), KP + 2.4, z + (0 if abs(a) != np.pi / 2 else .8), a); freio(x + 1.8 * np.cos(a), KP + 2.3, z, a) if abs(a) != np.pi / 2 else None
+    for x, z, a in ((-64., -3.9, 0.), (-52., 8.95, np.pi), (-44.05, 2.6, -np.pi / 2)): freio(x + 1.2 * np.cos(a), KP + 2.4, z + (0 if abs(a) != np.pi / 2 else .8), a); freio(x + 1.8 * np.cos(a), KP + 2.3, z, a) if abs(a) != np.pi / 2 else None
     bz = np.array([-54.2, KP + .10, 7.2]); esp_ = [bz + [-1.5 + .28 * k, .10 + .05 * np.sin(k), .10 * np.sin(k * .7)] for k in range(12)]; [ossinho(esp_[k], esp_[k + 1], .055) for k in range(11)]
     for k in range(2, 9):
         for s in (-1, 1): c0 = esp_[k]; ossinho(c0, c0 + [.04, .34, s * .26], .028); ossinho(c0 + [.04, .34, s * .26], c0 + [.10, .62 if s < 0 else .30, s * .36], .024)

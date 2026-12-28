@@ -72,11 +72,11 @@ elif ETAPA == 'n_coisas':
         return P, (lambda x, y, z: M @ at(x, y, z) + t)
     # ================ A COVA DOS REMOS: redondo raso onde os dois irmãos dormem e brigam
     torno([(.95, 0), (.70, .12), (.46, .30), (.40, .95), (.62, 1.05), (.66, 1.28), (.50, 1.36), (0, 1.38)], 10, 88., KV - .1, 39., 'tabua2'); [pau((88 + .5 * np.sin(a), KV + 1.05, 39 + .5 * np.cos(a)), (88 + 1.7 * np.sin(a), KV + 1.10, 39 + 1.7 * np.cos(a)), .055, 'tabua', 5) for a in (.4, 2.5, 4.6)]; torno([(.43, .36), (.52, .42), (.52, .74), (.43, .80)], 12, 88., KV - .1, 39., 'corda', col=False)
-    for k, (x, z) in enumerate(((95.0, 42.6), (95.3, 40.0))): pau((x + .9, KV + 1.5, z - 1.0), (x - .5, KV + 1.4, z + 1.1), .012, 'corda', 3, col=False); carta((x + .2, KV + 1.46, z + .05), 2.0, .62, -.9, 'pano', nx=4, ny=2, incl=-.9)
+    for k, (x, z) in enumerate(((95.0, 42.6), (95.3, 40.0))): pau((x + .9, KV + 1.5, z - 1.0), (x - .5, KV + 1.4, z + 1.1), .012, 'corda', 3, col=False); [pau((x + dx, ch(x + dx, z + dz, KV + 1.4) - .1, z + dz), (x + dx, KV + 1.62, z + dz), .035, 'tabua2', 4) for dx, dz in ((.9, -1.), (-.5, 1.1))]; carta((x + .2, KV + 1.46, z + .05), 2.0, .62, -.9, 'pano', nx=4, ny=2, incl=-.9)
     for a, y, r0 in ((.9, 0, .4), (1.2, 0, .3), (4.4, 0, .5)): x, z = 88 + 7.6 * np.sin(a), 39 + 7.6 * np.cos(a); prop('barris' if r0 > .35 else 'caixa', x, z, a, .8 if r0 > .35 else 1.4, y=KV + 1.6)
     for k in range(7): a = 2.05 + k * .17; x, z = 88 + 7.7 * np.sin(a), 39 + 7.7 * np.cos(a); pau((x, KV - .1, z), (x + .5 * np.sin(a), KV + 3.0, z + .5 * np.cos(a)), .034, 'tabua', 5, col=False); M_ = ry(a); caixa((-.10, 2.4, -.02), (.10, 3.3, .02), 'tabua', 1.6, M=M_, t=(x + .42 * np.sin(a), KV, z + .42 * np.cos(a)), col=False)
-    for a, h in ((.2, 2.6), (3.6, 2.2), (5.3, 2.8), (1.7, 2.0)): x, z = 88 + 7.2 * np.sin(a), 39 + 7.2 * np.cos(a); carta((x, KV + 3.4, z), 2.0, h, a, 'rede', nx=2, ny=2)
-    lanterna(88., 39., KV + 3.3, 1.7, (13, 2.6)); [luz(88 + 6 * np.sin(a), KV + 1.6, 39 + 6 * np.cos(a), MAR, 7, 1.1) for a in (.2, 2.4, 4.6)]; [fungo(88 + 8 * np.sin(a), KV + .2, 39 + 8 * np.cos(a), 5, 4., .6) for a in (.2, 2.6, 4.7, 5.8)]
+    for a, h in ((.2, 2.6), (3.6, 2.2), (5.3, 2.8), (1.7, 2.0)): x, z = 88 + 7.2 * np.sin(a), 39 + 7.2 * np.cos(a); carta((x, topo_(x, KV + 1., z) + .1, z), 2.0, h + .4, a, 'rede', nx=2, ny=2)
+    lanterna(88., 39., KV + 3.3, 1.7, (13, 2.6)); [luz(88 + 6 * np.sin(a), KV + 1.6, 39 + 6 * np.cos(a), MAR, 7, 1.1) for a in (.2, 2.4, 4.6)]; [fungo(88 + 8 * np.sin(a), ch(88 + 8 * np.sin(a), 39 + 8 * np.cos(a), KV + 1.5), 39 + 8 * np.cos(a), 5, 4., .6) for a in (.2, 2.6, 4.7, 5.8)]
     for a in (1.45, 3.35, 5.05): # lampiões em estaca, à altura da mão
         x, z = 88 + 6.7 * np.sin(a), 39 + 6.7 * np.cos(a); pau((x, KV - .1, z), (x, KV + 1.9, z), .06, 'tabua2', 5); objeto('lampiao', (x, KV + 1.9, z), ry(a), 1.2, col=False, luz=2.4); CHAMA.append(dict(t='brasa', p=[x, KV + 2.13, z], s=.17)); luz(x * .92 + 88 * .08, KV + 2.2, z * .92 + 39 * .08, LAMP, 9.5, 2.3, 1)
     escaler(at(83.0, KV + .30, 33.6), ry(.9) @ rz(.10), 3.4, 1.05); prop('caixa', 84.9, 32.2, .5, 1.5, y=KV + 1.6); prop('barril', 81.6, 35.4, .2, 1., y=KV + 1.6)
@@ -84,7 +84,7 @@ elif ETAPA == 'n_coisas':
     # ================ túnel
     for x, y, z, a, k in ((86.4, -3.6, 49.6, .4, 0), (80.6, -5.8, 57., .9, 1), (72.4, -8.6, 65.4, .9, 0), (68.2, -10.6, 74.6, .1, 1)):
         for e in (-1, 1): x_, z_ = x + e * 1.75 * np.cos(a), z - e * 1.75 * np.sin(a); pau((x_, y - .7, z_), (x_ - e * .35 * np.cos(a), y + 2.9, z_ + e * .35 * np.sin(a)), .15, 'tabua2', 5)
-        pau((x - 1.9 * np.cos(a), y + 2.75, z + 1.9 * np.sin(a)), (x + 1.9 * np.cos(a), y + 2.85, z - 1.9 * np.sin(a)), .16, 'tabua2', 5); k and lanterna(x, z, y + 1.9, 1.1, (7.5, 1.5)); fungo(x + 1.3 * np.cos(a), y, z - 1.3 * np.sin(a), 5, 4., .8)
+        pau((x - 1.9 * np.cos(a), y + 2.75, z + 1.9 * np.sin(a)), (x + 1.9 * np.cos(a), y + 2.85, z - 1.9 * np.sin(a)), .16, 'tabua2', 5); k and lanterna(x, z, y + 1.9, 1.1, (7.5, 1.5)); fungo(x + 1.3 * np.cos(a), ch(x + 1.3 * np.cos(a), z - 1.3 * np.sin(a), y + 1.2), z - 1.3 * np.sin(a), 5, 4., .8)
     for s, (x, y, z, a) in enumerate(((83.6, -4.8, 53.4, 1.1), (77.0, -7., 60., 1.1), (70., -9.4, 68., .4))): escaler(at(x + .9, y - .1, z + 1.0), ry(a) @ rz(.8), 1.5, .6) if s == 1 else prop(('barril', '', 'caixa')[s], x + .8, z + .9, a, 1., y=y + 1.4)
     # ================ A PACIÊNCIA (norte): navio de guerra encalhado; entra-se pelo rombo da proa, sobe-se por dentro
     Mx = ry(np.pi / 2) # comprimento no sentido do x: proa a oeste (u = -1 fica em x menor)
@@ -104,7 +104,7 @@ elif ETAPA == 'n_coisas':
     luz(109., WC + 2.2, 71.6, LAMP, 4.5, 1.2, 1); objeto('lampiao', (109.3, WC + .62, 70.6), ry(.4), 1.1); prop('barris', 109.0, 72.9, .5, .7, y=WC + 2.)
     # convés da Paciência: o cabrestante, caixotes, a proa quebrada por onde se pula de volta à areia
     def cabrest(x, y, z): torno([(.62, 0), (.55, .12), (.32, .28), (.28, .72), (.50, .82), (.52, 1.06), (.40, 1.14), (0, 1.16)], 10, x, y, z, 'tabua2'); torno([(.30, .30), (.38, .36), (.38, .62), (.30, .68)], 12, x, y, z, 'corrente', col=False)
-    cabrest(94.6, YD, 75.0); lanterna_ = lambda x, y, z: (pau((x, y, z), (x, y + 2.1, z), .055, 'tabua2', 5), objeto('lampiao', (x, y + 2.1, z), ry(.5), 1.2, col=False, luz=2.2), CHAMA.append(dict(t='brasa', p=[x, y + 2.33, z], s=.17)), luz(x, y + 2.3, z, LAMP, 9, 1.9, 1))
+    cabrest(94.6, YD, 75.0); lanterna_ = lambda x, y, z: (lambda y: (pau((x, y, z), (x, y + 2.1, z), .055, 'tabua2', 5), objeto('lampiao', (x, y + 2.1, z), ry(.5), 1.2, pe=1, col=False, luz=2.2), CHAMA.append(dict(t='brasa', p=[x, y + 2.33, z], s=.17)), luz(x, y + 2.3, z, LAMP, 9, 1.9, 1)))(ch(x, z, y + .9) if abs(ch(x, z, y + .9) - y) < .9 else y)
     lanterna_(92.8, YD, 76.2); lanterna_(103.6, YD, 69.2); [prop(n_, x, z, a, e, y=YD + .6) for x, z, n_, a, e in ((98.6, 70.2, 'caixa', .4, 1.7), (99.6, 71.4, 'caixa', 1., 1.6), (88.8, 74.6, 'barril', .4, 1.), (102.2, 75.4, 'barris', .2, .7), (86.6, 71.0, 'caixa2', .5, 1.2))]
     carta((91.7, YD + 9.4, 72.6), 6.4, 5.0, np.pi / 2 + .1, 'pano', nx=5, ny=4, incl=.12); pau((91.9, YD + 9.4, 69.2), (91.5, YD + 9.6, 76.0), .13, 'tabua2', 6, col=False); [pau((91.8, YD + 8.6, 72.6), (x, YD + 1., z), .018, 'corda', 3, col=False) for x, z in ((87., 69.4), (87., 75.8), (97., 69.0), (97., 76.2))]
     # ================ AS TRÊS IRMÃS (sul): navio de carga, deitado de leve para o convés do meio; mastros e cordas inteiros
@@ -136,7 +136,7 @@ elif ETAPA == 'n_coisas':
     pau((AX0, AY + 3.7, 90.5), (AX0, AY + 3.75, 95.5), .20, 'tabua2', 6)
     pau((AX0, AY + 3.7, 91.2), (92.8, YD + .5, 76.2), .05, 'corrente', 4, col=False); pau((AX0, AY + 3.7, 94.8), (104.6, YT(109) + 2.3, 109.), .05, 'corrente', 4, col=False) # as duas correntes da grade: dizem para onde ir
     yb_ = yC(77.4, 93.) ; dv = at(AX0 + .1, AY - .02, 93.) - at(76.4, yC(76.4, 93.) - .02, 93.); Lp = np.linalg.norm(dv); dv /= Lp; ld = np.cross([0, 1, 0], dv); ld /= np.linalg.norm(ld); caixa((-1.45, -.16, 0), (1.45, 0, Lp), 'tabua', 1.3, M=np.stack([ld, np.cross(dv, ld), dv], 1), t=(76.4, yC(76.4, 93.) - .02, 93.)); [pau((x, WC - 4.8, z), (x, AY + .75, z), .13, 'tabua2', 6) for x in (79.6, 82.6) for z in (91.6, 94.4)]; [pau((77., AY + .5, z), (AX0, AY + .8, z), .03, 'corda', 4, col=False) for z in (91.6, 94.4)]
-    lanterna_(84.4, AY - .4, 90.6); lanterna_(84.4, AY - .4, 95.4)
+    lanterna_(84.74, AY - .4, 90.6); lanterna_(84.74, AY - .4, 95.4)
     for x, z, n_, a, e in ((86.6, 100.4, 'caixa', .4, 1.6), (101.6, 85.4, 'barris', .4, .75), (101.4, 100.8, 'caixa2', .2, 1.3)): prop(n_, x, z, a, e, y=AY + .8)
     # ================ A SOBERANA: só a popa, enorme, com as janelas acesas; o resto está dentro da pedra
     SX, SZ, SW = 107.2, 93., 15.; OU = 'ouro'
@@ -156,7 +156,7 @@ elif ETAPA == 'n_coisas':
     for y, d_ in ((WC + 5.9, 1.5), (WC + 9.2, 1.2)): caixa((rec(y) - d_, y - .12, SZ - larg_(y) + .4), (rec(y) + .1, y, SZ + larg_(y) - .4), 'tabua2', 1.5); [torno([(.05, 0), (.09, .16), (.04, .34), (.07, .62), (.05, .72)], 6, rec(y) - d_ + .1, y, z, 'ouro', col=False) for z in np.arange(SZ - larg_(y) + .5, SZ + larg_(y) - .4, .55)]; pau((rec(y) - d_ + .1, y + .76, SZ - larg_(y) + .4), (rec(y) - d_ + .1, y + .76, SZ + larg_(y) - .4), .07, 'tabua', 5, col=False) # galerias
     objeto('leao', (rec(WC + 13) - .3, WC + 12.9, SZ), ry(-np.pi / 2), 5.2, col=False, luz=1.6)
     for z in (-5., 0., 5.): # três fanais em cima da popa
-        x_, y_ = rec(WC + 13.4) + .2, WC + 13.4 + (.9 if z == 0 else .2); torno([(.12, 0), (.10, .8), (.34, 1.0), (.42, 1.9), (.30, 2.2), (.10, 2.5), (0, 2.8)], 8, x_, y_, SZ + z, 'ouro', col=False, luz=2.); CHAMA.append(dict(t='brasa', p=[x_ - .3, y_ + 1.5, SZ + z], s=.62)); luz(x_ - 1.2, y_ + 1.6, SZ + z, (1., .62, .26), 13, 2.2, 1)
+        x_, y_ = rec(WC + 13.4) + .2, WC + 13.4 + (.9 if z == 0 else .2); torno([(.14, -1.1), (.10, .8), (.34, 1.0), (.42, 1.9), (.30, 2.2), (.10, 2.5), (0, 2.8)], 8, x_, y_, SZ + z, 'ouro', col=False, luz=2.); CHAMA.append(dict(t='brasa', p=[x_ - .3, y_ + 1.5, SZ + z], s=.62)); luz(x_ - 1.2, y_ + 1.6, SZ + z, (1., .62, .26), 13, 2.2, 1)
     for s in (-1, 1): # costados entrando na pedra
         Q, U = [], []
         for y0, y1 in zip(ys[:-1], ys[1:]):

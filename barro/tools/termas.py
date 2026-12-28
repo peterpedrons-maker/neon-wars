@@ -165,7 +165,7 @@ elif ETAPA == 't_coisas':
             w = .27; caixa((x - w - .10, YP, z - w - .10), (x + w + .10, YP + .18, z + w + .10), 'parede_m', 1.2, faces='xXzZY'); caixa((x - w, YP + .18, z - w), (x + w, YP + 2.5, z + w), 'parede', 1.2, uv=1.3, faces='xXzZ'); caixa((x - w - .12, YP + 2.42, z - w - .12), (x + w + .12, YP + 2.76, z + w + .12), 'parede_m', 1.2, faces='xXzZy')
     for x, z, i in ((89.5, -93.4, 1.6), (86.8, -90.2, .9), (92.4, -89.4, .9), (90.4, -86.2, .7)): luz(x, YP + .5, z, QUEN, 5.2, i, 1)
     for x, z in ((87.2, -92.2), (91.1, -91.1), (88.2, -88.3), (92.1, -87.2)): torno([(.42, .01), (.30, .05), (0, .07)], 8, x, YP, z, 'carvao', col=False); CHAMA.append(dict(t='brasa', p=[x, YP + .10, z], s=.28))
-    cano(((85.3, YP + 2.1, -94.8), (85.3, YP + 2.1, -83.3)), .14); cano(((93.6, YP + 2.2, -94.8), (93.6, YP + 2.2, -87.2)), .12)
+    cano(((85.3, YP + 2.1, -94.8), (85.3, YP + 2.1, -83.3)), .14); cano(((93.6, YP + 2.2, -95.05), (93.6, YP + 2.2, -87.2)), .12)
     # ================ FORNALHA: a caldeira de bronze com cara de leão, a passarela e o registro lá em cima
     moldura(89.5, -97.02, 3., YF, 1.9, p=.5, s=.36, L='parede_m', arq=True); CX_, CZ_, CR = 89., -111.6, 2.75
     torno([(CR + .35, 0), (CR + .35, .5), (CR, .62), (CR, 1.7), (CR + .07, 1.75), (CR + .07, 1.9), (CR, 1.95), (CR, 3.2), (CR + .07, 3.25), (CR + .07, 3.4), (CR, 3.45), (CR * .93, 4.4), (CR * .68, 5.1), (CR * .30, 5.5), (.42, 5.62), (.42, 6.4), (.60, 6.5), (.60, 6.75), (.42, 6.8), (.42, 7.6)], 20, CX_, YF, CZ_, 'caldeira', uv=(2., 2.))

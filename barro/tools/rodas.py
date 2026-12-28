@@ -55,12 +55,12 @@ elif ETAPA == 'r_coisas':
         pau((X0 - 1.2, .2, z), (X0 + 1.2, .2, z), .09, 'tabua2', 4); pau((X0 - 1.3, -3., z), (X0 + 1.0, .1, z), .07, 'tabua2', 4)
     caixa((X0 - 1.3, 3.2, -67.35), (X0 + 1.3, 5.6, -66.9), 'arenito_m', 1.4); objeto('leao', (X0, 4.7, -67.3), ry(np.pi), 2.8, col=False)
     # rodas de bronze presas nas paredes: marco que se vê de qualquer canto
-    engre(np.array([-41.6, 4.4, -72.4]), 3.1, 22, ry(np.pi / 2), e=.4); engre(np.array([-41.5, 6.6, -78.0]), 1.9, 14, ry(np.pi / 2), 'cobre', .34); engre(np.array([-41.6, 3.2, -84.2]), 2.5, 18, ry(np.pi / 2), e=.36)
+    [escora(p_, (1., 0, 0), .16, mx=2.) for p_ in ((-41.6, 4.4, -72.4), (-41.5, 6.6, -78.0), (-41.6, 3.2, -84.2), (-18.4, 5.4, -83.), (-18.3, 3.0, -78.6))]; engre(np.array([-41.6, 4.4, -72.4]), 3.1, 22, ry(np.pi / 2), e=.4); engre(np.array([-41.5, 6.6, -78.0]), 1.9, 14, ry(np.pi / 2), 'cobre', .34); engre(np.array([-41.6, 3.2, -84.2]), 2.5, 18, ry(np.pi / 2), e=.36)
     engre(np.array([-29.6, 5.6, -87.7]), 1.5, 12, np.eye(3), 'cobre', .3) if False else None; engre(np.array([-18.4, 5.4, -83.]), 2.3, 16, ry(np.pi / 2), 'cobre', .34); engre(np.array([-18.3, 3.0, -78.6]), 1.6, 12, ry(np.pi / 2), 'bronze', .3)
     for z in (-72.4, -84.2): pau((-42., 4.4 if z > -80 else 3.2, z), (-40.9, 4.4 if z > -80 else 3.2, z), .16, 'ferrugem', 6)
     # vigas do teto, correntes e contrapesos
     for z in (-84.5, -78., -71.5):
-        pau((-41.9, 7.7, z), (-18.1, 7.7, z), .24, 'tabua2', 5); [pau((x, 7.7, z), (x + (2.2 if x < -30 else -2.2), 9.6, z), .13, 'tabua2', 4) for x in (-37, -23)]
+        trave((-41.5, 7.7, z), (-18.5, 7.7, z), .24, 'tabua2', 5); [pau((x, 7.7, z), (x + (2.2 if x < -30 else -2.2), 9.6, z), .13, 'tabua2', 4) for x in (-37, -23)]
     for x, z, y0 in ((-36.4, -78, 1.2), (-27.2, -78, -1.6), (-25.4, -84.5, 2.4), (-37., -71.5, 2.8), (-27.6, -71.5, 4.2)): carta((x, 7.6, z), .34, 7.6 - y0, .4, 'corrente', 1, max(1, (7.6 - y0) / 1.05)); torno([(0, -1.5), (.30, -1.45), (.42, -1.1), (.42, -.25), (.16, -.05), (.10, .1), (0, .1)], 8, x, y0, z, 'ferrugem', col=False)
     # mós, sacos de sal, barris: quem trabalhava aqui moía sal
     for x, z, y, t in ((-25.2, -82.6, RH, 0.), (-24.2, -84.6, RH, .32), (-40.4, -83.2, RT, 0.)): M = rx(t); torno([(1.15, 0), (1.15, .34), (.25, .40), (.22, .1)], 14, x, y + (.0 if t == 0 else .16), z, 'arenito_m'); torno([(1.02, .40), (1.02, .74), (.24, .80), (.2, .5)], 14, x + .1, y, z + .05, 'lasca') if t == 0 else None
@@ -82,11 +82,11 @@ elif ETAPA == 'r_coisas':
         arco((x, -101.6), (x, -94.4), -3.2, 1.3, .5, .6)
     for x, z, h in ((-30.4, -98.4, 0), (-25.4, -96.8, 0)): objeto('estatua', (x, RH - .75, z), ry(1.2 + x) @ rx(.14), 1.0)
     for x, z in ((-35., -103.2), (-20.8, -92.8), (-21., -103.2), (-34.8, -92.9)): fungo(x, RH, z, 5, 5.5, 1.1)
-    luz(-28, -3., -98, MAR, 9, 1.0); tocha(-39.95, -3.7, -98, np.pi / 2, r=8, i=1.6); tocha(-24.05, -3.7, -90, -np.pi / 2, r=7); [carta((x, -2.1, z), 1.8, 1.7, a, 'alga') for x, z, a in ((-31, -103.8, 0), (-25, -92.3, np.pi), (-20.2, -98, -np.pi / 2))]; prop('barris', -21.4, -99.8, .4, .55, y=RH + 2)
+    luz(-28, -3., -98, MAR, 9, 1.0); tocha(-39.95, -3.7, -98, np.pi / 2, r=8, i=1.6); tocha(-24.05, -3.7, -90, -np.pi / 2, r=7); [carta((x, topo_(x, -3., z) + .08, z), 1.8, 2.4, a, 'alga') for x, z, a in ((-31, -103.8, 0), (-25, -92.3, np.pi), (-20.2, -98, -np.pi / 2))]; prop('barris', -21.4, -99.8, .4, .55, y=RH + 2)
     # a coluna da válvula (o volante gira: codigo/rodas.js) e o cano que sobe
     torno([(.62, 0), (.62, .2), (.42, .3), (.34, .8), (.40, .9), (.40, 1.02), (0, 1.02)], 9, -38.6, RH, -98, 'bronze'); pau((-39.7, RH + .6, -98), (-38.6, RH + .6, -98), .2, 'cobre', 7); pau((-39.7, RH - .1, -98), (-39.7, -2.6, -98), .22, 'cobre', 7)
     # ---------------- corredor das correntes e sala da manivela
-    tocha(-41.95, .9, -90.4, np.pi / 2, r=7); tocha(-33.4, 3.4, -91.95, 0, r=7); [carta((x, rRC(x) + 3.0, -90.9 + (k % 2) * .9), .26, 1.5 + .3 * (k % 3), .3 * k, 'corrente', 1, 1.8, col=False) for k, x in enumerate((-36.4, -35.2, -33.8, -32.6, -31.4, -30.4))]
+    tocha(-41.95, .9, -90.4, np.pi / 2, r=7); tocha(-33.4, 3.4, -91.95, 0, r=7); [fio(x, rRC(x) + 1.5 - .3 * (k % 3), -90.9 + (k % 2) * .9, 'corrente', w=.24) for k, x in enumerate((-36.4, -35.2, -33.8, -32.6, -31.4, -30.4))]
     for x in (-28.4, -18.6):
         for z in (-96.4, -88.6): coluna(x, z, RM, 8., .40)
     arco((-28.4, -92.5), (-18.6, -92.5), 7., 1.9, .5, .7, n=10); tocha(-23.5, RM + 2.4, -96.95, 0, r=10, i=1.9); tocha(-18.05, RM + 2.3, -91., -np.pi / 2, r=8.5); luz(-26, 6.2, -87.4, LUA, 7, .8)
