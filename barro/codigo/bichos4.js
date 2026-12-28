@@ -80,7 +80,7 @@ export class Mae extends Bicho {
   ferido(d, dx, dz, f, J, tp) { if ((this.est === 'espera' || this.est === 'casca') && tp !== 'peso' && tp !== 'magia') { d *= .35; J.som('casca', .8, .7, this); } if (this.est === 'tonta') d *= 1.4; return super.ferido(d, dx, dz, f, J, tp); }
   passo(dt, J) { this.comum(dt); const d = this.dist(J); let an = 0, garra = 0, alvo = 1, tr = 0, sob = 0, lad = 1; this.desc -= dt; const rp = this.f2 ? 1.18 : 1;
     switch (this.est) {
-      case 'espera': alvo = 0; if (J.vivo && d < 4.6 && this.enxerga(J) || this.visto > 0) { this.muda('sai'); J.som('pedra_mexe', 1, .6, this); J.treme(.18, .9); } break;
+      case 'espera': alvo = 0; if (J.vivo && d < (this.perto || 4.6) && this.enxerga(J) || this.visto > 0) { this.muda('sai'); J.som('pedra_mexe', 1, .6, this); J.treme(.18, .9); } break;
       case 'sai': tr = .05; if (this.t > 1.1) { this.muda('anda'); J.som('mae_v', .9, 1, this); } break;
       case 'anda': { const p = this.para(J); this.vira(p, dt * 2.6 * rp); if (this.enxerga(J)) this.visto = 9; else this.visto -= dt; if (this.visto <= 0 || !J.vivo) { this.muda('espera'); this.visto = 0; break; } if (!this.f2 && this.hp < this.max * .5) { this.f2 = 1; this.muda('chama'); break; }
         const pr = this.troco || this.foge > 1.3 || J.curando; if (pr) this.desc -= dt * 1.5; if (this.desc < 0 && Math.abs(ang(p, this.a)) < .6) { this.troco = 0; if (d > 3.6 && d < 10) { this.muda('corre'); J.som('garra', .9, .7, this); break; } if (d <= 3.6) { this.muda(['esmaga', 'varre', 'esmaga', 'tromba'][this.ord = ((this.ord ?? -1) + 1) % 4]); this.ult = this.est; break; } /* sempre nesta ordem */ } if (d > 2.7) { this.anda(Math.sin(this.a), Math.cos(this.a), dt, this.vel * rp); an = 1; } break; }

@@ -4,7 +4,7 @@ const cx = (x0, x1, z0, z1) => (x, z) => x > x0 && x < x1 && z > z0 && z < z1, r
 // y0, y1 = altura do chão da sala; em(x, z) = dentro; so = só vale a partir daí; antes: 1 = até a luta começar pode ter gente; veus: [x, y, z, largura, altura, lado]
 export const SALAS = {
   guardiao: { y0: 2, y1: 10, em: (x, z) => z < -78.4 && Math.hypot(x + 4, z + 90) < 14 }, sineira: { y0: -8, y1: 0, em: cx(48.3, 69.1, -83.6, -56) },
-  mae: { y0: -14, y1: -7, em: cx(50, 62.1, -22, -7.3), veus: [[56.3, -8, -7.3, 5, 4.4, 'z'], [62.1, -10.4, -13.2, 6, 4.6, 'x']] },
+  mae: { y0: -19, y1: -11, em: cx(102.6, 126.5, -23.2, -1), veus: [[102.6, -16.4, -15.6, 4.6, 3.6, 'x'], [111.2, -16.2, -23.2, 4.6, 3.8, 'z']] },
   moleiro: { y0: 3, y1: 9, em: cx(-29.1, -17, -97.6, -87.2), veus: [[-29.1, 4.4, -90.5, 3.4, 3.4, 'x']] },
   matias: { y0: -9, y1: 3, em: cx(25, 53.3, -22, 7), antes: 1, veus: [[53.3, -5.6, -1.2, 4.6, 4.2, 'x']] }, // ele corre pela volta toda: costelas, corredor de cima e bote
   santa: { y0: -16.5, y1: -12, em: cx(48.1, 60.4, -43.9, -32), veus: [[52.2, -14.6, -43.9, 8.4, 5.2, 'z'], [54.2, -14.6, -32, 6, 5.2, 'z'], [60.4, -14.6, -39.1, 4, 4.2, 'x']] },

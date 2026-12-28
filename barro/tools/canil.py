@@ -77,7 +77,6 @@ elif ETAPA == 'k_coisas':
     sl = ST['sela'] * eS - [0, (ST['v'] * eS)[:, 1].min(), 0]; G_ = ST['G']; pS = lambda u, v, w: Ms @ (sl + G_ @ (np.array([u, v, w]) * eS)) + [CX, yS, CZ_]
     for s in (-1, 1): pau(pS(s * .06, .26, .0), pS(s * .30, .06, .12), .20, 'bronze', 7); pau(pS(s * .30, .06, .12), pS(s * .30, -.34, .02), .15, 'bronze', 7); pau(pS(s * .30, -.33, -.03), pS(s * .30, -.36, .16), .13, 'bronze', 6) # só as pernas do cavaleiro: o resto foi arrancado
     pau(pS(0, .20, -.02), pS(.03, .46, -.08), .36, 'bronze', 7); pau(pS(.03, .44, -.08), pS(.05, .53, -.10), .27, 'ferrugem', 6)
-    objeto('busto', (CX + 3.9, KP - .25, CZ_ + 3.4), ry(2.2) @ rx(-.5) @ rz(1.1), 3.0); entulho(CX + 3.0, CZ_ + 4.5, KP, 5, .7) # a cabeça dele, no chão, de cara na areia
     FEIXE.append(dict(p=[CX, KP, CZ_], h=15, r0=2.6, r1=4.4, c=LUA)); luz(CX - 1, 9.2, CZ_ + 2, LUA, 17, 1.6); luz(CX, 3.2, CZ_ - 5, AZ, 10, .5)
     for x in range(-70, -41, 1): # beiral de telha em volta do pátio
         for z, a in ((-28., 1), (-5., -1)): quads([[[x, 9.4, z + a * .75], [x + 1, 9.4, z + a * .75], [x + 1, 10.7, z - a * .6], [x, 10.7, z - a * .6]][::a]], [[[x / 2, .7], [(x + 1) / 2, .7], [(x + 1) / 2, 0], [x / 2, 0]][::a]], 'telha', col=False, g='duplo')
@@ -101,7 +100,7 @@ elif ETAPA == 'k_coisas':
     # cocho com água parada e feno
     for x, z, a in ((-47.6, -6.3, 0.), (-68.6, -8.6, np.pi / 2)): M = ry(a); [caixa(A_, B_, 'arenito_m', 1.4, M=M, t=(x, KP, z)) for A_, B_ in (((-1.5, 0, -.42), (1.5, .30, .42)), ((-1.5, .30, -.42), (1.5, .72, -.28)), ((-1.5, .30, .28), (1.5, .72, .42)), ((-1.5, .30, -.28), (-1.34, .72, .28)), ((1.34, .30, -.28), (1.5, .72, .28)))]
     def feno(x, z, y, r=.9, h=.7, col=True): torno([(r, -.05), (r * .92, h * .35), (r * .62, h * .78), (r * .2, h), (0, h)], 9, x, y, z, 'canil_feno', uv=(1.2, 1.2), col=col)
-    def fardo(x, z, y, a, e=1.): caixa((-.55 * e, 0, -.32 * e), (.55 * e, .48 * e, .32 * e), 'canil_feno', 1.2, M=ry(a), t=(x, y, z), uv=1.2); [caixa((s * .28 * e - .015, -.005, -.325 * e), (s * .28 * e + .015, .485 * e, .325 * e), 'corda', 2, M=ry(a), t=(x, y, z), col=False) for s in (-1, 1)]
+    def fardo(x, z, y, a, e=1.): _QB[0] = len(QB); QB.append(dict(n='fardo')); caixa((-.55 * e, 0, -.32 * e), (.55 * e, .48 * e, .32 * e), 'canil_feno', 1.2, M=ry(a), t=(x, y, z), uv=1.2); [caixa((s * .28 * e - .015, -.005, -.325 * e), (s * .28 * e + .015, .485 * e, .325 * e), 'corda', 2, M=ry(a), t=(x, y, z), col=False) for s in (-1, 1)]; _QB[0] = -1
     feno(-43.0, -6.6, KP, 1.1, .8); fardo(-45.0, -6.2, KP, .2); fardo(-44.7, -6.0, KP + .48, 1.1, .9)
     # carroça tombada: deixa um canto coberto no pátio
     tM = np.array([-65.2, KP, -25.6]); Mc = ry(.5) @ rz(1.12); [caixa(A_, B_, H2, 1.2, M=Mc, t=tM + [0, .72, 0]) for A_, B_ in (((-.75, -.05, -1.3), (.75, .03, 1.3)), ((-.78, .0, -1.3), (-.70, .5, 1.3)), ((.70, .0, -1.3), (.78, .5, 1.3)))]

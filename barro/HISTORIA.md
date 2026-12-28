@@ -63,7 +63,7 @@ Textos em `codigo/dados4.js` e `codigo/parte4.js`.
 
 ## O caminho de baixo (12ª rodada): da Goela ao Salão das Lanternas
 O corredor curto desabou. Quem sai da praia desce, e a pedra vai virando construção aos poucos.
-1. **As Gargantas:** pedra, água e bichos. Costelas de baleia, o escaler do naufrágio preso entre as paredes (carta dos seis que desceram; "o Matias correu"), o ninho da **Mãe dos Eremitas** (dá para contornar) e uma galeria de cima com um baú.
+1. **As Gargantas:** pedra, água e bichos. Costelas de baleia, o escaler do naufrágio preso entre as paredes (carta dos seis que desceram; "o Matias correu"), o **Ninho Velho** (só as cascas que ela largou; ela não cabia mais ali) e uma galeria de cima com um baú. Quem passa ouve passos correndo no corredor de cima e não vê ninguém: é Matias. O ninho de agora, da **Mãe dos Eremitas**, fica depois do Jardim Cego, fechado por três raízes de um cogumelo só.
 2. **Jardim Cego:** cogumelos do tamanho de árvores, um lago parado e **Dita** (Benedita), catadora e vendedora. Ela desceu menina para levar o almoço do pai mineiro, pegou a curva errada e acha que foi hoje de manhã. Dois cogumelos de caule largo devolvem o pulo; com um deles se chega à gota do jardim.
 3. **Mina de Sal:** o rei pediu sal para a comporta e mandou ninguém subir enquanto a cota não fechasse. Os mineiros continuam cavando. **O Capataz** pôs a cabeça numa gaiola de lanterna e guarda a chave da vila no bolso.
 4. **Vila dos Salineiros:** três andares de casas, a Santa do Sal (sem rosto: ninguém lembrava como era o rosto de quem espera), a capelinha com dois mineiros que rezam e só acordam se feridos, a casa do cartógrafo (planta da mina) e a mesa posta da última família. O **prato coberto** é da mãe de Dita: levar a ela dá dois pontos e abre o resto da loja.
@@ -91,7 +91,8 @@ Textos em `codigo/historias.js`: 54 das 100 peças de vestir e empunhar contam h
 - Diz que vai "cobrir a retaguarda" e some quando o jogador entra na gruta. As pegadas param numa pedra sem porta. No Jardim de Sal ele já está lá em cima e não explica como.
 - Jogo salvo antigo não o encontrou na praia: a fala do primeiro encontro no jardim continua a de antes (`h.capP`).
 
-## Matias e a Santa (33ª rodada)
+## Matias e a Santa (33ª rodada; na 48ª passaram a aparecer mais tarde)
+- **Quando aparecem:** Matias só depois que se abre o atalho do Salão (antes, só os passos). A Santa só depois que a maré sobe: o sal molhado se mexe.
 - **Matias** é o sexto do escaler. Os outros cinco desceram; ele ouviu alguma coisa e correu, e desde então dá a volta e cai sempre no mesmo bote, a trinta passos deles. Riscou a parede do corredor (carta `c_matias`). Na luta foge duas vezes, deixa laços de corda pelo caminho e pede perdão de joelhos (é mentira). Vencido, "parou de correr". Deixa a Faca de amarras ou a Corda do escaler.
 - **A Santa do Sal:** a vila prometeu um rosto à estátua quando os de baixo subissem. Ninguém subiu. Quem olha muito para ela empresta o próprio rosto, e ela faz um reflexo de sal com a arma do jogador. Deixa a Mão ou o Véu da Santa.
 - Os dois são **opcionais**: dá para passar sem lutar.
