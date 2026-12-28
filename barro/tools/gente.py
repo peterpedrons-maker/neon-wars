@@ -5,7 +5,7 @@ import sys, json, re, numpy as np
 from PIL import Image
 from scipy.spatial import cKDTree
 from malha import *
-MH, SK, TX, OUT = sys.argv[1:5]
+MH, SK, TX, OUT = sys.argv[1:5]; SO_ = sys.argv[5:]
 V0 = []; UV0 = []; FB = []; g = None
 for l in open(MH + '/3dobjs/base.obj'):
     p = l.split()
@@ -49,16 +49,13 @@ def mao(P, s, dedos):
 def punho(P, s): # onde o cabo passa: centro e eixo (do mínimo ao indicador), e o lado da palma
     a = np.mean([J(P, f'finger{f}-1.{s}') for f in (2, 3, 4, 5)], 0); b = np.mean([J(P, f'finger{f}-3.{s}') for f in (2, 3, 4, 5)], 0); c = (a + b) / 2; e = J(P, f'finger2-1.{s}') - J(P, f'finger5-1.{s}'); return c, e / np.linalg.norm(e)
 def nrm(P, Q): n = np.zeros_like(P); fn = np.cross(P[Q[:, 2]] - P[Q[:, 0]], P[Q[:, 3]] - P[Q[:, 1]]); [np.add.at(n, Q[:, i], fn) for i in range(4)]; return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
-def ruido(P, f, seed=1):
-    r = np.random.default_rng(seed); o = 0
-    for k in range(7): d = r.normal(size=3); d /= np.linalg.norm(d); o = o + np.sin(P @ d * f * r.uniform(.6, 1.7) + r.uniform(0, 6.28))
-    return o / 7
+exec(open((__file__.rsplit('/', 1)[0] if '/' in __file__ else '.') + '/detalhe.py').read()) # ruido, costura, relevo, pendentes
 tex = lambda n: np.asarray(Image.open(f'{TX}/{n}/d.jpg').convert('RGB').resize((512, 512), Image.LANCZOS), np.float32) / 255
 def tri3(im, p, n, e): # foto projetada pelos três lados
     k = np.abs(n).argmax(1); a = np.where(k == 0, p[:, 2], p[:, 0]); b = np.where(k == 1, p[:, 2], p[:, 1]); h = im.shape[0]; return im[(np.floor(-b * e % 1 * h).astype(int)) % h, (np.floor(a * e % 1 * h).astype(int)) % h]
 Q3 = FB[:, :, 0]; T3 = FB[:, :, 1]
 class Corpo:
-    def __init__(s, P): s.P = P; s.y0 = P[:13380, 1].min(); s.P = (P - [0, s.y0, 0]) / 10; s.R = ossos(s.P); s.N = nrm(s.P, Q3); s.L = []
+    def __init__(s, P): s.P = P; s.y0 = P[:13380, 1].min(); s.P = (P - [0, s.y0, 0]) / 10; s.R = ossos(s.P); s.N = nrm(s.P, Q3); s.L = []; s.S = []
     def lado(s): # 0 no ombro/quadril .. 1 punho/tornozelo
         X = s.P * 1.; X[:, 0] = np.abs(X[:, 0]); r = lambda b: s.R[ib(b)]
         def al(a, b, c): l1, l2 = np.linalg.norm(b - a), np.linalg.norm(c - b); t1 = (X - a) @ (b - a) / l1; t2 = (X - b) @ (c - b) / l2; return np.where(t2 > 0, l1 + t2, np.minimum(t1, l1)) / (l1 + l2)
@@ -75,15 +72,30 @@ class Corpo:
     def pele(s, sel, im, cor, tri):
         m = sel[Q3].all(1); f, t = Q3[m], T3[m]; k = np.unique(np.stack([f.ravel(), t.ravel()], 1), axis=0, return_inverse=True); q = k[1].reshape(-1, 4); s.L.append((s.P[k[0][:, 0]], np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]), W0[k[0][:, 0]], cor, tri, (UV0[k[0][:, 1]], im)))
     def peca(s, V, F, osso, cor, tri): W = np.zeros((len(V), len(B))); W[:, ib(osso)] = 1; s.L.append((np.asarray(V, float), np.asarray(F, int), W, cor, tri, None))
-    def fecha(s, nome, con=1.15, sat=1., cor=(1, 1, 1), Rz=128, pag=1):
+    def solto(s, osso, r, d, mole=1., cone=.9):
+        """pendente: nasce no ponto r, preso ao osso, e aponta para d quando em repouso. Devolve a coluna dos pesos"""
+        s.S.append([ib(osso), *np.asarray(r, float), *np.asarray(d, float), mole, cone]); assert len(s.S) <= NPEN; return len(B) + len(s.S) - 1
+    def fecha(s, nome, con=1.15, sat=1., cor=(1, 1, 1), Rz=128, pag=1, tri_=1.6, pag_=None, rel=1.):
+        mao_ = nome.startswith('mao')
+        if (SO_ and nome not in SO_) or (mao_ and nome not in SO_): return # as mãos do jogador só quando pedidas: já estão aprovadas
+        if nome in ENF['EXTRA']: sinc_(s)['EXTRA'][nome]()
+        pag = pag if mao_ else (pag_ or pag + (2 if pag > 1 else 1)); n0 = s.R[ib('neck')]; L_ = Lupa(n0[1] + .02, n0[1] + .12, 1.0 if mao_ else 1.75, s.R[ib('head')])
         VV, FF, WW, PP, CC, NN = [], [], [], [], [], []; o = 0
-        for V, F, W, cf, tri, uv in s.L:
-            u, i = np.unique(F, return_inverse=True); V, W, F = V[u], W[u], i.reshape(-1, 3); im = np.zeros((2, 2, 3), np.float32) if uv is None else uv[1]; t = np.zeros((len(V), 2)) if uv is None else np.stack([uv[0][u, 0], 1 - uv[0][u, 1]], 1)
-            p, n, c = pontos([(V, t, F, im)], 130000); c = cf(p, n, c); lz = np.clip(.82 + .28 * n[:, 1], .55, 1.12)[:, None]; v2, f2 = reduz([(V, t, F, im)], tri, 6) if len(F) > tri else (V, F); w2 = W[cKDTree(V).query(v2, k=3)[1]].mean(1)
-            VV.append(v2); FF.append(f2 + o); WW.append(w2); o += len(v2); PP.append(p); CC.append(np.clip(c * lz, 0, 1)); 
-        V, F, W, P, C = np.concatenate(VV), np.concatenate(FF), np.concatenate(WW), np.concatenate(PP), np.concatenate(CC); vm, I, U, PG = desdobra(V, F, Rz, pag); T = nivel(assa(V[vm], I, U, PG, pag, P, C, Rz), con, sat, cor)
-        W = W[vm]; i = np.argsort(-W, 1)[:, :2]; w = np.take_along_axis(W, i, 1); w /= w.sum(1, keepdims=True)
-        SAI.update({nome + '.v': V[vm], nome + '.f': I, nome + '.u': U, nome + '.p': PG, nome + '.i': i, nome + '.w': w, nome + '.r': s.R}); TEX.update({nome if pag == 1 else f'{nome}{k}': paleta(t, 60) for k, t in enumerate(T)}); print(nome, len(I), 'tri', len(vm), 'vert', np.round(np.ptp(V, axis=0), 2), flush=True)
+        for il_, (V, F, W, cf, tri, uv) in enumerate(s.L):
+            if not len(F) or not np.isfinite(V[F]).all() or np.ptp(V[F].reshape(-1, 3), axis=0).max() < 1e-6: print('CAMADA RUIM', nome, il_, len(F), tri); continue
+            u, i = np.unique(F, return_inverse=True); V, W, F = V[u], W[u], i.reshape(-1, 3); W = np.pad(W, ((0, 0), (0, len(B) + NPEN - W.shape[1]))); im = np.zeros((2, 2, 3), np.float32) if uv is None else uv[1]; t = np.zeros((len(V), 2)) if uv is None else np.stack([uv[0][u, 0], 1 - uv[0][u, 1]], 1); V0_, F0_ = V, F; cheio = tri >= 9000 # peça já no ponto: não reduz
+            if uv is None and not mao_ and not cheio: V, F, W = d8dobra_borda_(V, F, W); t = np.zeros((len(V), 2))
+            ar_ = V[F]; ar_ = np.linalg.norm(np.cross(ar_[:, 1] - ar_[:, 0], ar_[:, 2] - ar_[:, 0]), axis=1).sum() / 2; p, n, c = pontos([(V, t, F, im)], 130000 if mao_ else int(np.clip(ar_ * 170000, 260, 190000))); c = cf(p, n, c); lz = np.clip(.82 + .28 * n[:, 1], .55, 1.12)[:, None]; tri = tri if mao_ or cheio else int(tri * tri_)
+            if uv is None and not mao_ and not cheio: c = d8costura_(p, V0_, F0_, c)
+            if len(F) > tri: v2, f2 = reduz([(L_.vai(V), t, F, im)], tri, 6); v2 = L_.volta(v2)
+            else: v2, f2 = V, F
+            w2 = W if v2 is V else W[cKDTree(V).query(v2, k=3)[1]].mean(1)
+            VV.append(v2); FF.append(f2 + o); WW.append(w2); o += len(v2); PP.append(p); NN.append(n); CC.append(np.clip(c * lz, 0, 1)); 
+        V, F, W, P, C = np.concatenate(VV), np.concatenate(FF), np.concatenate(WW), np.concatenate(PP), np.concatenate(CC)
+        if not mao_ and rel: q_ = np.random.default_rng(1).permutation(len(P))[:420000]; P = P[q_]; C = np.clip(d8relevo_(P, np.concatenate(NN)[q_], C[q_], rel), 0, 1)
+        vm, I, U, PG = desdobra(L_.vai(V), F, Rz, pag); PG = np.where(PG >= pag, 0, PG); T = nivel(assa(V[vm], I, U, PG, pag, P, C, Rz), con, sat, cor); nw = 2 if mao_ else 4
+        W = W[vm]; i = np.argsort(-W, 1)[:, :nw]; w = np.take_along_axis(W, i, 1); z_ = ~(w.sum(1) > 1e-6); z_.any() and print('SEM PESO', nome, z_.sum()); i[z_] = 0; w[z_] = [1] + [0] * (nw - 1); w /= w.sum(1, keepdims=True); i = np.where(i >= len(B), i + 16, i)
+        SAI.update({nome + '.v': V[vm], nome + '.f': I, nome + '.u': U, nome + '.p': PG, nome + '.i': i, nome + '.w': w, nome + '.r': s.R}); s.S and SAI.update({nome + '.s': np.array(s.S)}); TEX.update({nome if pag == 1 and mao_ else f'{nome}~{k}': paleta(t, 72) for k, t in enumerate(T)}); print(nome, len(I), 'tri', len(vm), 'vert', pag, 'pag', len(s.S), 'soltos', np.round(np.ptp(V, axis=0), 2), flush=True)
 SAI = {}; TEX = {}
 def torno(perfil, n=12, a0=0, a1=2 * np.pi, ex=1., ez=1.): # sólido de revolução em volta de y
     p = np.array(perfil, float); m = len(p); an = np.linspace(a0, a1, n + 1); V = np.array([[r * np.sin(a) * ex, y, r * np.cos(a) * ez] for a in an for r, y in p]); F = []
@@ -99,6 +111,9 @@ ferr, limo, plan, coral, bron, rocha = tex('rusty_metal_04'), tex('mossy_rock'),
 pano = tex('medieval_wall_02')
 corpo_mask = np.zeros(NV, bool); corpo_mask[np.unique(Q3)] = True
 mix = lambda a, b, t: a * (1 - t[:, None]) + b * t[:, None]; lim = lambda x: np.clip(x, 0, 1)
+ENF = dict(globals()); exec(open((__file__.rsplit('/', 1)[0] if '/' in __file__ else '.') + '/enfeites.py').read(), ENF) # enfeites moram à parte: as receitas usam os mesmos nomes para outras coisas
+def sinc_(s): # mostra aos enfeites o corpo que está sendo feito
+    [ENF.setdefault(k, v) for k, v in list(globals().items())]; ENF.update(hd=s.R[ib('head')], pesc=s.R[ib('neck')][1], olho=np.stack([J(s.P, f'eye.{k}') for k in 'LR']), coxa=s.R[ib('thighL')][1], X=s.P, y=s.P[:, 1], cint=s.R[ib('spine')][1], c=s, cab=W0[:, 4]); ENF.update(zip(('br', 'pn', 'eb', 'ep'), s.lado())); return ENF
 # ================================================================== afogado: marujo magro, inchado de sal, com couraça enferrujada
 P = V0 + tg('macrodetails/caucasian-male-old') + tg('macrodetails/universal-male-old-minmuscle-minweight', .9) + tg('head/head-fat-decr', .9) + tg('head/head-invertedtriangular', .5) + tg('head/head-age-incr', .6)
 P = mao(mao(P, 'R', FECHA), 'L', GARRA); c = Corpo(P); br, pn, eb, ep = c.lado(); y = c.P[:, 1]; cint = c.R[ib('spine')][1]; X = c.P; cab = W0[:, 3] + W0[:, 4]
@@ -147,7 +162,7 @@ c.fecha('velho', 1.15, .95)
 # ================================================================== saia/manto comprido: segue o quadril e um pouco as coxas
 def saia(c, y0, y1, r0, r1, cor, tri, ez=.86, dob=.022, z=0., n=20):
     pf = [(r0 + (r1 - r0) * t ** .8, y0 + (y1 - y0) * t) for t in np.linspace(1, 0, 7)]; V, F = sub(*torno(pf, n, ez=ez), 1); t = lim((y0 - V[:, 1]) / (y0 - y1)); a = np.arctan2(V[:, 0], V[:, 2]); V = V + (np.sin(a * 9 + 1) * .6 + np.sin(a * 5) * .4)[:, None] * dob * t[:, None] * np.stack([np.sin(a), a * 0, np.cos(a)], 1); V[:, 2] += z; W = np.zeros((len(V), len(B))); k = t * .62; W[:, 0] = 1 - k; e = lim(V[:, 0] * 6 + .5); W[:, ib('thighL')] = k * e; W[:, ib('thighR')] = k * (1 - e); c.L.append((V, F, W, cor, tri, None))
-def tecido(k, f=2.6, a=14, dob=.7): return lambda p, n, q: tri3(pano, p, n, f) * np.array(k) * lim(1. + ruido(p * [3, .5, 3], a, 8) * dob)[:, None]
+def tecido(k, f=2.6, a=14, dob=.7): return lambda p, n, q: tri3(pano, p, n, f) * np.array(k) * lim(.96 + d8dobras_(p * [3, .5, 3], a, 8) * dob * 1.15)[:, None]
 # ================================================================== Mirra: catadora, xale na cabeça, saia de retalhos
 fem = np.asarray(Image.open(f'{SK}/old_caucasian_female/textures/old_lightskinned_female_diffuse.png').convert('RGB').resize((1024, 1024), Image.LANCZOS), np.float32) / 255
 P = V0 + tg('macrodetails/caucasian-female-old') + tg('macrodetails/universal-female-old-averagemuscle-averageweight') + tg('head/head-age-incr', .3); P = mao(mao(P, 'R', GARRA), 'L', GARRA); c = Corpo(P); br, pn, eb, ep = c.lado(); y = c.P[:, 1]; X = c.P; cint = c.R[ib('spine')][1]; cab = W0[:, 4]; hd = c.R[ib('head')]; pesc = c.R[ib('neck')][1]
@@ -183,5 +198,6 @@ for nome, s, dedos in (('mao_d', 'R', FECHA), ('mao_e', 'L', ((2, (4, 16, 14)), 
     c.casca(m & (br > .30) & (br < .72), .021, lambda p, n, q: tri3(pano, p, n, 4) * [.70, .62, .55] * lim(1 + ruido(p, 50, 8) * .4)[:, None], 70, 3, lambda Z: Z + c.N * (ruido(c.P, 45, 6) * .006)[:, None])
     # base: z = para o cotovelo, y = costas da mão
     kn = J(c.P, f'finger3-1.{s}'); k = np.mean([J(c.P, f'finger{f}-1.{s}') for f in (2, 5)], 0); ac = J(c.P, f'finger2-1.{s}') - J(c.P, f'finger5-1.{s}'); z = -e; yv = np.cross(ac, e) * (-1 if s == 'L' else 1); yv -= z * (yv @ z); yv /= -np.linalg.norm(yv); M = np.stack([np.cross(yv, z), yv, z]); ce, cx = punho(c.P, s); SAI[nome + '.g'] = np.array([(ce - pu) @ M.T, cx @ M.T]); 
-    c.fecha(nome, 1.2, .95); SAI[nome + '.v'] = (SAI[nome + '.v'] - pu) @ M.T; print(np.round(SAI[nome + '.g'], 3), np.round(SAI[nome + '.v'].min(0), 2), np.round(SAI[nome + '.v'].max(0), 2))
-np.savez(f'{OUT}/gente.npz', **SAI); a = dict(np.load(f'{OUT}/tex.npz')); [a.pop(k, 0) for k in ('afogado', 'mirra', 'tome', 'sineiro')]; a.update(TEX); np.savez(f'{OUT}/tex.npz', **a)
+    c.fecha(nome, 1.2, .95)
+    if nome + '.v' in SAI: SAI[nome + '.v'] = (SAI[nome + '.v'] - pu) @ M.T
+guarda_()
