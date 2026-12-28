@@ -4,9 +4,9 @@ const V3 = T.Vector3, H = () => (S.h ||= {}); let C, J, P, folha = null, valT = 
 const Y = 4; // chão do paço
 export const QUAD = [[93.9, Y + .42, -107.95, 0], [98.5, Y + .42, -107.95, 0], [109.25, Y + .42, -107.95, 0], [115.2, Y + .42, -107.95, 0]]; // os quatro do mestre
 export const LISTA13 = [ // sempre no fim da lista geral
-  [Leao, { x: 95.4, y: 1.5, z: -79.8, a: .7 }], [Leao, { x: 111.4, y: 1.5, z: -79.6, a: -.7 }], [Leao, { x: 93.4, y: 0, z: -63.6, a: .8 }], [Leao, { x: 118.0, y: 1.5, z: -80.2, a: -.7, isca: 1 }],
+  [Leao, { x: 95.2, y: 1.5, z: -77.6, a: .7 }], [Leao, { x: 111.8, y: 1.5, z: -77.6, a: -.7 }], [Leao, { x: 92.4, y: 0, z: -65.9, a: .8 }], [Leao, { x: 119.2, y: 1.5, z: -78.6, a: -.7, isca: 1 }],
   [Cisne, { x: 103, y: 1.5, z: -73.9, a: 0, ro: [103, -73.9, 1.15], depois: 'jardineira' }], [Cisne, { x: 93.6, y: 4.5, z: -87.4, a: 1.57, ro: [93.6, -90.5, 3.05], depois: 'jardineira' }], [Cisne, { x: 112.6, y: 4.5, z: -87.4, a: 1.57, ro: [112.6, -90.5, 3.05], sen: -1, depois: 'jardineira' }],
-  [Cozinheiro, { x: 86.4, y: 4.5, z: -112.4, a: .6, leva: ['c_ceia', 'c_ceia'] }], [Cozinheiro, { x: 94.8, y: 4.5, z: -122.6, a: -.8 }],
+  [Cozinheiro, { x: 85.4, y: 4.5, z: -110.6, a: .6, leva: ['c_ceia', 'c_ceia'] }], [Cozinheiro, { x: 94.8, y: 4.5, z: -122.6, a: -.8 }],
   [Armadura, { x: 88.4, y: 4.5, z: -104.95, a: Math.PI }], [Armadura, { x: 118.2, y: 4.5, z: -104.95, a: Math.PI }], [Armadura, { x: 119.0, y: 4.5, z: -121.6, a: 1.2 }],
   [Retrato, { x: 98.5, y: Y + .42, z: -107.9, a: 0, qi: 1, meus: [0, 1, 2, 3], unico: 'compasso', nome: 'O Mestre da Música', max: 180, dano: 21, xp: 150, luas: 60, leva: ['compasso', 'compasso'] }] ];
 CH3.par = { C: Par, solto: 22, p: { x: 106, y: Y, z: -118.4, a: 0 }, mus: 'm_valsa', ep: { x: 110.4, y: Y, z: -114.2 }, eco: [280, 'do Par do Baile'], entra: () => H().valsa && De().valenca && P.y > 3 && P.y < 6 && P.x > 99.4 && P.x < 112.8 && P.z > -124 && P.z < -110.8, fim: 'A valsa acabou', n: 'O Par do Baile' };
