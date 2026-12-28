@@ -41,7 +41,7 @@ A primeira proposta (30 comuns e 18 chefes) o dono achou pouca. Regra: corpo, si
 ### Áreas que já existem: 29 comuns e 7 chefes novos
 | Lugar | Comuns novos | Chefes novos |
 |---|---|---|
-| Praia e Goela | **Gaivota cega** (mergulha do alto); **Rede viva** (rede de pesca que se arrasta e prende os pés) | |
+| Praia (a rede agora mora no Salão das Lanternas e no Átrio) | **Gaivota cega** (mergulha do alto); **Rede viva** (rede de pesca que se arrasta e prende os pés) | |
 | Gargantas | **Cão do naufrágio** (em dupla, um distrai e o outro morde por trás); **Centopeia de pedra** (anda nas paredes e no teto, só a barriga é mole); **Sanguessuga** (gruda e bebe vida até ser sacudida) | **Matias, o que correu** (foge, arma emboscada, volta) |
 | Jardim Cego | **Mariposa de pavio** (atraída por fogo e magia); **Lesma-mãe** (o rastro queima) | |
 | Mina e Vila | **Mula de sal** (dispara em linha arrastando o carrinho); **Canário** (gaiola que grita e chama todos); **Beata** (reza e protege os outros, matar primeiro) | **A Santa do Sal** (ataca com o rosto de quem a olha) |
