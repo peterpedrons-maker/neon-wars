@@ -720,3 +720,7 @@ Grunk (goblin), Morvath (esqueleto), Gorgash (ogro), Rei dos Ratos, **Rei Esquec
   - A concha do escaler saiu da arena de Matias e foi para a Sala das Costelas, antes dela.
   - **A Mãe dos Eremitas travava** depois de poucos segundos (a mesma variável servia para a velocidade e para a ordem dos golpes) e ninguém tinha visto. Corrigida e equilibrada: quem só bate perde por pouco, quem lê os golpes ganha.
   - **Testes novos obrigatórios:** `tools/avalia_trava.cjs` (inimigo que para de agir ou entra em estado que não existe) em toda leva; e, ao mexer em concha ou jogo salvo, recarregar a página de verdade com jogos antigos.
+- **47ª RODADA, EMPURRÃO QUE JOGAVA PARA FORA DO CENÁRIO (dono: "tem uma rede que ao atacar o jogador às vezes o envia para fora do cenário"):**
+  - **Causa:** o empurrão do corpo dos inimigos mudava a posição do jogador direto, sem conferir parede nem barranco. A rede viva, presa nos pés, empurrava a cada quadro.
+  - **Regra:** nada muda `P.x`/`P.z` (nem `J.pl.x`) direto por causa de inimigo. Empurrão = `mexe()` em passos curtos; puxão = `J.puxa(x, z)`, que já anda em passos curtos. Inimigo que fica em cima do jogador não pode ter corpo (`rc`) ao mesmo tempo, e ao soltar ganha corpo aos poucos.
+  - **Teste obrigatório em toda leva:** `tools/avalia_empurra.cjs [parte/total] [tipos] [vezes]` põe cada inimigo colado no jogador, encostado em paredes, e acusa quem atravessa ou cai para fora.
