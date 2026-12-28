@@ -66,9 +66,14 @@ def raio(s, osso, fim, k, sel=None):
     a = s.R[s.i(osso)]; b = np.asarray(fim, float); e = (b - a) / np.linalg.norm(b - a); w = s.w(osso) if sel is None else sel; d = s.V - a; r = d - np.outer(d @ e, e); s.V = s.V + r * ((np.asarray(k) - 1) * w)[..., None]
 SAIF = {}; TEXF = {}; RIGS = {}; MOVS = {}
 def fecha_(nome, s, cor, con=1.25, sat=1., tom=(1, 1, 1), pag=1, div=2, Rz=128):
-    V, F = sub(s.V, s.F, div); im = np.zeros((2, 2, 3), np.float32); p, n, c = pontos([(V, np.zeros((len(V), 2)), F, im)], 150000); lz = np.clip(.84 + .26 * n[:, 1], .55, 1.12)[:, None]; C = np.clip(cor(p, n) * lz, 0, 1)
-    vm, I, U, PG = desdobra(s.V, s.F, Rz, pag); PG = np.where(PG >= pag, 0, PG); T = nivel(assa(s.V[vm], I, U, PG, pag, p, C, Rz), con, sat, tom); W = s.W[vm]; i = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, i, 1); w /= w.sum(1, keepdims=True)
-    SAIF.update({nome + '.v': s.V[vm], nome + '.f': I, nome + '.u': U, nome + '.p': PG, nome + '.i': i, nome + '.w': w}); TEXF.update({nome if pag == 1 else f'{nome}{k}': paleta(t, 60) for k, t in enumerate(T)}); print(nome, len(I), 'tri', len(vm), 'vert', flush=True); s.C = cor
+    pag += 2; V, F = sub(s.V, s.F, div); im = np.zeros((2, 2, 3), np.float32); p, n, c = pontos([(V, np.zeros((len(V), 2)), F, im)], 260000); lz = np.clip(.84 + .26 * n[:, 1], .55, 1.12)[:, None]; C = np.clip(d8relevo_(p, n, cor(p, n) * lz, .9), 0, 1)
+    k = s.i('head'); h = s.R[k]; Vu = s.V + (s.V - h) * (.8 * s.W[:, k])[:, None] # a cabeça ganha mais pixel na textura
+    vm, I, U, PG = desdobra(Vu, s.F, Rz, pag); PG = np.where(PG >= pag, 0, PG); T = nivel(assa(s.V[vm], I, U, PG, pag, p, C, Rz), con, sat, tom); W = s.W[vm]; i = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, i, 1); w /= w.sum(1, keepdims=True)
+    SAIF.update({nome + '.v': s.V[vm], nome + '.f': I, nome + '.u': U, nome + '.p': PG, nome + '.i': i, nome + '.w': w}); TEXF.update({f'{nome}~{k}': paleta(t, 72) for k, t in enumerate(T)}); print(nome, len(I), 'tri', len(vm), 'vert', flush=True); s.C = cor
+def crina(s, sel, n, comp, w, d, seed=3, cai=.0): # pelo em mechas duras que saem da pele (sel = vértices), na direção d misturada com a normal
+    q = np.where(sel)[0]; r = np.random.default_rng(seed); a = s.V[s.F]; fn = np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]); N = np.zeros_like(s.V); [np.add.at(N, s.F[:, i], fn) for i in range(3)]; N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; i = ENF['_espalha'](s.V[q], n, seed); VV, FF, WW, o = [s.V], [s.F], [s.W], len(s.V)
+    for j in i: k = q[j]; e = N[k] * .55 + np.asarray(d, float) + r.normal(size=3) * .16; e /= np.linalg.norm(e); l = comp * r.uniform(.65, 1.3); t = np.linspace(-.08, 1, 4)[:, None]; P = s.V[k] + e * l * t - [0, cai, 0] * t ** 2 * l; V, F, _ = ENF['fita_'](P, w, w * .7, N[k] + [.01, 0, 0], .95); VV.append(V); FF.append(F + o); WW.append(np.repeat(s.W[k][None], len(V), 0)); o += len(V)
+    s.V, s.F, s.W = np.concatenate(VV), np.concatenate(FF), np.concatenate(WW)
 sv = lambda a, b, x: (lambda k: k * k * (3 - 2 * k))(lim((x - a) / (b - a))); ferr, limo, coral, pano, rocha = tex('rusty_metal_04'), tex('mossy_rock'), tex('coral_fort_wall_02'), tex('medieval_wall_02'), tex('rock_boulder_dry'); sal, osso_ = T_('sal'), T_('osso')
 def pelo(k, p, n, f=70., sd=3): # pelo molhado colado no corpo: riscos compridos ao longo do bicho
     a = lim(.78 + .42 * ruido(p * [1.6, .5, .28], f, sd) + .26 * ruido(p * [1.6, .5, .28], f * 2.1, sd + 1)); return np.array(k)[None] * a[:, None]
@@ -122,6 +127,7 @@ def cao():
     V[:, 1] += B * pe * sv(1.12, 1.24, V[:, 1]) * (.022 + .018 * np.sin(z * 38)); V[:, 1] -= sv(.20, .45, z) * B * pe * lim((.98 - V[:, 1]) * 5) * .07; s.V = V # espinha aparente, peito fundo
     for d in '_l', '_r':
         for o, f, k in (('front_leg_upper', 'front_leg_lower', .92), ('front_leg_lower', 'front_leg_ankle', .80), ('front_leg_ankle', 'front_leg_foot', 1.25), ('back_leg_lower', 'back_leg_ankle', .84), ('back_leg_ankle', 'back_leg_foot', .85), ('back_leg_foot', 'back_leg_toe', 1.25)): raio(s, o + d, T[f + d], k)
+    pn_ = np.where((np.abs(s.V[:, 0]) < .15) & (s.V[:, 1] < 1.12) & (s.V[:, 1] > .80) & (s.V[:, 2] > .45) & (s.V[:, 2] < .92) & (pe > .7))[0]; crina(s, (np.abs(s.V[:, 0]) < .06) & (s.V[:, 1] > 1.08) & (s.V[:, 2] < .98) & (s.V[:, 2] > -.55) & (t < .3), 46, .13, .016, (0, .35, -.75), 3); crina(s, np.isin(np.arange(len(s.V)), pn_), 20, .11, .016, (0, -.8, -.3), 5) # pelo arrepiado no lombo, molhado no peito
     oco(s, lim(s.w('hips', 'spine_1', 'spine_2', 'spine_3', 'spine_4')), -.30, .22, .86, 1.10, 6, gr=.017, enc=.97, vao=.74, lado=(1,), rasga=.035)
     ol = np.array([[.10, 1.36, 1.17], [-.10, 1.36, 1.17]])
     def cor(p, n):
@@ -139,7 +145,7 @@ class Igual: pass
 def galgo():
     global GALGO; k = np.array([.86, 1.26, 1.04]); G = Rig('fox_model', R.g); G.V, G.F, G.W = CRUC; G.V = G.V * k; G.R = R.R * k; G.todos = {a: b * k for a, b in G.todos.items()}; s = G; T = s.todos; V = s.V
     q = s.w('head'); c = T['head']; e = V - c; fo = sv(1.10, 1.45, V[:, 2]) * q; V = V + e * ([-.16, -.24, .26] * q[:, None]); V[:, 0] -= V[:, 0] * fo * .16; s.V = V # cabeça estreita e comprida
-    for d in 'lr': w = s.w('ear_1_' + d); b = T['ear_1_' + d]; e = V - b; g = 1 if d == 'l' else -1; e = e * [.7, .62, .7]; ca, sa = np.cos(-1.0), np.sin(-1.0); y_, z_ = e[:, 1] * ca - e[:, 2] * sa, e[:, 1] * sa + e[:, 2] * ca; V = V + (b + np.stack([e[:, 0], y_, z_], 1) - V) * w[:, None] # orelhas dobradas para trás
+    for d in 'lr': w = s.w('ear_1_' + d); b = T['ear_1_' + d]; e = V - b; g = 1 if d == 'l' else -1; e = e * [.80, .82, .75]; ca, sa = np.cos(-1.0), np.sin(-1.0); y_, z_ = e[:, 1] * ca - e[:, 2] * sa, e[:, 1] * sa + e[:, 2] * ca; V = V + (b + np.stack([e[:, 0], y_, z_], 1) - V) * w[:, None] # orelhas dobradas para trás
     t = s.w('tail_1', 'tail_2', 'tail_3', 'tail_4'); V = V + ((V - [0, 1.08 * k[1], 0]) * [1, 1, 0]) * (-.74 * t)[:, None]; z = V[:, 2]
     B = s.w('hips', 'spine_1', 'spine_2', 'spine_3'); pe = 1 - lim(sum(s.w(b) for b in LR(PE + PF))); co = sv(-.66, -.30, z) * sv(.20, -.05, z) * B * pe; V[:, 0] *= 1 - .44 * co; V[:, 1] += co * lim((1.28 - V[:, 1]) * 4) * .20; V[:, 1] += B * pe * sv(-.7, -.25, z) * sv(.35, -.1, z) * .05 # cintura de galgo, dorso arqueado
     V[:, 1] += B * pe * sv(1.42, 1.56, V[:, 1]) * (.020 + .020 * np.sin(z * 44)); V[:, 1] -= sv(.10, .38, z) * B * pe * lim((1.24 - V[:, 1]) * 5) * .10; V[:, 0] *= 1 - .13 * s.w('spine_4', 'spine_5'); s.V = V
@@ -167,7 +173,8 @@ def galgo():
     an_ = T['head'] - T['spine_5']; an_ /= np.linalg.norm(an_); pn = T['spine_5'] * .45 + T['head'] * .55; d_ = (s.V - pn) @ an_; v2 = np.cross(an_, la); k_ = (np.abs(d_) < .035) & (s.w('spine_4', 'spine_5', 'head') > .5); h2 = (s.V[k_] - pn) @ v2; m_ = pn * [0, 1, 1] + v2 * (h2.min() + h2.max()) / 2; r1 = np.abs(s.V[k_, 0]).max(); r2 = np.ptp(h2) / 2; wn = np.zeros(len(s.g)); wn[s.i('spine_5')] = .5; wn[s.i('head')] = .5; [aro(m_ + an_ * f_, r1 * 1.12 + .012, r2 * 1.10 + .012, .026, wn, la, v2, 14) for f_ in (-.022, .022)]
     s.V, s.F, s.W = np.concatenate([s.V] + Vx), np.concatenate([s.F] + Fx), np.concatenate([s.W] + Wx); a = s.V[s.F]; kf = (s.F[:, 0] >= nv0) * 1.; D_, K_ = [], []
     for g in ((1/3, 1/3, 1/3), (.7, .15, .15), (.15, .7, .15), (.15, .15, .7), (.45, .45, .1), (.1, .45, .45), (.45, .1, .45)): D_.append(np.einsum('k,ikj->ij', np.array(g), a)); K_.append(kf)
-    s.quem = (cKDTree(np.concatenate(D_)), np.concatenate(K_)); el, er = T.get('eye_l'), None; ol = np.array([[x * .060, h[1] + (n - h)[1] * .30 + .055, h[2] + (n - h)[2] * .30] for x in (1, -1)]); au = T_('ouro')
+    s.quem = (cKDTree(np.concatenate(D_)), np.concatenate(K_)); el, er = T.get('eye_l'), None; ol = np.array([[.094, 1.636, 1.318], [-.094, 1.636, 1.318]]) # onde moram os olhos acesos (bichos7.js)
+    hw = s.w('head') * (np.arange(len(s.V)) < nv0); s.V[:, 0] *= 1 - .42 * hw * lim((s.V[:, 1] - 1.60) * 6); au = T_('ouro')
     def cor(p, nn):
         a = np.array([.74, .71, .66])[None] * lim(.84 + .30 * ruido(p * [1.5, .5, .3], 60, 3) + .22 * ruido(p, 22, 4))[:, None]; a = mix(a, np.array([.62, .44, .42]) * lim(.8 + .5 * ruido(p, 26, 6))[:, None], lim(ruido(p, 7, 12) * 3 - .9) * .75) # pele rosada por baixo do pelo ralo
         tr = (p[:, 2] > -.30) & (p[:, 2] < .42) & (p[:, 1] < 1.50) & (p[:, 1] > .92); co_ = np.abs(((p[:, 2] + .30 * (1.4 - p[:, 1])) * 9) % 1 - .5) * 2; a = mix(a, a * [.46, .38, .38], tr * sv(.60, .08, co_) * .95); a = mix(a, a * 1.18, tr * sv(.62, .95, co_) * .7)
@@ -338,24 +345,6 @@ camada_('felpa', lambda x, y: cr3((.56, .47, .36), lim(.66 + .30 * np.sin(x * 2 
 camada_('ratop', lambda x, y: cr3((.46, .33, .30), lim(.66 + .26 * onda_(x, y, 8, 12) - .30 * lim(1 - np.abs((y * 9) % 1 - .5) * 5) * lim(onda_(x, y, 3, 2) + .4))) + cr3((.44, .47, .46), lim(onda_(x, y, 6, 23) * 4 - 2.6) * .18) - cr3((.02, .10, .10), lim(onda_(x, y, 5, 31) * 3 - 1.0)))
 def vent_(x, y): r = np.hypot((x * 4) % 1 - .5, (y * 4) % 1 - .5); return cr3((.60, .46, .46), lim(.74 + .22 * onda_(x, y, 7, 4))) * (1 - .62 * lim(1 - np.abs(r - .30) * 14))[..., None] + cr3((.24, .20, .20), lim(1.2 - r * 7))
 camada_('ventosa', vent_)
-# ================================================================== grava
-def grava(dest):
-    buf = bytearray(); man = {}; J = {}
-    def put(k, a, t): a = np.asarray(a).reshape(-1).astype({'f4': '<f4', 'u1': 'u1', 'u2': '<u2', 'i2': '<i2'}[t]); buf.extend(b'\0' * (-len(buf) % 4)); man[k] = [len(buf), int(a.size), t]; buf.extend(a.tobytes())
-    CAM = list(TEXF); GN = dict(np.load(f'{OUT}/gente.npz')); PG_ = {}; TG = np.load(f'{OUT}/tex.npz'); gente = [k[:-2] for k in GN if k.endswith('.v') and k[:-2] in ('beata', 'matias', 'santa', 'carregador', 'escudeiro', 'tratador', 'montador', 'acendedor', 'lavadeira', 'marionete', 'afogadac', 'enfaixado', 'costurado', 'costurado2', 'enfermeira', 'cirurgiao', 'bibliotecario', 'figura', 'gancheiro', 'faria1', 'faria2', 'almirante', 'rosario', 'pedreiro', 'cozinheiro', 'retrato', 'par1', 'par2', 'banhista', 'vulto', 'violante', 'roupeiro')]
-    for n_ in gente: CAM += [k for k in TG.files if k not in CAM and (k == n_ or k[:-1] == n_ and k[-1].isdigit())]
-    ix = {k: i for i, k in enumerate(CAM)}
-    def solto(n, G, q4):
-        pg = G[n + '.p']; lay = np.array([ix[f'{n}{p}'] if f'{n}0' in ix else ix[n] for p in pg]); put(n + '.pos', G[n + '.v'], 'f4'); put(n + '.uv', G[n + '.u'], 'f4'); put(n + '.lay', lay, 'u1'); put(n + '.idx', G[n + '.f'], 'u2'); i, w = G[n + '.i'], np.round(G[n + '.w'] * 255); w[:, 0] += 255 - w.sum(1); put(n + '.bi', i[:, :2], 'u1'); put(n + '.bw', w[:, :2], 'u1')
-        if q4: put(n + '.bi2', i[:, 2:], 'u1'); put(n + '.bw2', w[:, 2:], 'u1')
-    for n in ('cao', 'mula', 'gaivota', 'canario', 'galgo', 'corcel', 'leaof', 'salam'): solto(n, SAIF, 1)
-    for n in gente:
-        solto(n, GN, 0); put(n + '.osso', GN[n + '.r'], 'f4')
-        for k in GN:
-            if k.startswith(n + '.') and k[len(n):] in ('.g', '.h'): PG_[n if k.endswith('.g') else n + '.h'] = np.round(GN[k], 4).tolist()
-    rig = {}
-    for r, s in RIGS.items(): rig[r] = dict(osso=s.g, pai=s.pai, r=np.round(s.R, 4).tolist(), mov={k: dict(n=m['n'], T=round(m['T'], 4), p=round(m['passo'], 3), ex=m['ex']) for k, m in MOVS[r].items()}); [(man.__setitem__(f'{r}.{k}.q', man[f'cao.{k}.q']) if r in ('galgo', 'leaof') else put(f'{r}.{k}.q', np.round(m['Q'] * 32767), 'i2'), put(f'{r}.{k}.h', m['H'], 'f4'), put(f'{r}.{k}.o', np.round(m['O'] * 8192), 'i2')) for k, m in MOVS[r].items()]
-    json.dump(dict(cam=CAM, a=man, punho=PG_, rig=rig), open(dest + '/feras.json', 'w'), separators=(',', ':')); open(dest + '/feras.bin', 'wb').write(buf); W = 8; H_ = -(-len(CAM) // W); A = np.zeros((H_ * 128, W * 128, 4), np.uint8); A[..., 3] = 255
-    for i, k in enumerate(CAM): t = TEXF[k] if k in TEXF else TG[k]; A[i // W * 128:i // W * 128 + 128, i % W * 128:i % W * 128 + 128, :t.shape[2]] = t
-    Image.fromarray(A).save(dest + '/feras.webp', lossless=True, quality=100, method=6, exact=True); print('feras.bin', len(buf) // 1024, 'KB  feras.webp', os.path.getsize(dest + '/feras.webp') // 1024, 'KB', len(CAM), 'camadas', gente)
-grava(AQ + '/../dados')
+# ================================================================== guarda os bichos; quem junta tudo e grava em dados/ é feras_grava.py
+import pickle; pickle.dump(dict(SAIF=SAIF, TEXF=TEXF, RIGS={r: dict(g=s.g, pai=s.pai, R=s.R) for r, s in RIGS.items()}, MOVS=MOVS), open(f'{OUT}/feras.pkl', 'wb'))
+import subprocess; subprocess.run([sys.executable, AQ + '/feras_grava.py', OUT, AQ + '/../dados'], check=True)

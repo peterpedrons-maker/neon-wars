@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gente da terceira parte: Íris, cortesãos de sal, amas, alabardeiro, Valença, Duarte, Quitéria, Rei de Prego, Cobrador, Jardineira, Maré e ossada.
 uso: gente3.py <makehuman/data> <pasta skins> <texturas> <int> [nomes...]   (depois de gente.py e extra3.py; junta em gente.npz e tex.npz)"""
-import sys; src = open((__file__.rsplit('/', 1)[0] if '/' in __file__ else '.') + '/gente.py').read(); SO3 = sys.argv[5:]; sys.argv = sys.argv[:5]
+import sys; src = open((__file__.rsplit('/', 1)[0] if '/' in __file__ else '.') + '/gente.py').read(); SO3 = sys.argv[5:]
 exec(src[:src.index('# ================================================================== afogado')])
 a_ = src.index('# ================================================================== saia/manto'); exec(src[a_:src.index('# ================================================================== Mirra')]); couro_ = lambda k=1.: (lambda p, n, q: np.array([.40, .26, .16]) * k * lim(.8 + .5 * ruido(p, 60, 61) + .3 * ruido(p, 140, 62))[:, None])
 TI = np.load(f'{OUT}/tex.npz'); T_ = lambda n: TI[n][..., :3].astype(np.float32) / 255; sal, ossoT, veludo, sebe, mareal, ouro, aco, placa = (T_(k) for k in ('sal', 'osso', 'veludo', 'sebe', 'mareal', 'ouro', 'aco', 'placa'))
@@ -14,11 +14,9 @@ def do(p): return np.min(np.linalg.norm(p[:, None] - olho[None], axis=2), 1)
 maos_ = lambda: (W0[:, 8] + W0[:, 12] > .3) | (eb > .4) & (br > .62); rosto_ = lambda f=.05: (cab > .3) & (X[:, 2] > hd[2] - f)
 pano_ = lambda k, f=3., a=14, dob=.7: tecido(k, f, a, dob)
 liso = lambda k, a=.25: (lambda p, n, q: np.array(k)[None] * lim(1 + ruido(p * [3, .6, 3], 15, 8) * a + .10 * (np.sin(p[:, 0] * 300) * np.sin(p[:, 1] * 300) > 0))[:, None])
-def gola(r0, r1, h, cor, n=16, ez=.8): V, F = sub(*torno([(r0, -h), (r0 * .96, -h * .4), ((r0 + r1) / 2, h * .1), (r1, h)], n, ez=ez), 1); c.peca(V + [0, pesc, c.R[ib('neck')][2]], F, 'chest', cor, 90)
+def gola(r0, r1, h, cor, n=16, ez=.8): V, F = sub(*torno([(r0, -h), ((r0 + r1) / 2, h * .1 - .012), (r1, h - .008), (r1 * 1.02, h + .006), ((r0 + r1) / 2, h * .1 + .018), (r0 * .92, -h * .2)], n, ez=ez), 1); V[:, 1] += np.sin(np.arctan2(V[:, 0], V[:, 2]) * 9) * .012 * np.clip((np.hypot(V[:, 0], V[:, 2]) - r0) / (r1 - r0 + 1e-6), 0, 1); c.peca(V + [0, pesc, c.R[ib('neck')][2]], F, 'chest', cor, 170)
 def cinto(cor, k=.03, m=1.06): cq = c.P[(np.abs(y - cint + .015) < .02) & (eb < .05)]; ex, ez, cm = np.ptp(cq[:, 0]) / 2 + .026, np.ptp(cq[:, 2]) / 2 + .03, (cq.max(0) + cq.min(0)) / 2; V, F = sub(*torno([(1, -k), (m, -k * .7), (m, k * .7), (1, k)], 12, ex=ex, ez=ez), 1); c.peca(V + [cm[0], cint - .01, cm[2]], F, 'hips', cor, 60); return ex, ez, cm
-def cabelo(cor, d=.03, f=.03, ate=.06, tri=200, compr=0.): c.casca((W0[:, 3] + cab > .35) & ((X[:, 2] < hd[2] + f) | (y > olho[0, 1] + ate)) & (y > hd[1] - .06), d, cor, tri, 3); (compr > 0) and saiaC(compr, cor)
-def saiaC(l, cor): # cabelo comprido: meia saia presa na cabeça
-    V, F = sub(*torno([(.012, .142), (.070, .118), (.102, .060), (.110, -.02), (.112, -.02 - l * .5), (.085, -l)], 14, a0=np.pi * .36, a1=np.pi * 1.64, ez=.95), 1); a = np.arctan2(V[:, 0], V[:, 2]); V += (np.sin(a * 11) * .008)[:, None] * [1, 0, 1]; c.peca(V + [0, hd[1] + .06, hd[2] - .002], F, 'head', cor, 150)
+def cabelo(cor, d=.03, f=.03, ate=.06, tri=200, compr=0., n=None, **o): sinc_(c)['mechas'](cor, n or (22 if compr < .12 else 26), max(.075, compr * 1.05), .017 if compr < .3 else .021, f - .012, ate - .008, **o) # casco pintado + mechas que balançam (enfeites.py)
 fio = lambda k: (lambda p, n, q: np.array(k) * lim(.8 + .30 * np.sin(np.arctan2(p[:, 0], p[:, 2]) * 60 + np.sin(p[:, 1] * 40)) + .2 * ruido(p, 40, 3))[:, None])
 ade = lambda t, k, f: (lambda p, n, q: tri3(t, p, n, f) * np.array(k))
 fala_ = lambda q, s=.45, cor=(.62, .56, .52): q * s + q.mean(1, keepdims=True) * cor
@@ -102,4 +100,4 @@ if QUER('mare3'):
     corpo([('caucasian-female-young', 1.), ('universal-female-young-averagemuscle-minweight', 1.)], 'GARRA', 'GARRA'); ag = lambda k: (lambda p, n, q: (tri3(mareal, p + ruido(p, 9, 3)[:, None] * .05, n, 2.1) * .55 + np.array([.05, .20, .22])) * np.array(k) * lim(1.05 + ruido(p, 12, 8) * .6)[:, None]); br3 = pele('young_caucasian_female')
     c.pele(corpo_mask & (rosto_(.07) | (cab > .3) | maos_() | (y > pesc - .12) & (eb < .2)), br3, lambda p, n, q: mix(mix(ag((1., 1., 1.))(p, n, q), q.mean(1, keepdims=True) * [.50, 1.05, 1.08], np.full(len(p), .62)), np.array([.92, 1., .96]) * np.ones_like(p), lim(1.7 - do(p) / .011) * (p[:, 2] > olho[0, 2] - .01)), 760)
     c.casca(corpo_mask & (cab < .2) & (y > cint - .10) & (br < .55) & (y < pesc - .03), .020 + .06 * lim(br) * (eb > .4), ag((1.05, 1.15, 1.15)), 300, 3); saia(c, cint + .05, -.05, .14, .58, ag((.9, 1.1, 1.15)), 420, dob=.07, n=28, ez=.95); cabelo(ag((.62, .72, .80)), .030, .02, .05, 200, .62); SAI['mare3.g'] = np.array(punho(c.P, 'R')); c.fecha('mare3', 1.25, 1.1, pag=3)
-g_ = dict(np.load(f'{OUT}/gente.npz')); g_.update(SAI); np.savez(f'{OUT}/gente.npz', **g_); a = dict(np.load(f'{OUT}/tex.npz')); a.update(TEX); np.savez(f'{OUT}/tex.npz', **a)
+guarda_()

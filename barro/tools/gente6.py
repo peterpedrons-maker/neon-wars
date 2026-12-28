@@ -3,7 +3,7 @@
 uso: gente6.py <makehuman/data> <pasta skins> <texturas> <int> [nomes...]   (depois de gente3.py e extra6.py; junta em gente.npz e tex.npz)"""
 import sys; src3 = open((__file__.rsplit('/', 1)[0] if '/' in __file__ else '.') + '/gente3.py').read(); __file__ = __file__.replace('gente6.py', 'gente3.py')
 exec(src3[:src3.index('# ================================================================== Íris')]); salch = T_('salchao')
-def salpo(f, k=.55, sd=21): return lambda p, n, q: mix(f(p, n, q), tri3(salch, p, n, 2.6) * [1.10, 1.08, 1.04], lim(ruido(p, 13, sd) * 2.6 + k - .35 + .4 * lim(n[:, 1]))) # crosta de sal por cima
+def salpo(f, k=.55, sd=21): return lambda p, n, q: mix(f(p, n, q), tri3(salch, p, n, 2.6) * [1.10, 1.08, 1.04], lim((ruido(p, 13, sd) * 2.6 + k - .62 + .4 * lim(n[:, 1])) * 4.5) * .92) # crosta de sal por cima
 # ================================================================== mineiro: magro, avental de couro, pano nos olhos, barba de sal
 if QUER('mineiro'):
     corpo([('caucasian-male-old', 1.), ('universal-male-old-averagemuscle-minweight', 1.), ('head/head-fat-decr', .8)], 'FECHA', 'FECHA')
@@ -26,4 +26,4 @@ if QUER('zulmira'):
     corpo([('caucasian-female-old', 1.), ('universal-female-old-averagemuscle-averageweight', 1.)], 'GARRA', 'GARRA'); rem = lambda p, n, q: np.array([[.40, .30, .20], [.30, .34, .26], [.46, .34, .26], [.26, .26, .30]])[(np.floor(np.arctan2(p[:, 0], p[:, 2]) * 2.2) + np.floor(p[:, 1] * 4.5)).astype(int) % 4] * lim(1 + ruido(p, 26, 5) * .7)[:, None]; xal = lambda p, n, q: tri3(limo, p, n, 2.6) * [.9, 1.15, .8] * lim(1.05 + ruido(p * [3, .6, 3], 15, 8) * .7)[:, None]
     c.pele(corpo_mask & (rosto_(.05) | maos_()), pele('old_caucasian_female'), lambda p, n, q: q * [.94, .82, .72], 720); c.casca(corpo_mask & (cab < .2) & (y > cint - .12) & (br < .84) & (y < pesc + .02), .022 + .03 * lim(br) * (eb > .4), pano_((.52, .42, .30)), 300, 3); saia(c, cint + .03, .05, .19, .34, rem, 260, dob=.03); c.casca(corpo_mask & (ep > .3) & (pn > .6), .024, couro_(.6), 180, 1); cabelo(fio((.62, .60, .56)), .024, .03, .05, 170, .16)
     V, F = sub(*torno([(.31, -.44), (.28, -.24), (.21, -.05), (.12, .05)], 18, a0=.45, a1=2 * np.pi - .45, ez=.86), 1); a = np.arctan2(V[:, 0], V[:, 2]); V += (np.sin(a * 6) * .012 * lim(-V[:, 1] * 4))[:, None] * np.stack([np.sin(a), a * 0, np.cos(a)], 1); c.peca(V + [0, pesc, c.R[ib('neck')][2]], F, 'chest', xal, 240); cinto(couro_(.7)); SAI['zulmira.g'] = np.array(punho(c.P, 'R')); c.fecha('zulmira', 1.2, 1., pag=2)
-g_ = dict(np.load(f'{OUT}/gente.npz')); g_.update(SAI); np.savez(f'{OUT}/gente.npz', **g_); a = dict(np.load(f'{OUT}/tex.npz')); a.update(TEX); np.savez(f'{OUT}/tex.npz', **a)
+guarda_()

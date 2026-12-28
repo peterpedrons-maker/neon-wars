@@ -3,7 +3,7 @@
 uso: gente8.py <makehuman/data> <pasta skins> <texturas> <int> [nomes...]   depois rodar feras.py, que junta estes corpos em dados/feras.*"""
 import sys; src3 = open((__file__.rsplit('/', 1)[0] if '/' in __file__ else '.') + '/gente3.py').read(); __file__ = __file__.replace('gente8.py', 'gente3.py')
 exec(src3[:src3.index('# ================================================================== Íris')]); salch = T_('salchao'); salp = T_('salparede')
-def salpo(f, k=.55, sd=21): return lambda p, n, q: mix(f(p, n, q), tri3(salch, p, n, 2.6) * [1.10, 1.08, 1.04], lim(ruido(p, 13, sd) * 2.6 + k - .35 + .4 * lim(n[:, 1])))
+def salpo(f, k=.55, sd=21): return lambda p, n, q: mix(f(p, n, q), tri3(salch, p, n, 2.6) * [1.10, 1.08, 1.04], lim((ruido(p, 13, sd) * 2.6 + k - .62 + .4 * lim(n[:, 1])) * 4.5) * .92)
 def manto(L, n, a0, cor, res, osso='chest', ez=.9, dobra=9, fun=.014, at=(0, 0, 0), pesos=None): # pano em volta do corpo, aberto na frente (a0), com dobras
     V, F = sub(*torno(L, n, a0=a0, a1=2 * np.pi - a0, ez=ez), 1); a = np.arctan2(V[:, 0], V[:, 2]); h = lim((L[-1][1] - V[:, 1]) * 2.2); V = V + (np.sin(a * dobra + V[:, 1] * 2) * fun * h)[:, None] * np.stack([np.sin(a), a * 0, np.cos(a)], 1); W = np.zeros((len(V), len(B)))
     if pesos: W = pesos(V)
@@ -41,6 +41,10 @@ if QUER('santa'):
     h = hd
     def ps(V): W = np.zeros((len(V), len(B))); k = lim((-.10 - V[:, 1]) / .20); b_ = lim((-.62 - V[:, 1]) / .5) * .55; W[:, ib('head')] = 1 - k; W[:, ib('chest')] = k * (1 - b_); W[:, 0] = k * b_; return W
     manto([(.46, -1.50), (.42, -1.15), (.37, -.80), (.31, -.50), (.235, -.27), (.158, -.13), (.142, .0), (.130, .11), (.085, .185), (0, .205)], 26, .66, talha(1.0), 640, ez=.98, dobra=9, fun=.026, at=(0, h[1], h[2] - .014), pesos=ps); SAI['santa.g'] = np.array(punho(c.P, 'R')); SAI['santa.h'] = np.array(punho(c.P, 'L')); c.fecha('santa', 1.2, .8, pag=3)
+if QUER('santacara'): # o rosto que ela rouba: relevo que brota do sal liso quando se olha demais
+    corpo([('caucasian-female-young', 1.), ('universal-female-young-averagemuscle-averageweight', 1.)], 'FECHA', 'FECHA'); fz = X[:, 2] - hd[2]; m_ = corpo_mask & (cab > .5) & (fz > .048) & (y > olho[0, 1] - .098) & (y < olho[0, 1] + .062)
+    def rk(p, n, q): d = do(p); a = q.mean(1, keepdims=True) * [.98, 1.0, 1.04] * 1.15; a = mix(a, a * .10, lim(2.1 - d / .0125)); return mix(a, a * .25, lim(1.6 - np.hypot(p[:, 0] / .020, (p[:, 1] - olho[0, 1] + .070) / .006)))
+    c.pele(m_, pele('young_caucasian_female'), rk, 520); V_, F_, W_, *r_ = c.L[-1]; V_ = V_.copy(); bo = lim((V_[:, 2] - hd[2] - .048) * 22); V_[:, 2] = hd[2] + (V_[:, 2] - hd[2]) * .92 + .044 * bo + .006; V_[:, :2] = [0, hd[1] + .085] + (V_[:, :2] - [0, hd[1] + .062]) * [1.16, 1.22]; c.L[-1] = (V_, F_, W_, *r_); SAI['santacara.g'] = np.array(punho(c.P, 'R')); c.fecha('santacara', 1.3, .4, pag=1, pag_=1)
 def engorda(bar=.25, br_=1.42, pe_=1.46, pt=1.22): # barriga, braços e pernas de quem carrega saco há cem anos
     global P, c, br, pn, eb, ep, y, X, cint, cab, hd, pesc, olho, coxa
     V = c.P.copy(); w = lambda *b: W0[:, [ib(k) for k in b]].sum(1); q = lambda n: c.R[ib(n)]
@@ -112,7 +116,7 @@ def avental(cor, larg=.17, comp=.62, z0=.03, alto=.30, res=300): # avental da fr
 def comav(f, av, larg, y1, y0): return lambda p, n, q: (lambda k: mix(mix(f(p, n, q), av(p, n, q), k), av(p, n, q) * .45, lim(1.4 - np.abs(np.abs(p[:, 0]) - np.where(p[:, 1] > cint, larg * .72, larg * (1 + .55 * lim(cint - p[:, 1])))) / .006) * (p[:, 2] > .02) * lim((p[:, 1] - y0) * 60)))(((np.abs(p[:, 0]) < np.where(p[:, 1] > cint, larg * .72, larg * (1 + .55 * lim(cint - p[:, 1])))) & (p[:, 2] > .02) & (p[:, 1] < y1) & (p[:, 1] > y0 + .02 * np.sin(p[:, 0] * 40))) * 1.) # avental pintado no próprio pano: não atravessa a saia
 sangue_ = lambda f, k=1.0, sd=5, cor=(.24, .05, .035): lambda p, n, q: mix(f(p, n, q), np.array(cor) * np.ones_like(p), lim(ruido(p, 9, sd) * 5 - 1.6 + k * .6) * .9)
 def olhos_(a, p, branco=(.86, .84, .74), pupila=(.05, .05, .06), rb=.0118, rp=.0046, fundo=.020, esc=(.45, .36, .36)): d = do(p); a = mix(a, a * np.array(esc), lim(1.9 - d / fundo)); a = mix(a, np.array(branco) * np.ones_like(a), lim(1.8 - d / rb)); return mix(a, np.array(pupila) * np.ones_like(a), lim(1.8 - d / rp))
-def fim_(n, e=1.25, k=.95, pag=2): SAI[n + '.g'] = np.array(punho(c.P, 'R')); SAI[n + '.h'] = np.array(punho(c.P, 'L')); c.fecha(n, e, k, pag=pag); q = SAI[n + '.p']; SAI[n + '.p'] = np.where(q >= pag, 0, q) # triângulo sem área fica sem lugar na textura
+def fim_(n, e=1.25, k=.95, pag=2, **o): SAI[n + '.g'] = np.array(punho(c.P, 'R')); SAI[n + '.h'] = np.array(punho(c.P, 'L')); c.fecha(n, e, k, pag=pag, **o)
 # ================================================================== ACENDEDOR: homem comprido de casaco queimado, cartola torta, cachecol vermelho, rosto preto de fuligem
 if QUER('acendedor'):
     corpo([('caucasian-male-old', 1.), ('universal-male-old-averagemuscle-minweight', 1.), ('head/head-fat-decr', 1.)], 'FECHA', 'FECHA'); cas = lambda p, n, q: mix(np.array([.135, .125, .130]) * lim(.95 + ruido(p * [3, .5, 3], 14, 8) * 1.0)[:, None], np.array([.42, .17, .05]) * np.ones_like(p), lim(1.3 - np.abs(p[:, 1] - (cint - .46) - ruido(p, 16, 9) * .10) / .016) * .85)
@@ -203,7 +207,7 @@ if QUER('figura'):
     pe_ = tinta((.80, .68, .56), .14, 5); vz = tinta((.16, .30, .50), .06, 23); our = lambda p, n, q: np.array([.74, .55, .22]) * lim(.88 + ruido(p, 30, 8) * .8)[:, None]
     def vest(p, n, q): an = np.arctan2(p[:, 0], p[:, 2]); do_ = np.abs(np.sin(an * 7 + np.sin(p[:, 1] * 3) * .6)); a = vz(p, n, q) * (.70 + .40 * do_ ** .7)[:, None]; return mix(a, our(p, n, q) * (.7 + .4 * do_)[:, None], lim(1.5 - np.abs(((p[:, 1] - .10) * 2.6) % 1 - .5) / .045) * (p[:, 1] < cint - .12))
     def rfi(p, n, q): a = pe_(p, n, q); a = mix(a, a * [.55, .42, .36], lim(1.7 - do(p) / .017) * .55); a = mix(a, np.array([.90, .88, .80]) * np.ones_like(a), lim(1.9 - do(p) / .0125)); b_ = p[:, 1] - (olho[0, 1] - .062); xx = np.abs(p[:, 0]); fr = lim((p[:, 2] - hd[2] - .02) * 40); a = mix(a, np.array([.58, .12, .10]) * np.ones_like(a), lim(1.6 - np.abs(b_) / .0075) * (xx < .024) * fr); return mix(a, np.array([.30, .17, .09]) * np.ones_like(a), lim(1.5 - np.abs(b_ - .088 - xx * .06) / .0042) * (xx > .014) * (xx < .050) * fr)
-    c.pele(corpo_mask & (rosto_(.08) | maos_() | (eb > .4) & (br > .20) | (y > pesc - .13) & (eb < .25) | (cab > .3)), pele('young_caucasian_female'), rfi, 780)
+    c.pele(corpo_mask & (rosto_(.08) | maos_() | (eb > .4) & (br > .20) | (y > pesc - .13) & (eb < .25) | (cab > .3)), pele('young_caucasian_female'), rfi, 780); V, F = sub(*torno([(.150, -.10), (.128, -.02), (.118, .06), (.128, .14), (.142, .20)], 20, ez=.74), 1); c.peca(V + [0, cint, 0], F, 'spine', vest, 200) # cintura entalhada, fecha o vão entre o corpete e a saia
     c.casca(corpo_mask & (cab < .2) & (y > cint - .12) & (br < .30) & (eb < .8) & (y < pesc - .07), .022 + .045 * lim(br) * (eb > .4), vest, 320, 4); saia(c, cint + .04, .10, .150, .275, vest, 460, dob=.040, n=26); cinto(our, .022, 1.12)
     V, F = sub(*torno([(.27, .13), (.235, .06), (.15, .02), (.05, .0), (0, 0)], 20, ez=.95), 1); c.peca(V, F, 'hips', our, 120) # fundo da saia, fechado
     cbf = tinta((.42, .22, .10), .22, 41); cabelo(cbf, .040, .015, .058, 230)
@@ -395,4 +399,4 @@ if QUER('roupeiro'):
     c.casca((W0[:, 3] + cab > .5) & (X[:, 2] < hd[2] + .015) & (y > olho[0, 1] - .055) & (y < olho[0, 1] + .035) & (np.abs(X[:, 0]) > .02), .016, bi, 120, 3)
     m_ = c.R[ib('foreL')] * .45 + c.R[ib('handL')] * .55; V, F = sub(*torno([(.052, -.075), (.060, -.05), (.060, .05), (.052, .075)], 12, ez=1.), 1); e_ = (c.R[ib('handL')] - c.R[ib('foreL')]); e_ = e_ / np.linalg.norm(e_); ax = np.cross([0, 1, 0], e_); R_ = rot(ax / np.linalg.norm(ax), np.arccos(e_[1])); c.peca(V @ R_.T + m_, F, 'foreL', listra(14.), 120)
     fim_('roupeiro', 1.2, .98, 3)
-g_ = dict(np.load(f'{OUT}/gente.npz')); g_.update(SAI); np.savez(f'{OUT}/gente.npz', **g_); a = dict(np.load(f'{OUT}/tex.npz')); a.update(TEX); np.savez(f'{OUT}/tex.npz', **a)
+guarda_()
