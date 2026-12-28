@@ -22,6 +22,7 @@ G = {}      # grupo -> listas (P n,3,3  U n,3,2  L n  N n,3,3  col n)
 def poe(P, U, L, N=None, col=True, g='mundo', luz=1.):
     P = np.asarray(P, float); n = len(P)
     if n == 0: return
+    if np.isnan(P).any(): print('SEM CHÃO: peça não posta', L if isinstance(L, str) else ''); return # não havia chão nem teto onde ela ia: não existe (nunca vai parar em y = 0)
     if N is None: q = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); q /= np.maximum(np.linalg.norm(q, axis=1, keepdims=True), 1e-9); N = np.repeat(q[:, None], 3, 1)
     G.setdefault(g, []).append((P, np.asarray(U, float), np.full(n, cam[L]) if isinstance(L, str) else np.asarray(L), N, np.full(n, col), np.full(n, luz)))
 def quads(Q, U, L, **k): Q, U = np.asarray(Q, float), np.asarray(U, float); poe(np.concatenate([Q[:, [0, 1, 2]], Q[:, [0, 2, 3]]]), np.concatenate([U[:, [0, 1, 2]], U[:, [0, 2, 3]]]), L if isinstance(L, str) else np.concatenate([L, L]), **k)
@@ -35,6 +36,7 @@ def objeto(n, t, M=np.eye(3), e=1., **k):
     if n in FEITO: return FEITO[n](np.array(t, float), M, e)
     pg = OBJ[n + '.p']; F = OBJ[n + '.f']; many = pg.max() > 0; malha(OBJ[n + '.v'], F, OBJ[n + '.u'], np.array([cam[f'{n}{p}'] for p in pg[F[:, 0]]]) if many else n, M, t, e, **k)
 def torno(perf, n, x, y, z, L, a0=0., a1=2 * np.pi, uv=(2., 2.), dentro=False, **k):
+    if np.isnan(np.array(perf, float)).any() or np.isnan(x + y + z): return print('SEM CHÃO: torno não posto', L)
     p = np.array(perf, float); an = np.linspace(a0, a1, n + 1); rm = max(p[:, 0].max(), .01); s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]); Q, U = [], []; sg = -1 if p[-1, 1] < p[0, 1] else 1 # a textura anda pelo contorno (nas partes deitadas também), senão vira risco
     vol = max(1, round(rm * abs(a1 - a0) / uv[0])); P = lambda i, j: [x + p[j, 0] * np.sin(an[i]), y + p[j, 1], z + p[j, 0] * np.cos(an[i])]; T = lambda i, j: [i / n * vol, -(y + p[0, 1] + s[j] * sg) / uv[1]]
     for i in range(n):
@@ -79,7 +81,7 @@ def carta(p, larg, alt, ang, L, u=1., v=1., col=False, g='duplo', nx=1, ny=1, in
         for j in range(ny): f = lambda a, b: (M @ [(a / nx - .5) * larg, -b / ny * alt, 0]) + p; o = [(i, j + 1), (i + 1, j + 1), (i + 1, j), (i, j)]; Q.append([f(*a) for a in o]); U.append([[a / nx * u, b / ny * v] for a, b in o])
     quads(Q, U, L, col=col, g=g, **k)
 LUZ = []; CHAMA = []; ENT = []; AGUA = []; FEIXE = []
-def luz(x, y, z, cor, r, i=1., f=0): LUZ.append((np.array([x, y, z], float), np.array(cor, float) * i, r, f))
+def luz(x, y, z, cor, r, i=1., f=0): np.isnan(x + y + z) or LUZ.append((np.array([x, y, z], float), np.array(cor, float) * i, r, f))
 FOGO = (1., .50, .17); MAR = (.16, .72, .62); LUA = (.36, .50, .68); FRIO = (.35, .85, .95)
 # ================================================================== PRAIA + CAVERNA (campo de distância -> marching cubes grosso)
 def mirante(x, z): return 2.9 * suave(-4.6, -10.6, x) * suave(9.6, 7.6, z) * suave(-19.6, -17.2, x) # sobe pela beira do penhasco e dá vista para o casco e para o portão
@@ -122,8 +124,14 @@ pedra(V, N, F[~some])
 V2, N2, F2 = cubos(False); m2 = V2[F2].mean(1); from scipy.spatial import cKDTree; d = cKDTree(m).query(m2)[0]; k = (d > .02) & (m2[:, 0] > -5) & (m2[:, 0] < -1.) & (np.abs(m2[:, 2] + 26.6) < 3.2) & (m2[:, 1] < 5); pedra(V2, N2, F2[k], g='segredo', col=True); print('caverna', len(F) - some.sum(), 'tri; parede falsa', k.sum(), np.round(m2[k].mean(0), 1)); SEGREDO = m2[k].mean(0)
 # ================================================================== ALVENARIA em células de 1 m
 CEL = {}; FURO = set(); POCO = {(i, j) for i in (28, 29) for j in (-99, -98, -97)}; AQUI = __file__.rsplit('/', 1)[0] if '/' in __file__ else '.'
+def _fixa(h, x0, z0, x1, z1): # a altura é calculada NA HORA e guardada: um nome reaproveitado em outro arquivo já apagou as paredes da capela
+    V = {(x, z): h(x, z) for x in range(int(x0), int(x1) + 1) for z in range(int(z0), int(z1) + 1)}
+    def k(x, z):
+        v = V.get((x, z)); return h(x, z) if v is None else v
+    k.V, k.h = V, h; return k
 def sala(x0, z0, x1, z1, piso, teto, mp='piso', mw='arenito', mt='teto', base=None, aberto=False):
     f = piso if callable(piso) else (lambda x, z, p=piso: p); c = teto if callable(teto) else (lambda x, z, p=teto: p)
+    f, c = _fixa(f, x0, z0, x1, z1), _fixa(c, x0, z0, x1, z1)
     for i in range(int(x0), int(x1)):
         for j in range(int(z0), int(z1)): CEL[i, j] = (f, c, mp, mw, mt, base, aberto)
 def abob(eixo, c0, meia, h, f): # abóbada: baixa nas beiradas
@@ -166,14 +174,20 @@ def alvenaria():
                         quads([q[::-1]], [uv[::-1]], L)
                     if v is None and i < 0 and f(i, j) > 0 and (j == 1 and dj == 1 or j == -106 and dj == -1): continue # boca para a praia e varanda
                     quads([q], [uv], L)
-                if v is None and not vao and min(ta - ya, tb - yb) > 1.6 and not (i < 0 and f(i, j) > 0 and (j == 1 and dj == 1 or j == -106 and dj == -1)) and not (dj == 1 and j == -47): PAREDE[i, j, di, dj] = (np.array([a[0], a[1]], float), np.array([b[0], b[1]], float), max(ya, yb), min(ta, tb))
+                if v is None and not vao and min(ta - ya, tb - yb) > 1.6 and not (i < 0 and f(i, j) > 0 and (j == 1 and dj == 1 or j == -106 and dj == -1)) and not (dj == 1 and j == -47): PAREDE[i, j, di, dj] = (np.array([a[0], a[1]], float), np.array([b[0], b[1]], float), max(ya, yb), min(ta, tb), CEL[i, j][3] if isinstance(CEL[i, j][3], str) else '')
 PAREDE = {}
 def marcas(): # rachas, limo escorrido, água suja e raízes, coladas 1 cm à frente da parede
     r = np.random.default_rng(12)
-    for (i, j, di, dj), (a, b, y0, y1) in PAREDE.items():
+    for (i, j, di, dj), (a, b, y0, y1, mat) in PAREDE.items():
         if r.random() > .30: continue
         d = b - a; viz = [(i + int(e * d[0]), j + int(e * d[1]), di, dj) in PAREDE for e in (-1, 1)]; k = str(r.choice(['limo_d', 'escorre', 'racha', 'raiz_d'], p=[.36, .30, .20, .14])); fr = .98; w = r.uniform(.9, 1.7) if all(viz) else .96; w = min(w, 1.9); u = .5 + (r.uniform(-1, 1) * (1.45 - w / 2) if all(viz) else 0)
         h = min(w * r.uniform(1.0, 1.7), (y1 - y0) * .9); top = y1 - .02 if k in ('limo_d', 'raiz_d') or r.random() < .5 else r.uniform(y0 + h, y1); n = np.array([-di, 0, -dj]) * .014; p = lambda t, y: np.array([a[0] + d[0] * t, y, a[1] + d[1] * t]) + n; e = r.random() < .5; ua, ub = (.999, 0) if e else (0, .999)
+        if mat not in ('arenito', 'arenito_m', 'parede', 'parede_m', 'limo', 'lasca', 'reboco', 'pedra', 'tabua'): continue # limo e água suja em parede de sal, azulejo, papel ou vidro não fazem sentido
+        if mat in ('reboco', 'tabua'): k = 'escorre' if k != 'racha' or mat == 'tabua' else k
+        if k != 'racha': # escorre e pende de algum lugar: do teto ou de uma saliência, nunca do meio da parede
+            c_ = p(u, y1 - .25) + n * 5; t_ = topo_(*c_)
+            if not t_ - y1 < .35: continue
+            top = y1 - .02
         quads([[p(u - w / 2, top - h), p(u + w / 2, top - h), p(u + w / 2, top), p(u - w / 2, top)]], [[[ua, .999], [ub, .999], [ub, 0], [ua, 0]]], k, col=False)
 alvenaria(); CEL_1 = CEL
 FURO_1 = FURO
@@ -192,7 +206,7 @@ CEL = {}; ETAPA = 'z_laz'; CAMADA = 'laz'; FURO = set(); exec(open(AQUI + '/laza
 CEL = {}; ETAPA = 'z_alto'; CAMADA = 'laz2'; FURO = set(); exec(open(AQUI + '/lazareto.py').read()); alvenaria()
 CEL = {}; ETAPA = 's_seg'; CAMADA = 'seg'; FURO = set(); exec(open(AQUI + '/segredos.py').read()); alvenaria()
 for E_ in ('t_ter', 't_ter2'): CEL = {}; ETAPA = E_; CAMADA = E_[2:]; FURO = set(); exec(open(AQUI + '/termas.py').read()); alvenaria()
-CEL = CEL_1; FURO = FURO_1; marcas()
+CEL = CEL_1; FURO = FURO_1
 def escadinha(x0, x1, z0, z1, y0, y1, eixo, n): # degraus para a piscina do átrio, com rampa invisível
     for k in range(n):
         t0, t1 = k / n, (k + 1) / n; y = y0 + (y1 - y0) * t1
@@ -217,7 +231,9 @@ for x in (-8.6, .6):
     for z in CZ: coluna(x, z, 4., 8.6, .50); torno([(.34, 0), (.34, .12), (.19, .26), (.17, 1.75), (.30, 1.95), (.34, 2.45)], 8, x, 8.6, z, 'arenito', col=False) # em cima, coluna fina: a galeria precisa enxergar a nave
     for a, b in zip((-46.2,) + CZ, CZ + (-65.8,)): arco((x, a), (x, b), 10.1, .55, .36, .4)
 for z in CZ: arco((-8.6, z), (.6, z), 9.7, .9, .4, .45, n=10); arco((-15.9, z), (-8.6, z), 5.9, 1.05, .5, .6); arco((.6, z), (7.9, z), 5.9, 1.05, .5, .6)
+ARCOS = []
 def moldura(x, z, larg, y0, alt, eixo='x', L='arenito', p=.55, s=.45, arq=True): # portal de pedra com verga em arco
+    ARCOS.append((x, z, larg / 2, s, y0 + alt, eixo, p, .55 if arq else .12))
     M = np.eye(3) if eixo == 'x' else ry(np.pi / 2); t = (x, 0, z); w = larg / 2
     for e in (-1, 1): caixa((min(e * w, e * (w + s)), y0, -p / 2), (max(e * w, e * (w + s)), y0 + alt, p / 2), 'arenito_m' if L == 'arenito' else L, 1.2, M=M, t=t, faces='xXzZ')
     n = 8; Q, U = [], []
@@ -278,17 +294,93 @@ _tri = None
 def PISO(x, z, y=30.):
     global _tri
     if _tri is None: P = np.concatenate([a[0][a[4]] for g_ in ('mundo', 'invisivel') for a in G[g_]]); _tri = RayMeshIntersector(trimesh.Trimesh(P.reshape(-1, 3), np.arange(len(P) * 3).reshape(-1, 3), process=False))
-    l = _tri.intersects_location([[x, y, z]], [[0, -1, 0]], multiple_hits=False)[0]; return float(l[0][1]) if len(l) else 0.
+    if np.isnan(x + y + z): return float('nan')
+    for _ in range(6): # face virada para baixo = a abóbada vista por cima: o chão de verdade está embaixo dela
+        l, _r, i = _tri.intersects_location([[x, y, z]], [[0, -1, 0]], multiple_hits=False)
+        if not len(l): return float('nan')
+        t = _tri.mesh.triangles[i[0]]
+        if np.cross(t[1] - t[0], t[2] - t[0])[1] > 0: return float(l[0][1])
+        y = float(l[0][1]) - .01
+    return float('nan')
 def ch(x, z, y=None): return PISO(x, z, y if y is not None else (3.2 if z > -46 else 6.))
-prop = lambda n, x, z, a=0, e=1., dy=0., M=None, y=None, **k: objeto(n, (x, ch(x, z, y) + dy, z), ry(a) if M is None else M, e, **k)
+def topo_(x, y, z): PISO(0, 20); l = [] if np.isnan(x + y + z) else _tri.intersects_location([[x, y, z]], [[0, 1, 0]], multiple_hits=False)[0]; return float(l[0][1]) if len(l) else float('nan') # altura do teto acima do ponto
+_mw = {}
+for v_ in PAREDE.values(): _mw[v_[4]] = _mw.get(v_[4], 0) + 1
+print('paredes', _mw); marcas()
+_SOLTOS = dict(caixa=.34, caixa2=.42, barril=.3, barris=.6, balde=.2, jarro=.2, anfora=.2, banco=.3, canhao=.5)
+def plano_em(x, z, y, r): # desnível do chão embaixo da peça, e se cabe uma pessoa em cima
+    h = [ch(x + r * a, z + r * b, y) for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (.7, .7), (-.7, .7), (.7, -.7), (-.7, -.7))]
+    return 9. if np.isnan(h).any() or not topo_(x, h[0] + .1, z) - h[0] > 1.15 and not np.isnan(topo_(x, h[0] + .1, z)) else max(h) - min(h)
+def prop(n, x, z, a=0, e=1., dy=0., M=None, y=None, **k):
+    r = _SOLTOS.get(n, 0) * e
+    if r and M is None and plano_em(x, z, y, r) > .38: # em cima de barranco ou enfiada na parede: vai para o chão plano mais perto
+        L = sorted((R_ + .02 * i, x + R_ * np.sin(i * .5236), z + R_ * np.cos(i * .5236)) for R_ in (.4, .8, 1.2, 1.6, 2.) for i in range(12)); L = [q_ for q_ in L if plano_em(q_[1], q_[2], y, r) < .25 and abs(ch(q_[1], q_[2], y) - ch(x, z, y)) < 2.5]
+        print('AJEITADO' if L else 'TORTO', n, round(x, 1), round(z, 1), '->', [round(float(v), 1) for v in L[0][1:]] if L else '-')
+        if L: x, z = L[0][1:]
+    objeto(n, (x, ch(x, z, y) + dy, z), ry(a) if M is None else M, e, **k)
+FIOS = []; LAMPS = [] # coisas penduradas: o fio só é feito no fim, quando já existe o teto (e a viga) onde ele se prende
+def fio(x, y, z, L='corda', r=.03, w=.22, pula=.03): np.isnan(x + y + z) or FIOS.append((x, y, z, L, r, w, pula)) # do alto da coisa até o que houver em cima
+_obj0 = objeto
+def objeto(n, t, M=np.eye(3), e=1., pe=0, **k): # pe=1: já está em cima de alguma coisa
+    if n == 'lampiao' and not pe and not np.isnan(np.sum(t)): LAMPS.append((np.array(t, float), e))
+    return _obj0(n, t, M, e, **k)
+_tud = [None, None]
+def tudo_(): # tudo que se vê (não só o que tem colisão), refeito a cada etapa
+    k = (globals().get('ETAPA'), sum(len(a[0]) for a in G['mundo']) // 6000)
+    if _tud[0] != k: R = np.concatenate([a[0] for g_ in ('mundo', 'duplo', 'tampa', 'segredo') for a in G.get(g_, [])]); _tud[:] = [k, RayMeshIntersector(trimesh.Trimesh(R.reshape(-1, 3), np.arange(len(R) * 3).reshape(-1, 3), process=False))]
+    return _tud[1]
+def ate(p, d, mx=9.): # quanto falta para encostar na parede nessa direção
+    d = np.array(d, float); d /= np.linalg.norm(d); l = tudo_().intersects_location([p], [d], multiple_hits=False)[0]; k = float(np.linalg.norm(l[0] - p)) if len(l) else 1e9; return k if k < mx else None
+def trave(a, b, r, L='tabua2', n=6, mx=9., **k): # viga que se estica até entrar na pedra dos dois lados
+    a, b = np.array(a, float), np.array(b, float); d = (b - a) / np.linalg.norm(b - a); u, v = ate(a, -d, mx), ate(b, d, mx); (u is None or v is None) and print('TRAVE SOLTA', a.round(1), b.round(1), u, v); pau(a - d * ((u or 0) + .12), b + d * ((v or 0) + .12), r, L, n, **k)
+def escora(p, d, r=.07, L='ferrugem', mx=3., sobra=.25): # eixo de uma coisa presa na parede mais próxima, para um lado ou para o outro
+    p, d = np.array(p, float), np.array(d, float); d /= np.linalg.norm(d); u, v = ate(p, d, mx) or 1e9, ate(p, -d, mx) or 1e9
+    if min(u, v) > mx: print('EIXO SOLTO', p.round(1)); return
+    d, u = (d, u) if u < v else (-d, v); pau(p - d * sobra, p + d * (u + .1), r, L, 6, col=False)
+def cortina(x, y, z, w, h, a, L, nx=1, ny=1, f=.35, **k): # pano pendurado num varão preso na parede de trás
+    M = ry(a); carta((x, y, z), w, h, a, L, nx=nx, ny=ny, **k); P = lambda u, v: M @ np.array([u, 0, v]) + [x, y + .02, z]; pau(P(-w / 2 - .12, 0), P(w / 2 + .12, 0), .035, 'ferrugem', 5, col=False)
+    for s in (-1, 1): q_ = P(s * (w / 2 + .04), 0); t = ate(q_ - M @ np.array([0, 0, .03]), M @ np.array([0, 0, -1.]), 1.5); pau(q_, q_ - M @ np.array([0, 0, (t if t else f) + .06]), .025, 'ferrugem', 4, col=False); t or print('CORTINA SEM PAREDE', q_.round(1))
+def timpano(): # o vão na parede é um retângulo até o teto e o arco só cobre a parte de baixo: fecha a parede acima do arco, com a mesma pedra dela
+    _tud[0] = None; R = tudo_(); LY = np.concatenate([a[2] for g_ in ('mundo', 'duplo', 'tampa', 'segredo') for a in G.get(g_, [])]); novo = []
+    def raio_(p, d, mx): l, _, i = R.intersects_location([p], [d], multiple_hits=False); k = float(np.linalg.norm(l[0] - p)) if len(l) else 1e9; return (k, int(LY[i[0]])) if k < mx else (None, None)
+    def face_(p, d): # a camada da parede que está virada para quem olha (as duas faces ficam no mesmo plano)
+        l, _, i = R.intersects_location([p], [d], multiple_hits=True); k = [(np.linalg.norm(q_ - p), int(LY[f_])) for q_, f_ in zip(l, i) if R.mesh.face_normals[f_] @ d < -.5]; k = min(k, default=(9, 0)); return k[1] if k[0] < 2.4 else None
+    for x, z, w, sg, yv, eixo, p, ac in ARCOS:
+        E_, N_ = (np.array([1., 0, 0]), np.array([0, 0, 1.])) if eixo == 'x' else (np.array([0, 0, 1.]), np.array([1., 0, 0])); topo = yv + ac * (w + sg); c = np.array([x, topo + .12, z], float)
+        if raio_(c - N_ * .7 + E_ * .017 + [0, .013, 0], N_, 1.4)[0] is not None: continue
+        d0, d1 = [min([u for u in np.arange(.05, w + sg + 1.2, .05) if raio_(c + [0, .02, 0] + E_ * sd * u - N_ * .7, N_, 1.4)[0] is not None] or [9e9], default=9e9) for sd in (-1, 1)]; d0, d1 = [min(d, raio_(c + [0, .02, 0], E_ * sd, 9.)[0] or 9e9) for d, sd in ((d0, -1), (d1, 1))]; alto = raio_(c, (0, 1., 0), 12.)[0]
+        if alto is None or max(d0, d1) > w + sg + .75 or alto < .12: print('ARCO LIVRE', round(x, 1), round(topo, 1), round(z, 1), d0, d1, alto); continue
+        L_ = [face_(c + E_ * (sd * (dd + .45)) + N_ * sn * 1.2, -sn * N_) for sn in (1, -1) for sd, dd in ((-1, d0), (1, d1))]; L_ = [L_[0] if L_[0] is not None else L_[1], L_[2] if L_[2] is not None else L_[3]]; L_ = [q_ if q_ is not None else L_[1 - k] for k, q_ in enumerate(L_)]; L_ = [int(q_) if q_ is not None else cam['parede'] for q_ in L_]
+        us = np.linspace(-d0 - .01, d1 + .01, 11); rm = w + sg * .5; yb = [yv + ac * max(0, rm * rm - u * u) ** .5 for u in us]; yt = [c[1] + (raio_(c + E_ * float(np.clip(u, -d0 + .04, d1 - .04)), (0, 1., 0), 14.)[0] or alto) + .03 for u in us]
+        for k in range(10):
+            A_, B_ = c * [1, 0, 1] + E_ * us[k], c * [1, 0, 1] + E_ * us[k + 1]; o_ = x if eixo == 'x' else z
+            for sn, ly in ((1, L_[0]), (-1, L_[1])):
+                for g0 in range(m_ := max(1, int(np.ceil((yt[k] - yb[k]) / .9)))): # em fiadas, para a luz variar como no resto da parede
+                    ya, yc_ = [[yb[i_] + (yt[i_] - yb[i_]) * f_ / m_ for i_ in (k, k + 1)] for f_ in (g0, g0 + 1)]; q = [A_ + N_ * sn * p * .1 + [0, ya[0], 0], B_ + N_ * sn * p * .1 + [0, ya[1], 0], B_ + N_ * sn * p * .1 + [0, yc_[1], 0], A_ + N_ * sn * p * .1 + [0, yc_[0], 0]]; uv = [[(o_ + u) / 2, -v[1] / 2] for u, v in zip((us[k], us[k + 1], us[k + 1], us[k]), q)]
+                    nq = np.cross(q[1] - q[0], q[2] - q[0]); novo.append((q, uv, ly) if nq @ N_ * sn > 0 else (q[::-1], uv[::-1], ly))
+        print('ARCO FECHADO', round(x, 1), round(topo, 1), round(z, 1), 'largura', round(d0 + d1, 1), 'altura', round(alto, 1))
+    for q, uv, ly in novo: quads([q], [uv], np.array([ly]))
+def amarra(): # nada fica solto no ar: lampião sem apoio embaixo ganha fio até o teto
+    timpano(); _tud[0] = None; R = tudo_(); bate = lambda p, s: (lambda l: abs(float(l[0][1]) - p[1]) if len(l) else 1e9)(R.intersects_location([p], [[0, s, 0]], multiple_hits=False)[0])
+    for t, e in LAMPS: min(bate(t + [dx, -.03, dz], -1) for dx, dz in ((0, 0), (.12 * e, 0), (-.12 * e, 0), (0, .12 * e), (0, -.12 * e))) > .16 and fio(t[0], t[1] + .35 * e, t[2], pula=.03 * e)
+    for x, y, z, L, r, w, pula in FIOS:
+        d = min(bate(np.array([x + dx, y + pula, z + dz]), 1) for dx, dz in ((0, 0), (.03, .02), (-.03, .02), (0, -.03)))
+        if d > 16: print('SEM TETO', [round(float(v), 2) for v in (x, y, z)], L); continue
+        d += pula; y1 = y + d
+        if L == 'corrente': w = max(w, .36); [carta((x, y1 + .02, z), w, d + .02, a, 'corrente', 1, max(1, d / 1.05)) for a in (.4, .4 + np.pi / 2)]
+        else: pau((x, y - .02, z), (x, y1 + .02, z), r, L, 4, col=False)
+        d > .5 and torno([(.03, -.10), (.06, -.05), (.11, -.02), (.11, .04)][::-1], 6, x, y1, z, 'ferrugem', col=False)
 # --- praia
-def pau(a, b, r, L='tabua2', n=6, **kq): a, b = np.array(a, float), np.array(b, float); d = b - a; h = np.linalg.norm(d); d /= h; s = np.cross([0, 1, 0], d); s = s / max(np.linalg.norm(s), 1e-6) if np.linalg.norm(s) > 1e-3 else np.array([1., 0, 0]); M = np.stack([s, d, np.cross(s, d)], 1); m = max(1, int(h / 1.4)); an_ = np.linspace(0, 2 * np.pi, n + 1); Q = [[M @ [r * np.sin(an_[i + u]), h * (k + v) / m, r * np.cos(an_[i + u])] + a for u, v in ((0, 0), (1, 0), (1, 1), (0, 1))] for i in range(n) for k in range(m)]; quads(Q, [[[(i + u) * .2, (k + v) * h / m / 2] for u, v in ((0, 0), (1, 0), (1, 1), (0, 1))] for i in range(n) for k in range(m)], L, **kq)
+def pau(a, b, r, L='tabua2', n=6, **kq):
+    a, b = np.array(a, float), np.array(b, float); d = b - a; h = np.linalg.norm(d)
+    if not h > 0: return
+    d /= h; r = max(r, .024) if L == 'corda' else r; s = np.cross([0, 1, 0], d); s = s / max(np.linalg.norm(s), 1e-6) if np.linalg.norm(s) > 1e-3 else np.array([1., 0, 0]); M = np.stack([s, d, np.cross(s, d)], 1); m = max(1, int(h / 1.4)); an_ = np.linspace(0, 2 * np.pi, n + 1); Q = [[M @ [r * np.sin(an_[i + u]), h * (k + v) / m, r * np.cos(an_[i + u])] + a for u, v in ((0, 0), (1, 0), (1, 1), (0, 1))] for i in range(n) for k in range(m)]; quads(Q, [[[(i + u) * .2, (k + v) * h / m / 2] for u, v in ((0, 0), (1, 0), (1, 1), (0, 1))] for i in range(n) for k in range(m)], L, **kq)
 def navio(t, M): # cavername: quilha, costelas e o que sobrou do tabuado
     r = np.random.default_rng(21); Lg, Wd, Dp = 10.5, 3.3, 4.6; meia = lambda u: Wd * (1 - abs(u) ** (2.2 if u < 0 else 3.4)) ** .8; alt = lambda u: Dp * (1 + .28 * u * u + .10 * u); base = lambda u: .55 * abs(u) ** 5 * Dp
     P = lambda u, s, e, o=0.: np.array([e * (meia(u) * np.sin(s * np.pi / 2) ** .62 + o), base(u) + (alt(u) - base(u)) * (1 - np.cos(s * np.pi / 2)) ** .85, u * Lg]); us = np.linspace(-.94, .94, 15)
     def viga(a, b, w, L='tabua2'): a, b = np.array(a), np.array(b); pau(M @ a + t, M @ b + t, w, L, 4)
     for u0, u1 in zip(us[:-1], us[1:]): viga([0, base(u0) - .1, u0 * Lg], [0, base(u1) - .1, u1 * Lg], .24)
-    viga(P(.94, .05, 1), P(.99, 1.25, 1) * [0, 1.0, 1] + [0, .4, 1.0], .22); viga([0, base(-.94), -.94 * Lg], [0, alt(-1) + .8, -Lg * .99], .24)
+    viga(P(.94, .05, 1), P(.99, 1.25, 1) * [0, 1.0, 1] + [0, .4, 1.0], .22); viga([0, base(-.94) - .4, -.94 * Lg + .1], [0, alt(-1) + .8, -Lg * .99], .24)
     tb = r.random((2, 14, 9)); 
     for i, u in enumerate(us):
         for e in (-1, 1):
@@ -314,17 +406,17 @@ navio(np.array([-12.2, .15, 18.2]), ry(.72) @ rz(.24) @ rx(.05))
 def penhasco(x, z, r, h, sd): # pedra no mar
     n, m = 11, 8; V = []; q = np.linspace(0, 1, m)
     for i in range(n):
-        for t in q: a = i / n * 6.283; R1 = r * (1 - t ** 2.2 * .72) * (1 + .1 * np.sin(t * 17)); V.append([x + R1 * np.sin(a), -2 + t * h, z + R1 * np.cos(a)])
+        for t in q: a = i / n * 6.283; R1 = r * (1 - t ** 2.2 * .72) * (1 + .1 * np.sin(t * 17)); V.append([x + R1 * np.sin(a), -2 + t * h if t else -10, z + R1 * np.cos(a)])
     V = np.array(V); V = V + (ruido(V, 1.6 / r, sd) * r * .5)[:, None] * [1, .25, 1]; V[m - 1::m] = V[m - 1::m].mean(0) + [0, h * .06, 0]; F = []
     for i in range(n):
         for j in range(m - 1): a, b = i * m + j, (i + 1) % n * m + j; F += [[a, b, b + 1], [a, b + 1, a + 1]]
     F = np.array(F); U = np.stack([V[:, 0] + V[:, 2], -V[:, 1]], 1) / 3; malha(V, F, U, 'rocha', col=False, g='longe')
-pau((-9.5, 3.5, 16.5), (1.8, .6, 24.5), .23); pau((-3.0, 1.5, 19.0), (-1.4, 3.6, 26), .12); objeto('lampiao', (-13.6, ch(-13.6, 17.6, 2.6) if False else 1.55, 17.0), ry(.4), 1.3); luz(-13.4, 2.4, 17.2, FOGO, 6.5, .9, 1); CHAMA.append(dict(t='brasa', p=[-13.6, 1.85, 17.0], s=.12)); pau((-11.9, 1.2, 18.4), (-14.6, 10.8, 17.2), .24); pau((-16.6, 8.9, 18.6), (-11.4, 8.2, 16.1), .10)
+pau((-9.5, 3.5, 16.5), (1.8, .6, 24.5), .23); pau((-3.0, 1.5, 19.0), (-1.4, 3.6, 26), .12); objeto('lampiao', (-13.6, ch(-13.6, 17.0, 2.6), 17.0), ry(.4), 1.3); luz(-13.4, 2.4, 17.2, FOGO, 6.5, .9, 1); CHAMA.append(dict(t='brasa', p=[-13.6, ch(-13.6, 17.0, 2.6) + .28, 17.0], s=.12)); pau((-11.7, ch(-11.7, 18.5, 2.6) - .3, 18.5), (-14.6, 10.8, 17.2), .24); pau((-16.6, 8.9, 18.6), (-11.4, 8.2, 16.1), .10)
 carta((-4.2, 2.55, 20.6), 5.2, 3.4, -.62, 'pano', nx=5, ny=4, incl=-.75); carta((-14.0, 8.5, 17.45), 3.9, 3.8, -.45, 'pano', nx=3, ny=3)
 for x, z, n_, a, e in ((7.5, 23, 'caixa', .4, 1.7), (8.6, 22.2, 'caixa', 1.2, 1.7), (3.2, 26.4, 'barril', .3, 1.), (-2.6, 14.4, 'barril', 1., 1.), (-4.8, 15.2, 'caixa2', .7, 1.2), (11, 19, 'balde', 0, 1.2), (-6.2, 25., 'caixa2', 2., 1.2)): prop(n_, x, z, a, e, -.10)
-objeto('barril', (1.2, .46, 23.4), ry(.8) @ rx(1.5), 1.); objeto('canhao', (4.3, ch(4.3, 15.4) - .1, 15.4), ry(2.4) @ rz(.25), 1.); prop('tronco', 14.5, 21.5, .7, 1.8); prop('raiz', 17, 14, .3, 1.)
+objeto('barril', (1.2, .46, 23.4), ry(.8) @ rx(1.5), 1.); objeto('canhao', (4.3, ch(4.3, 15.4) - .1, 15.4), ry(2.4) @ rz(.25), 1.); prop('tronco', 14.5, 21.5, .7, 1.8)
 for x, z, n_, a, e in ((18.5, 24, 'pedra5', .3, 1.3), (21, 29, 'pedra1', 1.2, 1.4), (13, 31, 'pedra1', 2.2, 1.1), (-22, 30, 'pedra1', .4, 1.7), (12, 8, 'pedra3', .5, 1.2), (-19.5, 8.2, 'pedra3', 1.7, 1.4), (1.5, 5., 'pedra3', 2.7, .9), (15.5, 9.5, 'pedra5', 2.6, .9), (-7.5, 5.6, 'pedra5', 1.6, .7), (5, 38, 'pedra5', 1., 2.2), (-9, 41, 'pedra1', 3., 2.)): prop(n_, x, z, a, e, -.12 * e, y=5.)
-for k_, (x, z, r_, h_) in enumerate(((27, 50, 3.4, 13), (31, 57, 2.2, 8), (-30, 62, 5., 19), (9, 78, 2.6, 9), (48, 84, 7, 24), (-52, 92, 8, 21), (20, 100, 5., 14))): penhasco(x, z, r_, h_, 40 + k_)
+for k_, (x, z, r_, h_) in enumerate(((27, 50, 3.4, 13), (31, 57, 2.2, 8), (-30, 62, 5., 19), (9, 78, 2.6, 9), (48, 84, 7, 24), (-52, 92, 8, 21), (20, 100, 5., 14), (47.5, 53, 5., 10))): penhasco(x, z, r_, h_, 40 + k_)
 def altar(x, z, a, nome, y=None): # concha gigante: descanso
     y = ch(x, z, y); torno([(.95, -.2), (.95, .14), (.78, .16), (.78, .30), (.50, .36), (.40, .80), (.62, .95), (.62, 1.06), (0, 1.06)], 8, x, y, z, 'coral'); objeto('concha', (x, y + 1.02, z), ry(a) @ rz(.25), 6.2, luz=1.9); luz(x + np.sin(a) * .5, y + 1.75, z + np.cos(a) * .5, FRIO, 5., 1.0); CHAMA.append(dict(t='brilho', p=[x, y + 1.35, z], s=1.7)); ENT.append(dict(t='concha', p=[x, y, z], n=nome))
 altar(1.2, 8.6, .4, 'Praia dos Ossos'); luz(6.6, 3.0, 5.2, FOGO, 0.01)
@@ -337,7 +429,7 @@ for k in range(26): # estalactites
     t = TR[rng.integers(2, len(TR) - 1)]; x, y, z = np.array(t[0]) + (np.array(t[1]) - np.array(t[0])) * rng.random() + [rng.uniform(-.6, .6) * t[2], 0, rng.uniform(-.6, .6) * t[2]]; l = _tri.intersects_location([[x, y + 1.2, z]], [[0, 1, 0]], multiple_hits=False)[0]
     if len(l) and l[0][1] - y > 2.6 and not (10.5 < x < 17 and -42 < z < -36): h = rng.uniform(.5, 1.5) * min(1.6, (l[0][1] - y) / 4); torno([(0, -h), (h * .09, -h * .5), (h * .2, .15)], 5, x, l[0][1], z, 'rocha2', col=False)
 # canto do velho
-yv = ch(-.2, -27.); objeto('fogueira', (.6, yv + .06, -26.2), e=.95); luz(.6, yv + .8, -26.2, FOGO, 8.5, 1.9, 1); CHAMA.append(dict(t='fogueira', p=[.6, yv + .34, -26.2], s=.55)); prop('banco', -.3, -28.3, .2); prop('barril', 2.7, -28.4, 0); prop('caixa', 3.3, -27.6, .4, 1.6); prop('balde', 1.9, -23.9, 0); carta((3.4, yv + 2.3, -28.9), 2.6, 1.9, -.6, 'rede', nx=2, ny=2, incl=.2); prop('jarro', -1.2, -28.2, 1.); ENT.append(dict(t='velho', p=[-.3, yv, -28.3], a=.35))
+yv = ch(-.2, -27.); objeto('fogueira', (.6, yv + .06, -26.2), e=.95); luz(.6, yv + .8, -26.2, FOGO, 8.5, 1.9, 1); CHAMA.append(dict(t='fogueira', p=[.6, yv + .34, -26.2], s=.55)); prop('banco', -.3, -28.3, .2); prop('barril', 2.5, -27.75, 0, y=2.2); prop('caixa', 3.3, -27.2, .4, 1.6, y=2.2); prop('balde', 1.9, -23.9, 0); [pau((x, ch(x, z, 2.2) - .1, z), (x + dx, yv + 1.75, z), .045, 'tabua2', 5) for x, z, dx in ((-2.7, -26.6, .05), (-1.9, -28.5, .05))]; pau((-2.68, yv + 1.7, -26.5), (-1.82, yv + 1.7, -28.6), .03, 'corda', 4); carta((-2.25, yv + 1.68, -27.55), 1.9, 1.15, np.arctan2(2.1, .86), 'rede', nx=2, ny=2); prop('jarro', -1.2, -28.2, 1.); ENT.append(dict(t='velho', p=[-.3, yv, -28.3], a=.35))
 # salão das medusas: fresta com lua
 CX3 = (17.6, -34.2); FEIXE.append(dict(p=[CX3[0], ch(*CX3) + .1, CX3[1]], h=9, r0=.7, r1=1.9, c=LUA)); luz(CX3[0], ch(*CX3) + 6.5, CX3[1], LUA, 13, 2.2)
 yf = ch(13.4, -37.2); torno([(.8, -.1), (.8, .5), (.62, .55), (.62, .7), (0, .7)], 8, 13.4, yf, -37.2, 'coral'); objeto('estatua', (13.4, yf + .66, -37.6), ry(.75), .95); luz(13.9, yf + 1.7, -36.5, (.7, .8, 1.), 4.5, .8); ENT.append(dict(t='item', id='centelha', p=[14.15, yf + .75, -36.45]))
@@ -357,8 +449,8 @@ caixa((9.15, 4., -59.9), (10.2, 4.34, -57.9), 'tabua2', 1.2); caixa((9.2, 4.34, 
 caixa((9.7, 4., -54.1), (12.5, 4.025, -53.2), 'damasco', 1.4, faces='Y', col=False)
 for x, z, n_, a, e in ((14.4, -53.6, 'barris', .4, .7), (9.6, -53.5, 'caixa', .2, 1.5), (13.2, -53.5, 'caixa2', .4, 1.), (14.5, -59.4, 'barril', .1, 1.), (13.5, -59.5, 'anfora', 0, 1.5), (12.6, -57.7, 'banco', 1.5, .9), (7.3, -59.3, 'barris', 1.2, .7), (7.4, -52.6, 'caixa', .3, 1.6), (7.2, -51.7, 'barril', 0, .95)): prop(n_, x, z, a, e)
 objeto('lampiao', (12.2, 4., -53.5), ry(.4), 1.1); luz(12.1, 4.7, -54., FOGO, 4.5, .9, 1); CHAMA.append(dict(t='brasa', p=[12.2, 4.24, -53.5], s=.11)); carta((9.1, 6.9, -57.6), 1.6, 1.8, np.pi / 2, 'rede', incl=.1)
-for x, y, z, w, h, a in ((-8.6, 10.2, -51.3, 1.9, 1.5, 1.57), (.6, 10.2, -55.9, 1.9, 1.3, 1.57), (-4, 10.9, -47.2, 4, 3.2, 0), (-13, 7.3, -58.2, 2.4, 1.7, 0), (4.6, 7.3, -53.6, 2.4, 1.6, 0), (6.2, 7.2, -46.3, 2.6, 1.8, 0)): carta((x, y, z), w, h, a, 'alga')
-for x, z in ((-6.4, -53.6), (-1.6, -58.2)): carta((x, 11., z), .55, 5., .3, 'corrente', 1, 5)
+for x, y, z, w, h, a in ((-8.6, 10.7, -51.3, 1.9, 1.9, 1.57), (.6, 10.7, -55.9, 1.9, 1.7, 1.57), (-4, 10.9, -47.2, 4, 3.2, 0), (-13, 7.3, -58.2, 2.4, 1.7, 0), (4.6, 7.3, -53.6, 2.4, 1.6, 0), (6.2, 7.2, -46.3, 2.6, 1.8, 0)): carta((x, y, z), w, h, a, 'alga')
+for x, z in ((-6.4, -53.6), (-1.6, -58.2)): fio(x, 6., z, 'corrente', w=.42)
 # --- casa da guarda
 for x, y, z, a in ((-30.9, 6., -56, np.pi / 2), (-20.5, 6., -61.9, 0)): tocha(x, y + (.7 if x < -28 else 0), z, a, r=8)
 for x, z, n_, a, e in ((-28.6, -56.4, 'mesa', .1, 1.9), (-27.8, -56.1, 'banco', .4, 1.), (-29.6, -57.1, 'banco', 1.4, 1.), (-20.4, -51.2, 'barril', 0, 1.), (-21.3, -51., 'barril', 1, 1.), (-28.6, -50.8, 'caixa', .2, 1.7), (-29.0, -61.3, 'caixa2', .1, 1.1), (-20.2, -60.4, 'balde', 0, 1.)): prop(n_, x, z, a, e)
@@ -368,7 +460,7 @@ objeto('escudo', (-30.85, 6.9, -58.6), ry(np.pi / 2), 1.1); objeto('chifre', (-2
 # --- passagem de volta
 # (em voltas.py)
 # --- antecâmara
-tocha(-7.9, 6., -70.5, np.pi / 2); tocha(-.1, 6., -68.0, -np.pi / 2); altar(-1.4, -72.6, -.8, 'Limiar da Comporta', 6.5); prop('busto', -7.2, -73.2, .6, 1.5)
+tocha(-7.9, 6., -68.0, np.pi / 2); [tocha(x_, y_, -70.98, 0, r=8) for x_, y_ in ((4.6, 4.1), (12.6, -.8))]; tocha(-.1, 6., -68.0, -np.pi / 2); altar(-1.4, -72.6, -.8, 'Limiar da Comporta', 6.5); prop('busto', -7.2, -73.2, .6, 1.5)
 # --- arena
 FEIXE.append(dict(p=[cx, py, cz], h=17, r0=2.6, r1=3.6, c=LUA)); luz(cx, py + 11, cz, LUA, 21, 3.2); luz(cx, py + 2, cz, LUA, 10, .7)
 for k in range(4):
@@ -397,7 +489,8 @@ ETAPA = 't_coisas'; exec(open(AQUI + '/termas.py').read())
 def agua(nome, x0, z0, x1, z1, y, passo=1., tipo='poca', dentro=None):
     xs, zs = np.arange(x0, x1 + 1e-6, passo), np.arange(z0, z1 + 1e-6, passo); X_, Z_ = np.meshgrid(xs, zs, indexing='ij'); o = np.stack([X_.ravel(), np.full(X_.size, y + .02), Z_.ravel()], 1); l, ir, _ = _tri.intersects_location(o, np.tile([0, -1., 0], (len(o), 1)), multiple_hits=False); D = np.full(len(o), 9. if tipo == 'mar' else -1.); D[ir] = y + .02 - l[:, 1]
     if dentro: v_ = dentro(o[:, 0], o[:, 2]); D = np.where(v_, D, -1.) if v_.dtype == bool else np.minimum(D, v_) # número = teto de fundura (a água vai rareando até ali)
-    D = D.reshape(X_.shape); AGUA.append(dict(n=nome, t=tipo, y=y, x0=x0, z0=z0, p=passo, nx=len(xs), nz=len(zs), d=[round(float(v), 2) for v in D.ravel()]))
+    D = np.nan_to_num(D.reshape(X_.shape), nan=-1.); AGUA.append(dict(n=nome, t=tipo, y=y, x0=x0, z0=z0, p=passo, nx=len(xs), nz=len(zs), d=[round(float(v), 2) for v in D.ravel()]))
+amarra(); CHAMA = [c for c in CHAMA if not np.isnan(c['p']).any()]; ENT = [e for e in ENT if not np.isnan(e['p']).any()]
 _tri = None; PISO(0, 20)
 if tipo_mar := True:
     xs, zs = np.arange(-44, 44.1, 2.), np.arange(6, 70.1, 2.); X_, Z_ = np.meshgrid(xs, zs, indexing='ij'); AGUA.append(dict(n='mar', t='mar', y=0., x0=-44, z0=6, p=2., nx=len(xs), nz=len(zs), d=[round(float(v), 2) for v in (-praia(X_, Z_)).ravel()]))
@@ -485,6 +578,12 @@ OBJ = dict(OBJ); OBJ['punhal.f'] = OBJ['punhal.f'][OBJ['punhal.v'][OBJ['punhal.f
 for n_ in ('sabre', 'punhal', 'maca', 'espada', 'bau', 'bau_t', 'concha', 'busto', 'chifre', 'chapeu', 'jarro', 'escudo', 'anfora', 'lampiao', 'vaso', 'castical'): solto(n_, OBJ[n_ + '.v'], OBJ[n_ + '.f'], OBJ[n_ + '.u'], np.full(len(OBJ[n_ + '.v']), cam[n_]))
 for n_ in ('afogado', 'guardiao', 'velho', 'mirra', 'tome', 'sineiro', 'mao_d', 'mao_e', 'maov', 'iris', 'cortesa', 'cortesao', 'ama', 'alabardeiro', 'valenca', 'duarte', 'quiteria', 'prego', 'cobrador', 'ossada', 'jardineira', 'mare3', 'mineiro', 'capataz', 'zulmira'): pg_ = GEN[n_ + '.p']; m_ = pg_.max() > 0; solto(n_, GEN[n_ + '.v'], GEN[n_ + '.f'], GEN[n_ + '.u'], np.array([cam[f'{n_}{p}'] if m_ or f'{n_}0' in cam else cam[n_] for p in pg_]), GEN[n_ + '.i'], GEN[n_ + '.w']); put(n_ + '.osso', GEN[n_ + '.r'], 'f4')
 PG = {k[:-2]: np.round(GEN[k], 4).tolist() for k in GEN if k.endswith('.g')}
+for a in AGUA: a['d'] = [-1. if v != v else v for v in a['d']] # sem chão embaixo = sem água
+def _semnumero(v, p=''): # NaN no arquivo faz a página não abrir
+    if isinstance(v, float): assert v == v, 'sem número em ' + p
+    elif isinstance(v, dict): [_semnumero(x, p + '.' + str(k)) for k, x in v.items()]
+    elif isinstance(v, (list, tuple)): [_semnumero(x, p) for x in v]
+[_semnumero(v, k) for k, v in (('agua', AGUA), ('ent', ENT), ('chama', CHAMA), ('feixe', FEIXE))]
 json.dump(dict(cam=CAM, a=man, bl=BL, chama=[{**c, 'p': [round(float(x), 2) for x in c['p']]} for c in CHAMA], ent=[{**e, 'p': [round(float(x), 2) for x in e['p']]} for e in ENT], agua=AGUA, feixe=[{**f, 'p': [round(float(x), 2) for x in f['p']]} for f in FEIXE], sonda=[[float(a[0]), float(b[0]), float(c[0]), 2., 2.2, 2., len(a), len(b), len(c)] for a, b, c, _ in SONDAS], punho=PG, segredo=[round(float(x), 2) for x in SEGREDO], tampa=TAMPAS, sinetas=SIN, arena=AR), open(OUT + '/mundo.json', 'w'), separators=(',', ':')); open(OUT + '/mundo.bin', 'wb').write(buf)
 W = 12; H_ = -(-len(CAM) // W); A = np.zeros((H_ * 128, W * 128, 4), np.uint8); A[..., 3] = 255
 for i, k in enumerate(CAM): t = TEX[k]; A[i // W * 128:i // W * 128 + 128, i % W * 128:i % W * 128 + 128, :t.shape[2]] = t

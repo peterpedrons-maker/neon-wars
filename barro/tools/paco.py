@@ -79,7 +79,7 @@ elif ETAPA == 'coisas3':
         quads(Q, U, L, col=False)
     def quadro(x, y, z, a, L, e=1.5, luz_=1.): f = lambda p: ry(a) @ np.array(p) + [x, y, z]; quads([[f([-e / 2, -e * .58, .05]), f([e / 2, -e * .58, .05]), f([e / 2, e * .58, .05]), f([-e / 2, e * .58, .05])]], [[[0, .999], [.999, .999], [.999, 0], [0, 0]]], L, col=False, luz=luz_); caixa((-e / 2, -e * .58, 0), (e / 2, e * .58, .05), 'ouro', 2., M=ry(a), t=(x, y, z), faces='xXyY', col=False)
     def lustre(x, y, z, y1, r=.8, n=8, i=1.6, R0=11):
-        torno([(r, -.03), (r + .05, 0), (r, .05), (r - .06, .02), (r, -.03)], 14, x, y, z, 'ferrugem', col=False); torno([(.05, -.2), (.09, 0), (.04, .3), (.02, y1 - y)], 6, x, y, z, 'ferrugem', col=False)
+        torno([(r, -.03), (r + .05, 0), (r, .05), (r - .06, .02), (r, -.03)], 14, x, y, z, 'ferrugem', col=False); torno([(.05, -.2), (.09, 0), (.04, .3), (0, .34)], 6, x, y, z, 'ferrugem', col=False); fio(x, y + .33, z, 'ferrugem', r=.038)
         for k in range(4): a = k * np.pi / 2; pau((x, y + .02, z), (x + np.sin(a) * r, y, z + np.cos(a) * r), .02, 'ferrugem', 3)
         for k in range(n): a = k * 2 * np.pi / n; torno([(.025, 0), (.022, .11), (0, .11)], 5, x + np.sin(a) * r, y + .03, z + np.cos(a) * r, 'linho', col=False, luz=2.); vela(x + np.sin(a) * r, y + .15, z + np.cos(a) * r, .075)
         luz(x, y - .2, z, FOGO, R0, i, 1)
@@ -118,6 +118,7 @@ elif ETAPA == 'coisas3':
     # cozinha
     mesa_(88., -101.4, 92.4, -100., PC); caixa((84.05, PC, -102.4), (85.6, PC + .95, -98.6), 'arenito_m', 1.2); caixa((84.05, PC + 2.1, -102.4), (85.5, PC + 4., -98.6), 'azulejo', 1.2); CHAMA.append(dict(t='fogueira', p=[84.9, PC + 1.0, -100.6], s=.42)); luz(85.9, PC + 1.7, -100.6, FOGO, 9.5, 2.1, 1); torno([(.30, 1.02), (.42, 1.15), (.44, 1.45), (.36, 1.6), (.40, 1.64)], 10, 84.9, PC, -99.4, 'ferrugem')
     for x, z, n_, a, e in ((88.6, -100.8, 'jarro', 0, .9), (90.2, -100.5, 'jarro', 1., 1.1), (91.6, -100.9, 'anfora', 0, .8), (96.8, -98.8, 'barril', 0, 1.), (96., -99.4, 'barril', 1, 1.), (97.2, -101.8, 'barris', .5, .5), (86.6, -102.4, 'caixa', .1, 1.5), (93.6, -98.6, 'balde', 0, 1.1)): prop(n_, x, z, a, e, y=PC + 2.4)
+    trave((87.4, PC + 3.08, -98.3), (94.6, PC + 3.08, -98.3), .026, 'corda', 4)
     for k in range(7): x = 88 + k * 1.; carta((x, PC + 3.1, -98.3), .30, .55, 0, ('alga', 'corda', 'pano')[k % 3])
     pau((87.4, PC + 3.1, -98.3), (94.8, PC + 3.1, -98.3), .03, 'ferrugem', 4); lustre(93.6, PC + 2.9, -100.6, PC + 4, .45, 5, 1., 8)
     # arquivo
@@ -133,7 +134,7 @@ elif ETAPA == 'coisas3':
     for z in (-120.6, -115.2): objeto('castical', (90.5, PC + .83, z), e=.6, col=False); [vela(90.5 + d, PC + 1.36, z, .07) for d in (-.2, 0, .2)]
     lustre(90.5, PC + 3.6, -121.5, PC + 7., 1.1, 10, 1.9, 12); lustre(90.5, PC + 3.6, -114.6, PC + 7., 1.1, 10, 1.9, 12)
     for z in (-123.4, -118., -112.6):
-        for x, a in ((84.05, np.pi / 2), (96.95, -np.pi / 2)): carta((x + (.05 if x < 90 else -.05), PC + (3.1 if x < 90 else 5.2), z), 1.9, 2.6 if x < 90 else 3.9, a, 'pano', nx=2, ny=3)
+        for x, a in ((84.05, np.pi / 2), (96.95, -np.pi / 2)): cortina(x + (.05 if x < 90 else -.05), PC + (3.1 if x < 90 else 5.2), z, 1.9, 2.6 if x < 90 else 3.9, a, 'pano', nx=2, ny=3)
     caixa((86.4, PC, -125.95), (94.6, PC + .45, -124.7), 'arenito_m', 1.2); quadro(90.5, PC + 2.6, -125.96, 0, 'ret_iris', 2.4, 1.6)
     # sala do trono
     tapete(105, -124.6, 107, -109.2, PC + .012)
@@ -143,11 +144,11 @@ elif ETAPA == 'coisas3':
     caixa((105.2, PC + .6, -125.4), (106.8, PC + 1.15, -124.3), 'ouro', 1.2); caixa((105.1, PC + .6, -125.7), (106.9, PC + 3.4, -125.4), 'ouro', 1.2); caixa((105.35, PC + 1.2, -125.41), (106.65, PC + 3.0, -125.38), 'tapete', 1.2, col=False); [caixa((x, PC + .6, -125.4), (x + .2, PC + 1.6, -124.35), 'ouro', 1.2) for x in (105., 106.8)]
     for s in (-1, 1): torno([(.16, 0), (.11, .3), (0, .85)], 5, 106 + s * .8, PC + 3.4, -125.55, 'ouro')
     lustre(106, PC + 4.4, -116.5, PC + 8.8, 1.3, 12, 2.1, 14); [tocha(x, PC + 2.4, z, a, r=8.5) for x, z, a in ((99.05, -120.2, np.pi / 2), (112.95, -120.2, -np.pi / 2), (99.05, -115.6, np.pi / 2), (112.95, -115.6, -np.pi / 2))]
-    for x in (100.3, 111.7): carta((x, PC + 7., -125.8), 1.5, 5., 0, 'pano', nx=1, ny=3)
+    for x in (100.3, 111.7): cortina(x, PC + 7., -125.8, 1.5, 5., 0, 'pano', nx=1, ny=3)
     moldura(106, -108.9, 4., PC, 2.9, p=.5, s=.4)
     # quarto do rei e tesouro
     caixa((121.2, PC, -115.8), (123.8, PC + .55, -112.6), 'tabua', 1.2); caixa((121.3, PC + .55, -115.7), (123.7, PC + .74, -112.7), 'veludo', 1.2); caixa((123.7, PC, -115.9), (123.95, PC + 1.9, -112.5), 'tabua', 1.2); [pau((x, PC, z), (x, PC + 2.7, z), .06, 'tabua', 5) for x in (121.3, 123.7) for z in (-115.7, -112.7)]
-    caixa((121.2, PC + 2.65, -115.8), (123.8, PC + 2.75, -112.6), 'veludo', 1.2); prop('mesa', 118.8, -112., 0, 1.7, y=PC + 2.4); luz(119.2, PC + 1.9, -112.2, FOGO, 7.5, 1.6, 1); objeto('castical', (118.8, ch(118.8, -112., PC + 2.4), -112.), e=.5); vela(118.8, PC + 1.25, -112.); quadro(118.04, PC + 2.2, -114.6, np.pi / 2, 'ret_rainha', 1.4, 1.2); tapete(119.4, -115.4, 121., -110.2, PC + .012)
+    caixa((121.2, PC + 2.65, -115.8), (123.8, PC + 2.75, -112.6), 'veludo', 1.2); prop('mesa', 118.8, -112., 0, 1.7, y=PC + 2.4); luz(119.2, PC + 1.9, -112.2, FOGO, 7.5, 1.6, 1); objeto('castical', (118.8, ch(118.8, -112., PC + 2.4), -112.), e=.5); vela(118.95, ch(118.95, -112.2, PC + 2.4), -112.2); quadro(118.04, PC + 2.2, -114.6, np.pi / 2, 'ret_rainha', 1.4, 1.2); tapete(119.4, -115.4, 121., -110.2, PC + .012)
     for x, z, a, e in ((119, -125, .6, 1.), (122.6, -125.2, -.4, 1.1), (118.8, -120.4, 1.4, .9)): prop('bau', x, z, a, e, y=PC + 2.4)
     luz(121, PC + 2.4, -122.4, (1., .78, .36), 8.5, 1.6); [torno([(.7 * e, 0), (.5 * e, .14 * e), (.2 * e, .30 * e), (0, .34 * e)], 9, x, PC, z, 'ouro') for x, z, e in ((120.6, -125.1, 1.2), (123.2, -121.4, 1.), (119.2, -123., .8))]; prop('vaso', 123.4, -119.6, 0, 1.4, y=PC + 2.4); prop('busto', 118.7, -119.5, 1., 1.4, y=PC + 2.4)
     # ================ torre
@@ -158,10 +159,10 @@ elif ETAPA == 'coisas3':
     def berco(x, z, a, y, e=1.):
         M = ry(a); t = (x, y, z)
         caixa((-.42 * e, .30, -.75 * e), (.42 * e, .40, .75 * e), 'tabua', 1.2, M=M, t=t); caixa((-.38 * e, .40, -.7 * e), (.38 * e, .50, .7 * e), 'linho', 1.2, M=M, t=t, col=False)
-        for s in (-1, 1): caixa((s * .42 * e - .03, .30, -.75 * e), (s * .42 * e + .03, .82, .75 * e), 'lambri', 1.2, M=M, t=t); caixa((-.42 * e, .1, s * .75 * e - .03), (.42 * e, 1.0, s * .75 * e + .03), 'lambri', 1.2, M=M, t=t)
+        for s in (-1, 1): caixa((s * .42 * e - .03, .30, -.75 * e), (s * .42 * e + .03, .82, .75 * e), 'lambri', 1.2, M=M, t=t); caixa((-.42 * e, 0, s * .75 * e - .03), (.42 * e, 1.0, s * .75 * e + .03), 'lambri', 1.2, M=M, t=t)
     for x, z, a in ((101.4, -121.6, .1), (103.8, -122.2, -.1), (106.2, -121.8, .05), (100.6, -117.6, 1.5), (100.8, -114.8, 1.7)): berco(x, z, a, F1)
     lustre(106, F1 + 3., -116, F1 + 4.4, .8, 8, 1.5, 11); tapete(104.6, -121, 107.4, -110, F1 + .012); cadeira(109.6, -112.4, 2.4, F1); cadeira(111.2, -116., -1.4, F1); [cand(x, z, F1, .7) for x, z in ((99.7, -109.4), (112.3, -112.6), (112.3, -123.3))]
-    for x in (101.3, 103.7, 108.3, 110.7): carta((x, F1 + 4.2, -108.15), 2.2, 3.8, np.pi, 'pano', nx=2, ny=2)
+    for x in (101.3, 103.7, 108.3, 110.7): cortina(x, F1 + 4.2, -108.15, 2.2, 3.8, np.pi, 'pano', nx=2, ny=2)
     luz(103, F1 + 2.2, -119, FOGO, 9, 1.2); luz(110, F1 + 2.4, -112.6, (1., .72, .4), 8, 1.1); luz(101, F2 + 3, -114, FOGO, 9, 1.4); luz(111, F2 + 3, -119, FOGO, 9, 1.4)
     # relógio de marés: engrenagens e mostrador
     f_ = lambda p: [p[0], p[1], p[2]]; quads([[[104, F2 + .9, -123.93], [108, F2 + .9, -123.93], [108, F2 + 4.9, -123.93], [104, F2 + 4.9, -123.93]]], [[[0, .999], [.999, .999], [.999, 0], [0, 0]]], 'relogio', col=False, luz=2.2); luz(106, F2 + 2.9, -122., (1., .8, .5), 10, 1.7)
@@ -175,7 +176,7 @@ elif ETAPA == 'coisas3':
         quads(Q, U, 'bronze', col=False)
         for k in range(n): an = (a[k] + a[k + 1]) / 2; caixa((-.09 * r, r - .02, -.09), (.09 * r, r + .14 * r, .09), 'bronze', 1.2, M=M @ rz(-an), t=(x, y, z), col=False)
         for k in range(3): caixa((-r * .8, -.06, -.05), (r * .8, .06, .05), 'ferrugem', 1.2, M=M @ rz(k * np.pi / 3), t=(x, y, z), col=False)
-        torno([(.12, -.3), (.16, 0), (.12, .3)], 8, 0, 0, 0, 'ouro') if False else None
+        escora((x, y, z), M @ np.array([0, 0, 1.]), .09)
     for x, y, z, r_, e in ((101.6, F2 + 2.2, -123.5, 1.9, 'z'), (110.6, F2 + 1.7, -123.5, 1.5, 'z'), (99.4, F2 + 2.8, -118., 2.3, 'x'), (112.6, F2 + 2.4, -114., 2.0, 'x'), (99.5, F2 + 1.4, -113.6, 1.2, 'x')): roda(x, y, z, r_, e)
     caixa((104.6, F2, -117.4), (107.4, F2 + .9, -114.6), 'ferrugem', 1.2); torno([(.55, .9), (.5, 1.1), (.32, 1.2), (.30, 3.6), (.5, 3.7), (.5, 5.)], 10, 106, F2, -116, 'bronze'); [pau((106 + a, F2 + 5, -116 + b), (106 + a, F2 + .9, -116 + b), .03, 'corda', 4) for a, b in ((.9, .9), (-.9, .9), (.9, -.9), (-.9, -.9))]
     tocha(112.95, F2 + 2.2, -110.6, -np.pi / 2, r=9); [prop(n_, x, z, a, e, y=F2 + 2.4) for x, z, n_, a, e in ((101., -109.4, 'caixa', .2, 1.6), (111.6, -109., 'barril', 0, 1.), (110.6, -120.6, 'caixa2', .4, 1.))]

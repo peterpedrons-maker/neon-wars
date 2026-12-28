@@ -61,7 +61,7 @@ elif ETAPA == 'v_coisas':
     def gaiola(x, y, z, y1): # gaiola de ferro pendurada
         for a in np.arange(0, 6.28, .785): pau((x + .42 * np.sin(a), y, z + .42 * np.cos(a)), (x + .42 * np.sin(a), y + 1.5, z + .42 * np.cos(a)), .022, 'ferrugem', 3)
         for h in (0, .75, 1.5): torno([(.46, h - .03), (.46, h + .03), (.38, h + .03), (.38, h - .03), (.46, h - .03)], 8, x, y, z, 'ferrugem', col=False)
-        torno([(.42, 1.5), (.05, 1.85), (0, 1.9)], 8, x, y, z, 'ferrugem', col=False); torno([(0, .02), (.42, .03)][::-1], 8, x, y, z, 'ferrugem', col=False); carta((x, y1, z), .3, y1 - y - 1.8, .4, 'corrente', 1, 4)
+        torno([(.42, 1.5), (.05, 1.85), (0, 1.9)], 8, x, y, z, 'ferrugem', col=False); torno([(0, .02), (.42, .03)][::-1], 8, x, y, z, 'ferrugem', col=False); fio(x, y + 1.9, z, 'corrente', w=.3)
     # ================ praia: colosso caído e estrada antiga até a gruta
     objeto('busto', (17.6, -.9, 17.0), ry(-1.9) @ rx(-.30) @ rz(.34), 8.5); luz(14.4, 3.4, 15.6, LUA, 8, .8) # cabeça de rei, meio enterrada
     for x, z, h, t in ((3.0, 6.4, 1.5, .1), (9.9, 2.6 + 3.2, .8, -.12), (-.6, 3.2 + .4, 2.9, 0), (7.4, 17.2, 1.1, .3), (12.6, 19.0, .7, -.2)):
@@ -85,7 +85,7 @@ elif ETAPA == 'v_coisas':
     entulho(-22.9, -24.4, 1.9, 13, 1.6); entulho(-26.4, -15.2, 1.9, 8, .95); entulho(-23.6, -19.4, 1.9, 5, .7)
     moldura(-23.5, -14.05, 3., 1.9, 2.0, p=.5, s=.4); balaustre((-28.05, -23), (-28.05, -19), 3.4); balaustre((-30.95, -23.05), (-28.05, -23.05), 3.4)
     for z in (-22.6, -17.6): coluna(-25.6, z, 1.9, 6.9 if z < -20 else 4.1, .42, 'arenito', 'arenito_m')
-    FEIXE.append(dict(p=[-22.9, 2.4, -24.0], h=5, r0=.6, r1=1.3, c=LUA)); luz(-23.2, 5.4, -23.6, LUA, 9, 1.5); tocha(-30.95, 5.3, -21.6, np.pi / 2, r=8.5); tocha(-21.05, 3.8, -17.2, -np.pi / 2, r=7.5); carta((-24.6, 6.8, -24.6), 2.2, 2.6, .3, 'raiz_d'); prop('barril', -30.4, -22.4, 0, 1., y=5.6); prop('caixa2', -29.4, -22.5, .3, 1.1, y=5.6)
+    FEIXE.append(dict(p=[-22.9, 2.4, -24.0], h=5, r0=.6, r1=1.3, c=LUA)); luz(-23.2, 5.4, -23.6, LUA, 9, 1.5); tocha(-30.95, 5.3, -21.6, np.pi / 2, r=8.5); tocha(-21.05, 3.8, -17.2, -np.pi / 2, r=7.5); carta((-24.6, topo_(-24.6, 4., -24.6) + .1, -24.6), 2.2, 2.6, .3, 'raiz_d'); prop('barril', -30.4, -22.4, 0, 1., y=5.6); prop('caixa2', -29.4, -22.5, .3, 1.1, y=5.6)
     tocha(-24.95, 3.9, -6, np.pi / 2, r=7.5)
     # ================ casa da guarda
     for z in (-58.4, -52.2): coluna(-25.2, z, 4., 7.6, .30, 'tabua2', 'tabua2')
@@ -119,7 +119,7 @@ elif ETAPA == 'v_coisas':
         caixa((21.6, 1.9, zc - .07), (36.4, 2.15, zc + .07), 'tabua2', 1.5, col=False); arco((22.05, zc), (35.95, zc), -4.6, 2.35, .5, .5, L='arenito', n=12)
     for s, (z0, z1) in ((1, (-107., -105.1)), (-1, (-108.9, -107.))): zb, yb, yt = (z1, 2.1, 4.0) if s > 0 else (z0, 2.1, 4.0); o = [[21.4, yb, zb], [36.6, yb, zb], [36.6, yt, -107.], [21.4, yt, -107.]]; u = [[0, 1.6], [7.6, 1.6], [7.6, 0], [0, 0]]; o, u = (o, u) if s > 0 else (o[::-1], u[::-1]); quads([o, o[::-1]], [u, u[::-1]], 'telha', col=False)
     for x in np.arange(23.2, 36., 2.1): caixa((x - .09, -2.4, -108.4), (x + .09, -2.12, -105.6), 'tabua2', 1.5, col=False)
-    luz(29., -3.2, -107., LAMP, 7.5, 1.0, 1); objeto('lampiao', (29., -3.2, -107.), e=1.); CHAMA.append(dict(t='brasa', p=[29., -2.98, -107.], s=.18)); pau((29., -2.2, -107.), (29., -2.8, -107.), .02, 'ferrugem', 3)
+    luz(29., -3.2, -107., LAMP, 7.5, 1.0, 1); objeto('lampiao', (29., -3.2, -107.), e=1.); CHAMA.append(dict(t='brasa', p=[29., -2.98, -107.], s=.18))
     moldura(35.95, -88., 2., PB, 2.05, 'z', p=.4, s=.3); moldura(45.05, -88., 2., PB, 2.05, 'z', p=.4, s=.3); moldura(41., -82.05, 2., PB, 2.05, p=.4, s=.28); tocha(39.6, PB + 1.95, -87.05, np.pi, r=6.5); tocha(43.4, PB + 1.95, -88.95, 0, r=6.5); prop('caixa', 44.3, -87.6, .2, 1.4, y=PB + 2.4); prop('barril', 37.2, -88.5, 0, .9, y=PB + 2.4)
     degXf(-96, -94, 46, 52, rPat, 11); balaustre((52.1, -94), (52.1, -84), PB + 3.); balaustre((46.4, -93.95), (46.5, -93.95), PB) if False else None
     for x0, z0, x1, z1, y in ((45., -92.6, 52.2, -90.4, -2.2), (45., -87.2, 52.2, -86.0, -1.9), (46., -96., 50.4, -84., -1.6)): # varais com pano

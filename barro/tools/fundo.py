@@ -59,5 +59,13 @@ elif ETAPA == 'coisas2':
     for x in (48., 51.6, 55.2, 58.8, 62.): pau((x, PB + 3.6, -82.95), (x, PB + 4.75, -81.5), .09, 'tabua2', 4)
     for x in np.arange(50., 62.5, 1.55): pau((x, PB + 5., -81.46), (x, PB + 5.5, -81.46), .04, 'ferrugem', 4)
     luz(60.5, PB + 6.6, -82., FOGO, 5, 1.1, 1); objeto('castical', (62.1, PB + 5., -82.6), e=.55); CHAMA.append(dict(t='vela', p=[62.1, PB + 5.5, -82.6], s=.09))
-    def toco(x, z, y, r=1.3, h=2.45, L='rocha', a=0.): torno([(r * 1.16, -.4), (r * 1.05, .5), (r * .92, h * .6), (r * .95, h * .92), (r * .7, h), (0, h + .02)], 9, x, y, z, L, a0=a, a1=a + 2 * np.pi, uv=(4, 1.6))
-    toco(19.6, 12.6, ch(19.6, 12.6), 1.5); toco(20.6, -37.4, ch(20.6, -37.4, 3.2), 1.2); toco(-14.4, -92., 4., 1.35, 2.5, 'limo'); caixa((-1.2, 4., -48.2), (1., 6.45, -46), 'arenito_m', 1.3); caixa((-1.35, 6.45, -48.35), (1., 6.6, -46), 'arenito', 1.3)
+    def bloco(x, y, z, w, h, d, M, L='parede_m', **k): caixa((-w / 2, 0, -d / 2), (w / 2, h, d / 2), L, 1.2, M=M, t=(x, y, z), **k)
+    def vigia(x, z, y, r=1.5, h=2.45): # pé de uma torre de vigia que o mar derrubou: parede redonda, resto da escada e do parapeito. O baú era do posto.
+        torno([(r * 1.13, -.7), (r * 1.10, .22), (r * 1.0, .30), (r * .985, h - .26)], 14, x, y, z, 'parede', uv=(2, 2)); torno([(r * .985, h - .26), (r * 1.09, h - .20), (r * 1.09, h), (0, h)], 14, x, y, z, 'arenito_m', uv=(2, 2))
+        for k in range(7): a = 2.0 + k * .47; M = ry(a); hh = (.62, .95, 1.05, .78, 1.0, .52, .28)[k]; bloco(x + r * .93 * np.sin(a), y + h, z + r * .93 * np.cos(a), .66, hh, .26, M, 'parede') # parapeito quebrado, do lado do mar
+        for k in range(4): a = -2.5 + k * .36; bloco(x + (r + .30) * np.sin(a), y - .4, z + (r + .30) * np.cos(a), .56, .4 + (.22, .46, .70, .92)[k], .66, ry(a), 'laje') # a escada subia por fora; só sobraram os primeiros degraus
+        for dx, dz, a, t, e in ((-2.5, .5, .4, .2, 1.), (-2.1, -1.3, 1.3, -.12, .8), (.4, 2.5, 2., .3, .7), (-1.5, 2.0, .9, .1, .9)): yb = ch(x + dx, z + dz, y + 1.6); bloco(x + dx, yb - .12, z + dz, .62 * e, .42 * e, .40 * e, ry(a) @ rz(t), 'parede') # e os blocos caídos em volta
+    def toco(x, z, y, r=1.2, h=2.45, L='arenito'): # pé de uma coluna enorme que caiu
+        torno([(r * 1.22, -.4), (r * 1.22, .22), (r * 1.10, .34), (r * 1.14, .50), (r * 1.0, .62), (r * .98, h - .02), (r * .8, h), (0, h)], 12, x, y, z, L, uv=(1.6, 1.8))
+        for a, d, w, t in ((.9, 1.75, .8, .5), (2.6, 1.9, .55, .2), (4.4, 1.7, .6, .35)): xx, zz = x + (r + d - 1.) * np.sin(a), z + (r + d - 1.) * np.cos(a); yb = ch(xx, zz, y + 1.6); np.isnan(yb) or bloco(xx, yb - .1, zz, w, .4 * w + .1, w * .8, ry(a) @ rx(t), L)
+    vigia(19.6, 12.6, ch(19.6, 12.6)); toco(-14.4, -92., 4., 1.35, 2.45, 'arenito_m'); caixa((-1.2, 4., -48.2), (1., 6.45, -46), 'arenito_m', 1.3); caixa((-1.35, 6.45, -48.35), (1., 6.6, -46), 'arenito', 1.3)
