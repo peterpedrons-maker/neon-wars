@@ -41,7 +41,7 @@ def cone(b, n, h, r, q=5, tor=0., topo=0.): # espinho, craca (topo > 0) ou cerda
         else: F.append([k, j, q])
     return V, np.array(F)
 MIU = { # onde nasce: [tipo, quantos por m², altura, raio, cor, mole]
- 'recife': [('craca', 26, .045, .040, (.50, .47, .39)), ('espinho', 16, .085, .018, (.62, .50, .40))], 'quitina': [('cerda', 90, .055, .006, (.20, .13, .09))], 'felpa': [('cerda', 420, .050, .009, (.62, .56, .46))], 'chapeuc': [('craca', 40, .022, .040, (.60, .54, .42))], 'ventosa': [('craca', 60, .012, .022, (.72, .50, .46))], 'moreia': [('espinho', 10, .06, .014, (.70, .64, .46))],'ratop': [('cerda', 1500, .030, .004, (.30, .25, .20))], 'lesma': [('craca', 14, .022, .035, (.60, .58, .46))], 'tabua': [], 'tronco': [('craca', 24, .02, .018, (.72, .69, .60))], 'caule': [('craca', 26, .012, .022, (.50, .46, .34))]}
+ 'recife': [('craca', 26, .045, .040, (.50, .47, .39)), ('espinho', 16, .085, .018, (.62, .50, .40))], 'quitina': [('cerda', 90, .055, .006, (.20, .13, .09))], 'felpa': [('cerda', 420, .050, .009, (.62, .56, .46))], 'chapeuc': [('craca', 40, .022, .040, (.60, .54, .42))], 'ventosa': [('craca', 60, .012, .022, (.72, .50, .46))], 'moreia': [], 'ratop': [('cerda', 1500, .030, .004, (.30, .25, .20))], 'lesma': [('craca', 14, .022, .035, (.60, .58, .46))], 'tabua': [], 'tronco': [('craca', 24, .02, .018, (.72, .69, .60))], 'caule': [('craca', 26, .012, .022, (.50, .46, .34))]}
 def nasce(P, F, G, C, nomes, k_, esc):
     r = np.random.default_rng(9); i, b, p, n, ar = amostra(P, F, 60000, 4); V, FF, GG, co, o = [], [], [], [], len(P); po = []
     for cn, L in MIU.items():
@@ -55,7 +55,7 @@ def nasce(P, F, G, C, nomes, k_, esc):
                 e = r.uniform(.6, 1.5) * esc; nn = un(n[j] + r.normal(size=3) * (.12 if tp != 'cerda' else .45)); v, f = cone(p[j], nn, h * e, ra * e, 5 if tp != 'cerda' else 3, r.uniform(-.4, .4), .55 if tp == 'craca' else 0.); V.append(v); FF.append(f + o); o += len(v); GG.append(np.repeat(G[F[i[j], 0]][None], len(v), 0)); co.append(np.repeat(np.array(cor)[None] * r.uniform(.75, 1.2), len(f), 0))
     return V, FF, GG, co
 # por bicho: (vezes que arredonda, páginas de textura, miudezas, escala delas, contraste, corte da quina)
-CFG = dict(eremita=(1, 9, .16, .6), moreia=(1, 4, 1., .7), grilo=(1, 8, 0, 1), mae=(1, 8, .7, 1.5), esporo=(1, 7, .4, .7), rede=(1, 1, 0, 1), mariposa=(1, 3, 1., .9), mula=(0, 2, .5, 1), canario=(0, 2, 0, 1), centopeia=(0, 5, 1., .7), arca=(1, 4, .5, .8), rato=(0, 1, .4, .5), polvo=(1, 5, .6, 1.), arraia=(1, 5, 1.2, 1.), coisa=(0, 6, .8, 1.6), medusa=(1, 1, 0, 1), cisne=(1, 3, .5, 1), lesma=(1, 6, .35, 1), sanguessuga=(1, 2, 0, 1))
+CFG = dict(eremita=(1, 9, .16, .6), moreia=(0, 7, 0, 1), grilo=(1, 8, 0, 1), esporo=(0, 8, .3, .7), rede=(1, 1, 0, 1), mariposa=(1, 3, 1., .9), mula=(0, 2, .5, 1), canario=(0, 2, 0, 1), centopeia=(0, 5, 1., .7), arca=(1, 4, .5, .8), rato=(0, 1, .4, .5), polvo=(1, 5, .6, 1.), arraia=(1, 5, 1.2, 1.), coisa=(0, 6, .8, 1.6), medusa=(1, 1, 0, 1), cisne=(1, 3, .5, 1), lesma=(1, 6, .35, 1), sanguessuga=(1, 2, 0, 1))
 def faz(k, f):
     tp = f['q'][0]; niv, pag, miu, esc = CFG.get(tp, (1, 2, .5, 1)); P = np.array(f['P'], float).reshape(-1, 3); U = np.array(f['U'], float).reshape(-1, 2); F = np.array(f['I']).reshape(-1, 3); nomes = sorted(set(f['L'])); C = np.array([nomes.index(x) for x in f['L']]); B = np.array(f['B'], int)
     rc_ = [q for q, n in enumerate(nomes) if (tile(n)[..., 3] < .5).any()]; vz = np.isin(C[F[:, 0]], rc_); FV, F, P0, U0, B0, C0 = F[vz], F[~vz], P, U, B, C # folha, asa: tem recorte, fica com o desenho antigo
@@ -80,4 +80,5 @@ def faz(k, f):
     d = {k + '.v': V_, k + '.f': I, k + '.u': U_, k + '.p': PG, k + '.b': G_}; os.makedirs(INT + '/f', exist_ok=True); np.savez(f'{INT}/f/{k}.npz', **d, **tx, tipo=np.array(tp)); print(k, tp, len(f['I']) // 3, '->', len(I), 'tri', len(vm), 'vert', pag, 'pag', nomes, flush=True)
 if __name__ == '__main__':
     FR = json.load(open(FO)); L = [k for k, f in FR.items() if f['os'] and f['q'][0] != 'sanguessuga' or f['q'][0] in ('medusa', 'lesma') or not f['os'] and f['q'][0] == 'sanguessuga']
+    L = [k for k in L if FR[k]['q'][0] not in ('mae', 'rato')] # a Mãe, o caranguejo-canhão e os ratos já nascem com malha fina e textura nítida
     L = [k for k in L if not SO_ or k in SO_ or FR[k]['q'][0] in SO_]; [faz(k, FR[k]) for k in L]
